@@ -21,7 +21,7 @@ const BASE_H = 1000; // the figure's drawn height before scaling
 const REACH_SECONDS = 46; // seconds of darkness for it to walk the whole corridor in chapter 1
 const SPEEDUP = 0.94; // each letter found makes it 6% quicker
 const BATTERIES = 3;
-const DRAIN_SECONDS = 20; // a full torch battery
+const DRAIN_SECONDS = 28; // a full torch battery
 const WALK_SECONDS = 20; // seconds of light on him to reach the door in chapter 3
 const TITLES = { 1: 'Lights out', 2: 'Low battery', 3: 'Checkout' };
 
@@ -295,6 +295,8 @@ export default function Nightmare() {
       if (el) el.style.transition = '';
       g.d = live.current.chapter === 3 ? 0 : 0.12;
       g.shown = g.d;
+      // Never strand anyone in the dark: waking with a jolt refills the torch.
+      if (live.current.chapter === 2) { power.current.level = Math.max(power.current.level, 0.7); power.current.dead = false; }
       walk.current.p = Math.max(0, walk.current.p - 0.15);
       g.lock = false;
       say(CAUGHT[caughtN.current++ % CAUGHT.length]);
