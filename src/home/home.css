@@ -1,7 +1,7 @@
 .morning {
   /* The hero is night: the 3D corridor full-bleed, the words over its dark left side. */
   --bg: var(--ink); --fg: var(--bone); --fg-2: var(--bone-2); --line: rgb(241 230 214 / 0.22);
-  --control-line: rgb(241 230 214 / 0.5); --focus: var(--green);
+  --control-line: rgb(241 230 214 / 0.5); --focus: var(--brass);
   position: relative; display: grid; align-items: center; overflow: hidden;
   min-height: calc(100svh - 80px); background: #0e0709; color: var(--fg); isolation: isolate;
 }
@@ -33,12 +33,14 @@
 .corridor__go {
   position: absolute; z-index: 2; right: var(--edge); bottom: clamp(20px, 4vh, 40px);
   display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px;
-  background: rgb(14 7 9 / 0.7); color: var(--bone); border: 1.5px solid rgb(157 255 122 / 0.7); border-radius: 3px;
+  background: rgb(14 7 9 / 0.7); color: var(--brass); border: 1.5px solid var(--brass); border-radius: 3px;
   font-weight: 700; text-decoration: none; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
   transition: transform 160ms var(--ease-out), background-color 160ms ease;
 }
+.music { position: absolute; z-index: 3; top: 16px; right: var(--edge); min-height: 40px; padding: 0 14px; background: rgb(14 7 9 / 0.7); color: var(--bone); border-color: var(--control-line); font-size: 0.95rem; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.music[aria-pressed='true'] { color: var(--brass); border-color: var(--brass); }
 .corridor__go:active { transform: scale(0.97); }
-@media (hover: hover) and (pointer: fine) { .corridor__go:hover { background: rgb(157 255 122 / 0.16); } }
+@media (hover: hover) and (pointer: fine) { .corridor__go:hover { background: rgb(212 168 92 / 0.18); } }
 .tunnel--page { position: fixed; inset: 0; z-index: 30; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 .is-walking .morning__text, .is-walking .corridor__go, .is-walking .corridor__grade { opacity: 0; transition: opacity 700ms var(--ease-out); }
 /* The CSS door, when there is no WebGL: it keeps the right side of the hero. */
@@ -76,7 +78,7 @@
   background: linear-gradient(100deg, #5a2128, #43171c 60%, #3a1418);
   box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.25), inset -14px 0 30px rgb(0 0 0 / 0.25);
 }
-.doorway__frame:focus-visible { outline: 3px solid var(--red-ink); outline-offset: 22px; }
+.doorway__frame:focus-visible { outline: 3px solid var(--brass-ink); outline-offset: 22px; }
 .doorway__panel { position: absolute; left: 14%; right: 14%; border: 2px solid rgb(0 0 0 / 0.28); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06); }
 .doorway__panel:first-child { top: 7%; height: 36%; }
 .doorway__panel:nth-child(2) { top: 50%; height: 42%; }
@@ -105,25 +107,33 @@
 .doorway:has(.doorway__frame:focus-visible) { --h: 50; }
 
 /* Notes other guests left, drifting past. Pausable; still under reduced motion. */
-.drift { position: relative; display: flex; align-items: center; gap: 1rem; padding: 18px var(--edge); background: var(--ink); color: var(--bone); overflow: hidden; }
+.drift { position: relative; display: flex; align-items: center; gap: 1rem; padding: 18px var(--edge); background: var(--bone); color: var(--ink); overflow: hidden; }
 .drift__track { display: flex; width: max-content; animation: drift 48s linear infinite; }
 .drift__track.is-paused { animation-play-state: paused; }
 .drift__track p { display: flex; gap: 3rem; padding-right: 3rem; margin: 0; white-space: nowrap; font: italic 400 1.35rem / 1.2 var(--serif); }
-.drift__track span { color: var(--bone); }
-.drift__track span:nth-child(3n + 2) { color: var(--green); }
+.drift__track span { color: var(--ink); }
+.drift__track span:nth-child(3n + 2) { color: var(--brass-ink); }
 @keyframes drift { to { transform: translateX(-50%); } }
 .drift__pause {
   position: absolute; right: 12px; top: 50%; transform: translateY(-50%); z-index: 1;
   min-height: 44px; padding: 0 14px; border: 1.5px solid var(--control-line); border-radius: 3px;
-  background: var(--ink); color: var(--bone); font: 700 0.95rem var(--sans); cursor: pointer;
+  background: var(--bone); color: var(--ink); font: 700 0.95rem var(--sans); cursor: pointer;
 }
-[data-day] .drift__pause { border-color: rgb(241 230 214 / 0.5); }
+[data-day] .drift__pause { border-color: rgb(18 9 12 / 0.55); }
 
+/* Endings found: brass when found, a dashed outline with the way to find it when not. */
+.endings { padding: clamp(48px, 8vh, 88px) var(--edge) 0; display: grid; gap: 1.5rem; }
+.endings h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.endings ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.endings li { display: grid; gap: 0.4rem; align-content: start; padding: 20px; border: 1.5px dashed var(--control-line); border-radius: 4px; color: var(--fg-2); }
+.endings li h3 { font-size: 1.5rem; color: var(--fg-2); }
+.endings li.is-found { border: 1.5px solid var(--brass); background: rgb(212 168 92 / 0.08); color: var(--bone); }
+.endings li.is-found h3 { color: var(--brass); }
 .steps { padding: clamp(56px, 10vh, 112px) var(--edge); display: grid; gap: 2rem; border-top: 1px solid var(--line); }
 .steps h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); max-width: 18ch; }
 .steps ol { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; }
 .steps ol > li { counter-increment: step; display: grid; gap: 0.5rem; align-content: start; }
-.steps ol > li::before { content: counter(step); font: 400 3.4rem/1 var(--serif); color: var(--red-ink); }
+.steps ol > li::before { content: counter(step); font: 400 3.4rem/1 var(--serif); color: var(--brass); }
 .steps h3 { font-size: 1.5rem; }
 .steps ol > li p { color: var(--fg-2); max-width: 34ch; }
 .steps__try { display: grid; gap: 0.6rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
@@ -136,7 +146,7 @@
 }
 .steps__try a:active { transform: scale(0.97); }
 .steps__try p { color: var(--fg-2); }
-@media (hover: hover) and (pointer: fine) { .steps__try a:hover { border-color: var(--fg); } }
+@media (hover: hover) and (pointer: fine) { .steps__try a:hover { border-color: var(--brass); color: var(--brass); } }
 
 /* Only after waking (once per visit): black eyelids open on the morning and the room
    comes into focus. A plain visit gets a short, light focus pull and nothing in the way. */
@@ -154,6 +164,7 @@
   .corridor__grade { background: linear-gradient(0deg, rgb(14 7 9 / 0.96) 0%, rgb(14 7 9 / 0.85) 48%, rgb(14 7 9 / 0) 72%), radial-gradient(ellipse at 50% 30%, transparent 40%, rgb(8 3 5 / 0.7) 100%); }
   .corridor > .doorway { left: 0; bottom: 50%; }
   .steps ol { grid-template-columns: 1fr; gap: 1.8rem; }
+  .endings ul { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   /* Gentler, not zero: the dark lifts as a fade, no movement. */

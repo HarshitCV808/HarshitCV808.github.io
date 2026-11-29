@@ -88,6 +88,15 @@ export const RELICS = {
   3: { name: 'The logbook', text: 'The night porter’s logbook, last page: “Checked in 23:47, looking for a page. Never found it. I cannot speak down there, so I talk to them up here. If anyone gets this far, let me give them the key.”' },
 };
 
+// When you arrive somewhere, the porter tells you roughly where its story object is.
+const WHERE = { 'left-low': 'low down, on your left', 'left-high': 'up high, on your left', 'right-low': 'low down, on your right', 'right-high': 'up high, on your right' };
+const RELIC_HINT = {
+  1: 'I dropped my key card on this floor years ago. Look',
+  2: 'Someone tore up a checkout slip on these stairs. Look',
+  3: 'My logbook is still down here somewhere. Look',
+};
+export const relicHint = (n, x, y) => `${RELIC_HINT[n]} ${WHERE[`${x < 0.5 ? 'left' : 'right'}-${y < 0.5 ? 'high' : 'low'}`]}. It glints.`;
+
 // Other doors on the corridor: the addresses this browser got lost at before, then
 // addresses every website really gets asked for and does not have.
 export const OTHER_DOORS = ['/wp-login.php', '/.env', '/old-site/index.html', '/admin', '/blog/2019/hello-world'];
@@ -111,6 +120,7 @@ export function voiceKey(text) {
 export function allSpoken() {
   const out = [];
   for (const n of [1, 2, 3]) for (const visits of [1, 2, 3]) out.push(...chapterCard(n, visits, '/x').map(lineSay));
+  for (const n of [1, 2, 3]) for (const x of [0.2, 0.8]) for (const y of [0.2, 0.8]) out.push(relicHint(n, x, y));
   out.push(...LETTER_LINES, ...CH2.battery, CH2.fakeout, CH2.back, CH2.done, CH3.halfway, CH3.near, ...CH3.twist, ...CH3.secret, CH3.choice, CH3.end, ...CH3.stay, ...CAUGHT, LIGHTS_ON);
   return [...new Set(out)];
 }

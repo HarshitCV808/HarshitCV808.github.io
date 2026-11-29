@@ -25,7 +25,7 @@
 
 - Guess the page you meant from the broken address (e.g. `/regsiter` -> Guest register).
 - Guest register shared through Supabase; earlier guests' notes appear scrawled on the corridor walls.
-- Sound is synthesised, off until chosen, with a visible switch.
+- Sound is off until chosen, with a visible switch: synthesised effects, a recorded porter voice, and background music (a 1922 public-domain waltz on the home page, CC0 loops per place in the game).
 - Works offline (service worker).
 - It remembers you: second and third visits change the porter's lines, where the letters hide and how close the figure starts.
 - Story objects: one optional relic per place (key card, torn slip, logbook).

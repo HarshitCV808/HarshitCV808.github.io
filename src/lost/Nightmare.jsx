@@ -11,8 +11,8 @@ import Dissolve from './Dissolve';
 import Key3D from './Key3D';
 import Tunnel from '../shared/Tunnel';
 import { guess, seedOf, rng, shown, huntLetters } from '../lost';
-import { LOCATIONS, chapterCard, LETTER_LINES, CH2, CH3, RELICS, OTHER_DOORS, CAUGHT, LIGHTS_ON } from './script';
-import { sfx, setOn, hush } from './sound';
+import { LOCATIONS, chapterCard, LETTER_LINES, CH2, CH3, RELICS, relicHint, OTHER_DOORS, CAUGHT, LIGHTS_ON } from './script';
+import { sfx, setOn, hush, playMusic } from './sound';
 import './nightmare.css';
 
 const FIGURE = { w: 700, h: 1050 }; // figure.png
@@ -147,7 +147,7 @@ export default function Nightmare() {
   const cam = useRef({ tx: 0, ty: 0, z: LOOK_ZOOM, step: 0, left: false, right: false, fwd: false, back: false });
   const caughtN = useRef(0);
   const live = useRef({});
-  live.current = { ...live.current, stage, chapter, found, charged, relics, lights, gentle, view, radius, ending };
+  live.current = { ...live.current, stage, chapter, found, charged, relics, lights, gentle, view, radius, ending, relicSpots };
   const typed = useRef('');
 
   // cut: drop lines still waiting (the current one still finishes), for moments that change the story.
@@ -251,6 +251,9 @@ export default function Nightmare() {
     g.shown = g.d;
     live.current.stage = 'play';
     setStage('play');
+    // The porter says roughly where this place's story object is.
+    const spot = live.current.relicSpots?.[n];
+    if (spot && !live.current.relics.has(n) && !live.current.lights) setTimeout(() => { if (live.current.stage === 'play') say(relicHint(n, spot.x, spot.y)); }, 2500);
     setTimeout(() => goalEl.current?.focus({ preventScroll: true }), 50);
   }, [visits]);
 
@@ -265,9 +268,9 @@ export default function Nightmare() {
     const { w, h } = live.current.view;
     if (el) {
       const r = el.getBoundingClientRect();
-      setKeyAt({ x: Math.max(130, Math.min(w - 130, r.left + r.width / 2)), y: Math.max(150, Math.min(h * 0.45, r.top + r.height * 0.4)) });
+      setKeyAt({ x: w / 2, y: Math.max(140, h * 0.3) });
       if (!reduced() && r.width > 0) setDissolve({ left: r.left, top: r.top, width: r.width, height: r.height });
-    } else setKeyAt({ x: w / 2, y: h * 0.4 });
+    } else setKeyAt({ x: w / 2, y: Math.max(140, h * 0.3) });
     setTimeout(() => setKeyShown(true), reduced() ? 0 : 1400);
     setStatus('He comes apart into light and leaves the key in the air. Take the key and wake up, or stay on the radio.');
   }, []);
@@ -547,6 +550,11 @@ export default function Nightmare() {
   }, [twist, setTorch]);
 
   useEffect(() => { if (stage === 'end') setTimeout(() => wakeBtn.current?.focus(), 400); }, [stage]);
+  // Each place has its own music; it fades away as you wake.
+  useEffect(() => {
+    if (stage === 'intro') return;
+    playMusic(stage === 'waking' ? null : `/music/${['corridor', 'stairwell', 'lobby'][chapter - 1]}.m4a`);
+  }, [stage, chapter]);
   useEffect(() => { const h = document.getElementById('way-out'); if (h) h.scrollTop = 0; }, [stage, chapter]);
 
   const wake = useCallback(() => {
@@ -559,6 +567,10 @@ export default function Nightmare() {
       sessionStorage.setItem('room404-woke', address);
       localStorage.setItem('room404-ending', live.current.ending || 'take');
       localStorage.setItem('room404-relics', String(live.current.relics.size));
+      const got = new Set(JSON.parse(localStorage.getItem('room404-endings') || '[]'));
+      got.add(live.current.ending === 'stay' ? 'stayed' : 'woke');
+      if (live.current.relics.size === 3) got.add('confession');
+      localStorage.setItem('room404-endings', JSON.stringify([...got]));
     } catch { /* fine */ }
     const home = '/?woke=1';
     if (reduced()) { setTimeout(() => window.location.assign(home), 350); return; }
@@ -611,6 +623,9 @@ export default function Nightmare() {
           />
           {chapter === 3 && (stage === 'play' || stage === 'twist') && <div className="door-light" style={{ left: loc.vanish.x * view.w, top: loc.vanish.y * view.h }} />}
           <img ref={figureEl} className="figure" src="/img/figure.png" alt="" draggable="false" style={{ height: BASE_H }} />
+          {playing && !lights && relicSpots[chapter] && !relics.has(chapter) && (
+            <span className="glint" style={{ left: `${relicSpots[chapter].x * 100}%`, top: `${relicSpots[chapter].y * 100}%` }} />
+          )}
           {chapter === 2 && playing && !lights && (
             <div className="beacons">
               {batterySpots.map((s, i) => !charged.has(i) && <span key={i} style={{ left: `${s.x * 100}%`, top: `${s.y * 100}%`, '--d': `${i * 0.8}s` }} />)}
@@ -666,6 +681,17 @@ export default function Nightmare() {
         <button type="button" className="key" style={{ left: keyAt.x, top: keyAt.y }} onClick={takeKey} aria-label="Take the key to Room 404">
           <Key3D size={coarse ? 170 : 230} />
         </button>
+      )}
+      {stage === 'twist' && keyShown && (
+        <section className="choice" aria-labelledby="choice-title">
+          <h2 id="choice-title" className="sr-only">Choose an ending</h2>
+          <button type="button" className="choice__go" onClick={takeKey}>
+            <strong>Take the key</strong><span>Wake up at home. He can rest.</span>
+          </button>
+          <button type="button" className="choice__go choice__go--stay" onClick={stay}>
+            <strong>Stay on the radio</strong><span>Become the next night porter on 40.4.</span>
+          </button>
+        </section>
       )}
       {travelTo && <Tunnel key={travelTo} tint={travelTo === 3 ? 'red' : 'green'} duration={2600} onDone={() => setTravelTo(null)} />}
       {stage === 'waking' && !reduced() && <Tunnel tint="bone" duration={2500} delay={350} />}
@@ -757,12 +783,7 @@ export default function Nightmare() {
                 <span style={{ transform: `scaleX(${walked})` }} />
               </div>
             )}
-            {stage === 'twist' && (
-              <div className="card__actions">
-                <button type="button" className="btn btn--go" onClick={takeKey}>Take the key and wake up</button>
-                <button type="button" className="btn" onClick={stay}>Stay on the radio</button>
-              </div>
-            )}
+            {stage === 'play' && <p className="goal__relics">Story objects: {relics.size} of 3{relics.size === 3 ? '. He will tell you the truth at the desk.' : ''}</p>}
             {!lights && stage === 'play' && (
               <p className="goal__rule">
                 {chapter === 3 ? 'Keep your light on him to walk.' : chapter === 2 ? 'Batteries blink green in the dark. Look around.' : 'It only moves while your light is off it.'}

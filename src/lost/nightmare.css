@@ -3,7 +3,8 @@
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 
 .dream { position: fixed; inset: 0; overflow: hidden; overflow: clip; background: var(--ink); touch-action: pinch-zoom; } /* clip: the zoomed camera must never make the dream scrollable */
-.is-play { cursor: none; } /* the torch is the cursor */
+/* The torch is the light, but a small ring always shows where it points, even when the battery dies. */
+.is-play, .is-twist { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='7' fill='none' stroke='%2312090c' stroke-width='4'/%3E%3Ccircle cx='12' cy='12' r='7' fill='none' stroke='%23f1e6d6' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='12' r='1.5' fill='%23f1e6d6'/%3E%3C/svg%3E") 12 12, crosshair; }
 .is-play .btn, .is-play a, .is-play .letter, .is-play .battery, .is-play .relic, .is-play .move, .is-play summary { cursor: pointer; }
 
 /* ---------- the scene ---------- */
@@ -68,6 +69,31 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   animation: beacon 2.4s ease-in-out var(--d) infinite;
 }
 @keyframes beacon { 0%, 100% { opacity: 0.12; } 12% { opacity: 0.95; } 30% { opacity: 0.2; } }
+/* A story object glints faintly amber in the dark, now and then. */
+.glint {
+  position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; pointer-events: none;
+  background: #ffd48a; box-shadow: 0 0 18px 6px rgb(255 190 110 / 0.5);
+  animation: glint 3.2s ease-in-out infinite;
+}
+@keyframes glint { 0%, 100% { opacity: 0.08; transform: scale(0.7); } 10% { opacity: 1; transform: scale(1); } 24% { opacity: 0.15; transform: scale(0.8); } }
+/* The ending choice, large and in the middle once he has come apart. */
+.choice {
+  position: fixed; z-index: 7; left: 50%; top: 52%; transform: translateX(-50%);
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(40rem, calc(100% - 32px));
+  animation: memo-in 400ms var(--ease-out) both;
+}
+.choice__go {
+  display: grid; gap: 4px; padding: 18px 20px; text-align: left; cursor: pointer;
+  background: rgb(18 9 12 / 0.92); color: var(--bone); border: 1.5px solid var(--green); border-radius: 4px;
+  font: 400 1rem / 1.4 var(--sans); transition: transform 160ms var(--ease-out), background-color 200ms ease;
+}
+.choice__go strong { font: 400 1.6rem / 1.1 var(--serif); color: var(--green); }
+.choice__go span { color: var(--bone-2); }
+.choice__go--stay { border-color: var(--bone-2); }
+.choice__go--stay strong { color: var(--bone); }
+.choice__go:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .choice__go:hover { background: rgb(40 22 26 / 0.96); } }
+.goal__relics { color: #ffd48a; font-size: 0.95rem; }
 /* One story object per place: optional, a little more of the porter's story. */
 .relic {
   position: absolute; transform: translate(-50%, -50%) rotate(var(--tilt));
@@ -146,7 +172,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 /* Look and step: hold to move. Look sits at the screen edges, step on the right. */
 .moves { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .move {
-  position: absolute; top: 50%; width: 48px; height: 48px; margin-top: -24px;
+  position: absolute; top: 40%; width: 48px; height: 48px; margin-top: -24px; /* above the goal panel */
   display: grid; place-items: center; pointer-events: auto; cursor: pointer;
   background: rgb(18 9 12 / 0.7); color: var(--bone); border: 1px solid var(--control-line); border-radius: 50%;
   font-size: 15px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
@@ -226,7 +252,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 /* Both boxes fold away, so nothing can hide under them for good. */
 .goal__head, .radio__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .goal__toggle, .radio__toggle { min-height: 36px; padding: 0 12px; font-size: 0.95rem; flex: none; pointer-events: auto; }
-.goal__toggle[aria-expanded], .radio__toggle[aria-expanded] { background: transparent; color: var(--bone-2); border-color: var(--control-line); }
+.btn.goal__toggle[aria-expanded], .btn.radio__toggle[aria-expanded] { background: transparent; color: var(--bone-2); border-color: var(--control-line); }
 .goal.is-mini { width: auto; gap: 0.5rem; padding: 12px 14px; }
 .goal.is-mini > :not(.goal__head, .goal__slots, .goal__cells, .goal__walk) { display: none; }
 .goal.is-mini .goal__walk { width: 12rem; }
@@ -296,6 +322,9 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   .exit { top: 10px; left: 10px; }
   .move--left, .move--right, .move--fwd, .move--back { top: 56%; }
   .goal__place { display: none; }
+  .choice { grid-template-columns: 1fr; top: 44%; }
+  .is-twist .goal { display: none; } /* the choice needs the room; the exit sign stays */
+  .choice__go strong { font-size: 1.35rem; }
   .chapter { place-items: start; padding: 64px 18px 24px; }
   .radio__line { min-height: 0; font-size: 1rem; }
   .panel { padding: 16px; gap: 0.75rem; }
@@ -320,7 +349,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   .is-waking .dream__lids { background: #000; animation: fade-in 300ms ease both; }
   .radio__rec, .radio__caret { animation: none; }
   .dream__flash { display: none; }
-  .beacons span { animation: none; opacity: 0.6; }
+  .beacons span, .glint { animation: none; opacity: 0.6; }
   .memo { animation-name: fade-in; }
 }
 @keyframes fade-in { from { opacity: 0; } }

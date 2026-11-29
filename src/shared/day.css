@@ -1,10 +1,11 @@
-/* Day pages: bone paper, ink, the same two faces. One column edge for everything. */
+/* Site pages: a bone header bar over the night, brass links. One column edge for everything. */
 :root { --edge: clamp(16px, 5vw, 72px); --measure: 64ch; }
 main:focus { outline: none; }
 
 .day__head {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 1.5rem;
   padding: 18px var(--edge);
+  background: var(--bone); color: var(--ink); --focus: var(--brass-ink);
 }
 .day__mark { font: 400 1.5rem/1 var(--serif); text-decoration: none; letter-spacing: -0.01em; }
 .day__head nav { display: flex; gap: 0.25rem 1.25rem; flex-wrap: wrap; }
@@ -16,10 +17,12 @@ main:focus { outline: none; }
 
 .day__foot { padding: 32px var(--edge) 40px; border-top: 1px solid var(--line); color: var(--fg-2); font-size: 0.95rem; }
 .day__foot p { max-width: var(--measure); }
+.day__foot a, .prose a { color: var(--brass); }
+.prose h2 { color: var(--bone); }
 
 .prose { padding: clamp(32px, 7vh, 72px) var(--edge) 72px; display: grid; gap: 1.1rem; max-width: calc(var(--measure) + 2 * var(--edge)); }
 .prose h1 { font-size: clamp(2.6rem, 6vw, 4.6rem); margin-bottom: 0.4rem; }
 .prose h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin-top: 1.8rem; }
 .prose p, .prose li { max-width: var(--measure); }
 .prose ul { margin: 0; padding-left: 1.2em; display: grid; gap: 0.4rem; }
-.prose code { font: 500 0.92em ui-monospace, 'SF Mono', Menlo, monospace; background: rgb(18 9 12 / 0.07); padding: 0.1em 0.35em; border-radius: 3px; }
+.prose code { font: 500 0.92em ui-monospace, 'SF Mono', Menlo, monospace; background: rgb(241 230 214 / 0.1); padding: 0.1em 0.35em; border-radius: 3px; }

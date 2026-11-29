@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Day from '../shared/Day';
 import Corridor3D from './Corridor3D';
+import MusicToggle from './MusicToggle';
 import { listNotes, sentence } from '../shared/registerStore';
 import './home.css';
 
@@ -15,6 +16,7 @@ function readWake() {
   let visits = 0;
   let ending = 'take';
   let relics = 0;
+  let endings = [];
   try {
     address = sessionStorage.getItem('room404-woke') || '';
     sessionStorage.removeItem('room404-woke');
@@ -22,10 +24,18 @@ function readWake() {
     visits = Number(localStorage.getItem('room404-visits')) || 0;
     ending = localStorage.getItem('room404-ending') || 'take';
     relics = Number(localStorage.getItem('room404-relics')) || 0;
+    endings = JSON.parse(localStorage.getItem('room404-endings') || '[]');
   } catch { /* storage blocked: the page works without it */ }
   if (woke) history.replaceState(null, '', '/'); // keep the address bar clean
-  return { woke, address: woke ? address : '', key, visits, ending, relics };
+  return { woke, address: woke ? address : '', key, visits, ending, relics, endings };
 }
+
+// The three ways out of Room 404. Locked ones say how to find them.
+const ENDINGS = [
+  { id: 'woke', name: 'Good morning', how: 'Take the key at the front desk.', done: 'You took the key and woke up.' },
+  { id: 'stayed', name: 'On air', how: 'At the front desk, choose to stay.', done: 'You stayed on the radio, 40.4.' },
+  { id: 'confession', name: 'The confession', how: 'Find all three things the hotel left behind (they glint), then reach the desk.', done: 'You heard who the porter really is.' },
+];
 
 // The headline rises word by word out of a blur, once.
 function Rising({ text }) {
@@ -39,7 +49,7 @@ function Rising({ text }) {
 }
 
 export default function Home() {
-  const { woke, address, key, visits, ending, relics } = useMemo(readWake, []);
+  const { woke, address, key, visits, ending, relics, endings } = useMemo(readWake, []);
   const getLost = () => location.assign(LOST[Math.floor(Math.random() * LOST.length)]);
   const [notes, setNotes] = useState([]);
   const [paused, setPaused] = useState(false);
@@ -65,6 +75,7 @@ export default function Home() {
       <section className={`morning ${woke ? 'morning--woke' : ''}`}>
         {/* The fourth floor in 3D. Room 404 is at the end, ajar. */}
         <Corridor3D woke={woke} />
+        <MusicToggle />
         <div className="morning__text">
           <Rising text={title} />
           {stayed ? (
@@ -98,6 +109,21 @@ export default function Home() {
         </button>
       </section>
       )}
+
+      <section className="endings" aria-labelledby="endings-title">
+        <h2 id="endings-title">Endings found: {ENDINGS.filter((e) => endings.includes(e.id)).length} of 3</h2>
+        <ul>
+          {ENDINGS.map((e) => {
+            const got = endings.includes(e.id);
+            return (
+              <li key={e.id} className={got ? 'is-found' : ''}>
+                <h3>{got ? e.name : 'Locked'}</h3>
+                <p>{got ? e.done : e.how}</p>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
       <section className="steps" aria-labelledby="steps-title">
         <h2 id="steps-title">How to wake up from Room 404</h2>

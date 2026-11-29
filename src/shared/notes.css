@@ -1,5 +1,8 @@
 .notes { display: grid; gap: 2rem; }
 .notes__form { display: grid; gap: 0.9rem; }
+/* On the site pages the note you write sits on a bone card (the 30%). */
+[data-day] .notes__form { --bg: var(--bone); --fg: var(--ink); --fg-2: #4d3a33; --control-line: rgb(18 9 12 / 0.55); --focus: var(--brass-ink); padding: clamp(18px, 3vw, 28px); border-radius: 4px; background: var(--bone); color: var(--ink); }
+[data-day] .notes__form .btn--solid { background: var(--ink); color: var(--bone); border-color: var(--ink); }
 .notes__how { color: var(--fg-2); max-width: 46ch; }
 .notes__pickers { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 .notes__pickers label { display: grid; gap: 0.3rem; font-weight: 700; font-size: 0.95rem; }

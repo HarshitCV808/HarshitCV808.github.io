@@ -55,6 +55,49 @@ export function setOn(next) {
   if (on) ctx.resume();
   master.gain.cancelScheduledValues(ctx.currentTime);
   master.gain.setTargetAtTime(on ? 0.9 : 0, ctx.currentTime, 0.15);
+  if (on) playMusic(wanted);
+  else if (music) { const m = music; music = null; setTimeout(() => m.stop(), 400); }
+}
+
+// Background music: one recorded, looping track per place (CC0 / public domain, see README), quiet under
+// everything, lower still while the porter speaks, crossfading when the place changes.
+const MUSIC_LEVEL = 0.3;
+let music = null;
+let wanted = null;
+const tracks = new Map(); // src -> decoded buffer (decoded once, looped without a gap)
+export function playMusic(src) {
+  wanted = src;
+  if (!on || !ctx || music?.src === src) return;
+  const old = music;
+  music = null;
+  if (old) {
+    old.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.7);
+    setTimeout(() => old.stop(), 3500);
+  }
+  if (!src) return;
+  const me = { src, gain: ctx.createGain(), stop: () => {} };
+  me.gain.gain.value = 0;
+  me.gain.connect(master);
+  music = me;
+  (async () => {
+    let buf = tracks.get(src);
+    if (!buf) {
+      const res = await fetch(src);
+      buf = await ctx.decodeAudioData(await res.arrayBuffer());
+      tracks.set(src, buf);
+    }
+    if (music !== me) return;
+    const node = ctx.createBufferSource();
+    node.buffer = buf;
+    node.loop = true;
+    node.connect(me.gain);
+    node.start();
+    me.stop = () => { try { node.stop(); } catch { /* already stopped */ } me.gain.disconnect(); };
+    me.gain.gain.setTargetAtTime(current ? MUSIC_LEVEL * 0.4 : MUSIC_LEVEL, ctx.currentTime, 0.9);
+  })().catch(() => { if (music === me) music = null; });
+}
+function duck(down) {
+  if (music) music.gain.gain.setTargetAtTime(down ? MUSIC_LEVEL * 0.4 : MUSIC_LEVEL, ctx.currentTime, 0.25);
 }
 
 // One-shot effects. Each does nothing while sound is off.
@@ -333,7 +376,8 @@ export function speak(text) {
       src.connect(radioChain());
       const bed = staticBed(buf.duration / 0.84 + 0.4);
       me.stop = () => { try { src.stop(); bed.stop(); wobble.stop(); } catch { /* already stopped */ } };
-      src.onended = () => { me.stop(); if (current === me) current = null; resolve(); };
+      src.onended = () => { me.stop(); if (current === me) { current = null; duck(false); } resolve(); };
+      duck(true);
       wobble.start();
       src.start();
     })().catch(() => { if (current === me) fallback(text, resolve); else resolve(); });
@@ -345,5 +389,5 @@ export function speak(text) {
 
 export function hush() {
   window.speechSynthesis?.cancel();
-  if (current) { current.stop?.(); current.resolve(); current = null; }
+  if (current) { current.stop?.(); current.resolve(); current = null; if (ctx) duck(false); }
 }
