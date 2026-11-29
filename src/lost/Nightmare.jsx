@@ -148,6 +148,7 @@ export default function Nightmare() {
   }, [spots, letters, win]);
 
   const caught = useCallback(() => {
+    live.current.phase = 'caught'; // before React re-renders, so the walk loop stops drawing at once
     setPhase('caught');
     const scare = !live.current.gentle && !reduced();
     const el = figureEl.current;
@@ -195,7 +196,7 @@ export default function Nightmare() {
         if (g.step > 1.15 - 0.8 * g.d) { g.step = 0; sfx.step(g.d); }
         if (g.d > 0.55 && g.warned < 1) { g.warned = 1; say('It is getting closer.'); }
         if (g.d > 0.82 && g.warned < 2) { g.warned = 2; say('It is very close. Turn your light on it.'); }
-        if (g.d >= 1) caught();
+        if (g.d >= 1) { caught(); raf = requestAnimationFrame(tick); return; } // leave the lunge alone this frame
       }
       const el = figureEl.current;
       if (el && p !== 'caught') {

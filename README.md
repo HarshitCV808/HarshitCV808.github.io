@@ -1,27 +1,26 @@
 # Room 404
 
-**Live:** https://harshitcv808.github.io/ · **Get lost:** https://harshitcv808.github.io/deep/lost/page
+**Live:** https://harshitcv808.github.io/ · **Get lost:** https://harshitcv808.github.io/ghost
 
-An entry for the haX.baby 404 Hackathon, **Haunted** world. Every address that doesn't exist on this site drops you into the same nightmare: a hotel corridor where every door is Room 404, and every door leads back to the corridor.
+An entry for the haX.baby 404 Hackathon, **Haunted** world. Every address that doesn't exist on this site drops you into the same nightmare: a pitch-black hotel corridor, a torch, and something at the far end that only moves while your light is off it.
 
 ## The story
 
-You followed a link to a page that isn't here, fell asleep looking for it, and woke up in a corridor. The corridor is built from the address you typed: the door plaques carry your words, and the same wrong address always dreams the same corridor.
+You followed a link to a page that isn't here, fell asleep looking for it, and woke up in a dark corridor. The dream is built from the address you typed: its letters are hidden in the dark, and the same wrong address always hides them in the same places.
 
-1. **Doors that loop.** Open a door and you walk straight back into the same corridor, a little more wrong each time: mirrored, plaques scrambled, darker.
-2. **A reality check.** After two loops the dream gives itself away. Read the plaque twice; in dreams, writing won't hold still.
-3. **Waking up.** Once you know you're dreaming, a light cord drops from the ceiling. Pull it: an alarm rings far away, the words crumble, you fall, your eyes close, and you wake up on the home page, which opens its eyes onto a sunlit bed.
+1. **Shine your torch.** Your cursor (or your finger) is the only light. The letters exist only inside it; click or tap one to pick it up.
+2. **Keep it in the light.** A figure walks toward you down the corridor, but only while your light is off it. Search the walls and it creeps closer; turn the light on it and it freezes. Each letter you find makes it a little quicker, and the edges of your vision redden as it nears.
+3. **If it reaches you,** it lunges once and you jolt awake in the same corridor, letters kept, the figure back at the far end. Gentle mode (and reduced motion, always) removes the scare.
+4. **Spell the address** and the lights come up. Pull the light cord that drops from the ceiling: an alarm rings far away, the words crumble, you fall, your eyes close, and you wake on the home page, which opens its eyes onto a sunlit bed.
 
-Move your cursor (or drag a finger) across the corridor and it burns through the dream: under it is your own bed, in the dark. You were asleep the whole time.
-
-The way out never hides. The plain explanation, **Wake up at home**, **Go back** (when there is history to go back to) and the green **Exit** sign are on screen from the first frame, with or without JavaScript.
+The way out never hides. The plain explanation, **Wake up at home**, **Go back** and the green **Exit** sign are on screen from the first frame, with or without JavaScript, and during the hunt the goal panel keeps them in the same place.
 
 ### Things to find
-- **It knows the way back.** Mistype a real page (`/regsiter`, `/abuot`) and the door at the end of the corridor becomes a real door to the page you meant.
-- **Guest register.** Slip a note under the door for the next lost guest. Notes are built from two fixed word lists, so they can only ever be kind.
-- **Sound, with a mute.** A corridor hum, door thuds, ticking letters and a distant alarm, all synthesised in the browser. Off until you turn it on.
+- **It knows the way back.** Mistype a real page (`/regsiter`, `/abuot`) and the start and end screens tell you the page you meant, with a link.
+- **Guest register.** Slip a note under the door for the next lost guest (shared through Supabase). Notes are built from two fixed word lists, so they can only ever be kind.
+- **Sound, by choice.** Start with sound or start silently: a corridor hum, footsteps that quicken as it nears, a held breath when your light lands on it, a sting when it catches you, a distant alarm. All synthesised in the browser, with a visible switch.
 - **Works offline.** A service worker caches every page; offline, any unknown address still gets the nightmare.
-- **A secret or two.** Keep walking and a door that isn't on any floor plan appears. Or type a certain four-letter word anywhere.
+- **A secret.** Type a certain four-letter word during the hunt.
 
 ## A real HTTP 404
 
@@ -79,16 +78,16 @@ Notes are two small numbers, never free text, so the database can't hold anythin
 | React Bits components (adapted) | `src/rb/` |
 | Deploy | `scripts/deploy.sh` (builds, pushes `dist/` to the `gh-pages` branch) |
 
-Accessibility: WCAG AA contrast, every door, sign and the cord are real buttons or links, a skip link goes straight to the way out, focus rings everywhere, `prefers-reduced-motion` gets the same story without zooms, particles or the fall, and it works at 360px.
+Accessibility: WCAG AA contrast; arrow keys move the torch and Enter picks up letters; **Play with the lights on** turns the hunt into a list of letter buttons with no dark and no figure; a skip link goes straight to the way out; focus rings everywhere; `prefers-reduced-motion` gets a stepping figure, no scare and fades instead of the fall; works at 360px.
 
 ## Credits
 
-- Photos (Unsplash License): [hotel corridor](https://unsplash.com/photos/hallway-of-building-LfqmND-hym8) by runnyrem, [dark bedroom](https://unsplash.com/photos/an-unmade-bed-in-a-dark-quiet-bedroom-Mb1cVr467w4) by Allen Y, [morning bed](https://unsplash.com/photos/rumpled-white-bed-in-sunlit-bedroom--Fe_er8ZTuU) by MChe Lee.
-- [React Bits](https://reactbits.dev) by David Haz (MIT + Commons Clause): Dither Veil (changed to reveal a second photo and to mirror), Particle Text (exposed its burst), Galaxy.
+- Photos (Unsplash License): [the figure](https://unsplash.com/photos/silhouette-of-a-person-against-a-white-background-GcovftkNWi8) by PEAR (matted to a silhouette), [hotel corridor](https://unsplash.com/photos/hallway-of-building-LfqmND-hym8) by runnyrem, [dark bedroom](https://unsplash.com/photos/an-unmade-bed-in-a-dark-quiet-bedroom-Mb1cVr467w4) by Allen Y, [morning bed](https://unsplash.com/photos/rumpled-white-bed-in-sunlit-bedroom--Fe_er8ZTuU) by MChe Lee.
+- [React Bits](https://reactbits.dev) by David Haz (MIT + Commons Clause): Dither Veil (changed to reveal a second photo, to mirror, and to take keyboard torch moves), Particle Text (exposed its burst), Galaxy.
 - [Pull Cord](https://kokonutui.com/docs/buttons/pull-cord) from KokonutUI by Dorian Baffier (MIT), rewritten in plain CSS as a ceiling cord.
 - Fonts: Bodoni Moda and Atkinson Hyperlegible Next (SIL Open Font License), self-hosted.
 - Built with React 19 and Vite.
 
 ## AI disclosure
 
-Built with **Claude Code** (Anthropic, Claude Opus 5.5) as a pair programmer. It researched the effect libraries and sites the team pointed it to, wrote and adapted the code, picked and credited the photos, and checked the 404 status, keyboard path and phone layouts in a browser. Its installed design skills shaped the work: **impeccable** (product brief, visual-direction roll, design contract, detector), **frontend-design** and **ui-ux-pro-max** (type, colour, accessibility rules), **tasteskill** (copy lint, page rules for the day pages), and **Emil Kowalski's skills** (motion timing, easing, press feedback). The concept (a world of nightmares), the escape sequence, the effects to use and every direction choice came from the team.
+Built with **Claude Code** (Anthropic, Claude Opus 5.5) as a pair programmer. It researched the effect libraries and sites the team pointed it to, wrote and adapted the code, picked and credited the photos, and checked the 404 status, keyboard path and phone layouts in a browser. Its installed design skills shaped the work: **impeccable** (product brief, visual-direction roll, design contract, detector), **frontend-design** and **ui-ux-pro-max** (type, colour, accessibility rules), **tasteskill** (copy lint, page rules for the day pages), and **Emil Kowalski's skills** (motion timing, easing, press feedback). The concept (a world of nightmares), the switch to a hunt game, the effects to use, the scare policy and every direction choice came from the team.

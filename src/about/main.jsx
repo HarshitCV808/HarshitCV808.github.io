@@ -10,17 +10,17 @@ function About() {
         <h1>How Room 404 was made</h1>
         <p>
           Room 404 is an entry for the haX.baby 404 Hackathon, in the Haunted world. Any address that doesn’t exist on
-          this site drops you into the same nightmare: a hotel corridor where every door is Room 404 and every door leads
-          back to the corridor.
+          this site drops you into the same nightmare: a pitch-black hotel corridor, a torch, and something at the far end
+          that only moves while your light is off it.
         </p>
 
         <h2>The rules of the dream</h2>
         <ul>
-          <li>The corridor is built from the address you typed. Its door plaques carry your words, and the same address always dreams the same corridor.</li>
-          <li>Every door loops back, and each time the corridor comes back a little more wrong.</li>
-          <li>After two loops, a reality check: read the plaque twice. In dreams, writing changes when you look again.</li>
-          <li>Once you know you’re dreaming, a light cord drops from the ceiling. Pull it, fall, and wake up on the home page.</li>
-          <li>If the address looks like a typo of a real page, the door at the end of the corridor leads there.</li>
+          <li>The dream is built from the address you typed: its letters are hidden in the dark, and the same address always hides them in the same places.</li>
+          <li>Your cursor or finger is the only light. Letters only exist inside it; click or tap one to pick it up.</li>
+          <li>A figure walks toward you from the far end, but only while your light is off it. Each letter you find makes it a little quicker.</li>
+          <li>If it reaches you, you jolt awake in the same corridor with your letters kept. There is one scare; Gentle mode removes it, and reduced motion always gets the gentle version.</li>
+          <li>Spell the whole address and the lights come up. Pull the light cord, fall, and wake up on the home page. If the address looks like a typo of a real page, you are told which one you meant.</li>
           <li>The exit sign and the Wake up at home button work at any moment, with or without playing.</li>
         </ul>
 
@@ -35,14 +35,14 @@ function About() {
         <h2>Made for everyone who gets lost</h2>
         <ul>
           <li>Sound starts off and has a visible switch.</li>
-          <li>With reduced motion on, the doors, the reality check and waking up all still work, without the zooms, particles or the fall.</li>
-          <li>Every door, the exit sign and the cord are real buttons or links you can reach with the keyboard.</li>
+          <li>With reduced motion on, the figure steps instead of walking, there is no scare, and waking up fades instead of falling.</li>
+          <li>Keyboard players move the torch with the arrow keys and pick up letters with Enter. Play with the lights on turns it into a plain list of letter buttons, no dark and no figure.</li>
           <li>Guest-register notes are built from fixed word lists, so nobody can leave anything unkind.</li>
         </ul>
 
         <h2 id="credits">Credits</h2>
         <ul>
-          <li>Photos from Unsplash: hotel corridor by <a href="https://unsplash.com/photos/hallway-of-building-LfqmND-hym8">runnyrem</a>, dark bedroom by <a href="https://unsplash.com/photos/an-unmade-bed-in-a-dark-quiet-bedroom-Mb1cVr467w4">Allen Y</a>, morning bed by <a href="https://unsplash.com/photos/rumpled-white-bed-in-sunlit-bedroom--Fe_er8ZTuU">MChe Lee</a> (Unsplash License).</li>
+          <li>Photos from Unsplash: the figure by <a href="https://unsplash.com/photos/silhouette-of-a-person-against-a-white-background-GcovftkNWi8">PEAR</a>, hotel corridor by <a href="https://unsplash.com/photos/hallway-of-building-LfqmND-hym8">runnyrem</a>, dark bedroom by <a href="https://unsplash.com/photos/an-unmade-bed-in-a-dark-quiet-bedroom-Mb1cVr467w4">Allen Y</a>, morning bed by <a href="https://unsplash.com/photos/rumpled-white-bed-in-sunlit-bedroom--Fe_er8ZTuU">MChe Lee</a> (Unsplash License).</li>
           <li><a href="https://reactbits.dev">React Bits</a> by David Haz (MIT + Commons Clause): Dither Veil, Particle Text and Galaxy, adapted.</li>
           <li><a href="https://kokonutui.com/docs/buttons/pull-cord">Pull Cord</a> from KokonutUI by Dorian Baffier (MIT), rewritten in plain CSS.</li>
           <li>Fonts: Bodoni Moda and Atkinson Hyperlegible Next (SIL Open Font License), self-hosted.</li>
