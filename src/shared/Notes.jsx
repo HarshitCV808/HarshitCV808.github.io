@@ -11,6 +11,7 @@ const when = (iso) => {
 export default function Notes({ room = 404, compact = false, limit = compact ? 3 : 30 }) {
   const id = useId();
   const [notes, setNotes] = useState(null);
+  const [local, setLocal] = useState(!shared);
   const [error, setError] = useState('');
   const [a, setA] = useState(6);
   const [b, setB] = useState(1);
@@ -19,7 +20,7 @@ export default function Notes({ room = 404, compact = false, limit = compact ? 3
   useEffect(() => {
     let live = true;
     listNotes(limit)
-      .then((n) => live && setNotes(n))
+      .then((r) => { if (live) { setNotes(r.notes); setLocal(r.local); } })
       .catch(() => live && (setNotes([]), setError('The register would not open. Reload to try again.')));
     return () => { live = false; };
   }, [limit]);
@@ -30,6 +31,7 @@ export default function Notes({ room = 404, compact = false, limit = compact ? 3
     try {
       const saved = await addNote({ a, b, room });
       setNotes((n) => [saved, ...(n || [])].slice(0, limit));
+      if (saved.local) setLocal(true);
       setStatus('sent');
     } catch {
       setStatus('failed');
@@ -61,10 +63,10 @@ export default function Notes({ room = 404, compact = false, limit = compact ? 3
           {status === 'sending' ? 'Slipping it under the door…' : status === 'sent' ? 'Note left' : 'Slip the note under the door'}
         </button>
         <p className="notes__status" role="status">
-          {status === 'sent' && 'Your note is under the door. The next lost guest will find it.'}
+          {status === 'sent' && (local ? 'Your note is under the door, kept in this browser.' : 'Your note is under the door. The next lost guest will find it.')}
           {status === 'failed' && 'The note did not go through. Check your connection and try again.'}
         </p>
-        {!shared && <p className="notes__local">Notes are kept in this browser until the shared register is connected.</p>}
+        {local && <p className="notes__local">{shared ? 'The shared register can’t be reached right now, so notes are kept in this browser.' : 'Notes are kept in this browser until the shared register is connected.'}</p>}
       </form>
 
       <section className="notes__list" aria-label="Notes from other lost guests">
