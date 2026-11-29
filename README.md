@@ -2,7 +2,7 @@
 
 **Live:** https://harshitcv808.github.io/ · **Get lost:** https://harshitcv808.github.io/ghost
 
-An entry for the haX.baby 404 Hackathon, **Haunted** world. Every address that doesn't exist on this site drops you into the same nightmare: **Room 404: The Last Broadcast**, a pitch-black hotel corridor, a torch, a night porter on the radio, and something at the far end that only moves while your light is off it.
+An entry for the haX.baby 404 Hackathon, **Haunted** world. Every address that doesn't exist on this site drops you into the same nightmare: **Room 404: The Last Broadcast**, a pitch-black hotel in three places you can look around (a corridor, a service stairwell, the lobby), a torch, a night porter on the radio, and something at the far end that only moves while your light is off it.
 
 ## For judges
 
@@ -19,14 +19,14 @@ An entry for the haX.baby 404 Hackathon, **Haunted** world. Every address that d
 
 ## The story
 
-You followed a link to a page that isn't here, fell asleep looking for it, and woke up in a dark hotel corridor. A crackling radio comes on: the **night porter** of Room 404, the last voice still on air at 40.4 (the Haunted brief's "last transmission"). His lines type out as you play and tell you who else is on this floor.
+You followed a link to a page that isn't here, fell asleep looking for it, and woke up in a dark hotel corridor. A crackling radio comes on: the **night porter** of Room 404, the last voice still on air at 40.4 (the Haunted brief's "last transmission"). Each chapter opens on a title card where he speaks (out loud with the browser's speech synthesis when sound is on); his lines type out as you play and tell you who else is on this floor. Look around each place with the screen edges, A/D or the ◀ ▶ buttons, and step with W/S or ▲ ▼. Each place hides one optional story object (a key card, a torn checkout slip, the porter's logbook).
 
-1. **Lights out.** The letters of the address you typed are hidden in the dark and only exist inside your torch (your cursor, your finger, or the arrow keys). A figure walks toward you down the corridor, but only while your light is off it: far away it walks, closer it lurches in stop-motion jumps whenever you look away, and in the light it freezes and trembles.
-2. **Low battery.** Your torch drains and flickers. Find three spare batteries. Once, it dies completely, and when it comes back he is much closer.
-3. **Checkout.** Keep your light on him and you walk toward the exit door at the end of the hall; lose him and he comes to you. When you reach him, the twist: he holds out the key to Room 404. He was the last guest, trying to hand it to everyone who got lost; nobody stayed long enough to take it.
-4. **Leave something behind.** Write a note on the wall for the next guest (earlier guests' notes are scrawled on the walls, readable only by torchlight). Pull the light cord: an alarm rings far away, the words crumble, you fall through stars, your eyes close, and the home page opens its eyes onto a sunlit bed.
+1. **Lights out** (the fourth-floor corridor). The letters of the address you typed are hidden in the dark and only exist inside your torch (your cursor, your finger, or the arrow keys). A figure walks toward you down the corridor, but only while your light is off it: far away it walks, closer it lurches in stop-motion jumps whenever you look away, and in the light it freezes and trembles.
+2. **Low battery** (the service stairwell). Your torch drains and flickers. Find three spare batteries; they blink faintly green in the dark. Once, it dies completely, and when it comes back he is much closer.
+3. **Checkout** (the lobby). Keep your light on him and you walk toward the front desk; lose him and he comes to you. When you reach him, the twist: he holds out the key to Room 404. He was the last guest, trying to hand it to everyone who got lost; nobody stayed long enough to take it.
+4. **Leave something behind.** Write a note on the wall for the next guest (earlier guests' notes are scrawled on the walls, readable only by torchlight). Pull the light cord: an alarm rings far away, the words crumble, you fall through stars, your eyes close, and the home page opens its eyes on the door of Room 404, which creaks open in CSS 3D when you hover or scroll.
 
-If he reaches you, there is one short scare (a lunge, a flash and a sting, under a second) and you are straight back in, letters kept. **Gentle mode** removes it; reduced motion always gets the gentle version. About three minutes end to end.
+If he reaches you, there is one short scare (a lunge, a flash and a sting, under a second) and you are straight back in, letters kept. **Gentle mode** removes it; reduced motion always gets the gentle version. About four minutes end to end.
 
 **It remembers you.** On a second and third visit the porter knows ("Back again? He remembers you too."), the letters hide in new places and he starts closer.
 
@@ -99,7 +99,7 @@ Accessibility: WCAG AA contrast; arrow keys move the torch and Enter picks up le
 
 ## Credits
 
-- Photos (Unsplash License): [the figure](https://unsplash.com/photos/silhouette-of-a-person-against-a-white-background-GcovftkNWi8) by PEAR (matted to a silhouette), [hotel corridor](https://unsplash.com/photos/hallway-of-building-LfqmND-hym8) by runnyrem, [dark bedroom](https://unsplash.com/photos/an-unmade-bed-in-a-dark-quiet-bedroom-Mb1cVr467w4) by Allen Y, [morning bed](https://unsplash.com/photos/rumpled-white-bed-in-sunlit-bedroom--Fe_er8ZTuU) by MChe Lee.
+- Photos (Unsplash License): [the figure](https://unsplash.com/photos/silhouette-of-a-person-against-a-white-background-GcovftkNWi8) by PEAR (matted to a silhouette), [hotel corridor](https://unsplash.com/photos/hallway-of-building-LfqmND-hym8) by runnyrem, [dark bedroom](https://unsplash.com/photos/an-unmade-bed-in-a-dark-quiet-bedroom-Mb1cVr467w4) by Allen Y, [morning bed](https://unsplash.com/photos/rumpled-white-bed-in-sunlit-bedroom--Fe_er8ZTuU) by MChe Lee, [stairwell](https://unsplash.com/photos/a-dark-hallway-with-a-set-of-stairs-vXMiRnO5Hag) by moollyem, [hotel lobby](https://unsplash.com/photos/hotel-lobby-bar-with-chandelier-f1JeYZ4B_XI) by Adrien Olichon.
 - [React Bits](https://reactbits.dev) by David Haz (MIT + Commons Clause): Dither Veil (changed to reveal a second photo, to mirror, and to take keyboard torch moves), Particle Text (exposed its burst), Galaxy.
 - [Pull Cord](https://kokonutui.com/docs/buttons/pull-cord) from KokonutUI by Dorian Baffier (MIT), rewritten in plain CSS as a ceiling cord.
 - Fonts: Bodoni Moda and Atkinson Hyperlegible Next (SIL Open Font License), self-hosted.

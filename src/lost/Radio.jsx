@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { PORTER } from './script';
-import { sfx } from './sound';
+import { sfx, speak } from './sound';
 
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -19,13 +19,14 @@ export default function Radio({ batch }) {
     timers.current = [];
     if (!line) return;
     sfx.radio();
+    speak(line);
     if (reduced()) setTyped(line);
     else {
       setTyped('');
       [...line].forEach((_, i) => timers.current.push(setTimeout(() => setTyped(line.slice(0, i + 1)), 18 + i * 26)));
     }
     if (index < batch.lines.length - 1) {
-      timers.current.push(setTimeout(() => setIndex((n) => n + 1), 1600 + line.length * 42));
+      timers.current.push(setTimeout(() => setIndex((n) => n + 1), 1800 + line.length * 60)); // long enough for the spoken voice
     }
     return () => timers.current.forEach(clearTimeout);
   }, [line, index, batch]);

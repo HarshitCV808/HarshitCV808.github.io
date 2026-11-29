@@ -22,7 +22,7 @@ export default function Day({ here, children }) {
       <main id="main" tabIndex={-1}>{children}</main>
       <footer className="day__foot">
         <p>
-          Photos by <a href="https://unsplash.com/@pearpvl">PEAR</a>, <a href="https://unsplash.com/@runnyrem">runnyrem</a>, <a href="https://unsplash.com/@yanahd">Allen Y</a> and{' '}
+          Photos by <a href="https://unsplash.com/@pearpvl">PEAR</a>, <a href="https://unsplash.com/@runnyrem">runnyrem</a>, <a href="https://unsplash.com/@yanahd">Allen Y</a>, moollyem, Adrien Olichon and{' '}
           <a href="https://unsplash.com/@mclee">MChe Lee</a> on Unsplash. Effects from <a href="https://reactbits.dev">React Bits</a> and{' '}
           <a href="https://kokonutui.com">KokonutUI</a>. <a href="/about/#credits">All credits</a>.
         </p>

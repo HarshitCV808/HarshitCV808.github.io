@@ -3,13 +3,36 @@
 
 export const PORTER = 'Night porter, 40.4';
 
-export function prologue(visits, address) {
-  if (visits >= 3) return [`Third time on this floor. You know the way by now. So does he.`, `Same as before: find the letters of ${address} in the dark.`];
-  if (visits === 2) return [`Back again? He remembers you too.`, `Find the letters of ${address}. They have moved since last time.`];
+// Where each chapter happens. vanish = the far point he walks from; floor = where his feet
+// stand at the far point; bright = how dark the dithered room is.
+export const LOCATIONS = {
+  1: { title: 'Lights out', place: 'The fourth-floor corridor', src: '/img/corridor.webp', vanish: { x: 0.51, y: 0.47 }, floor: 0.53, bright: -0.2 },
+  2: { title: 'Low battery', place: 'The service stairwell, going down', src: '/img/stairwell.webp', vanish: { x: 0.488, y: 0.585 }, floor: 0.6, bright: 0.02 },
+  3: { title: 'Checkout', place: 'The lobby, at the front desk', src: '/img/lobby.webp', vanish: { x: 0.5, y: 0.6 }, floor: 0.71, bright: -0.34 },
+};
+
+// The full-screen card that opens each chapter: the porter's monologue, typed large.
+export function chapterCard(n, visits, address) {
+  if (n === 1) {
+    if (visits >= 3) return ['Third time on this floor. You know the way by now. So does he.', `Same as before: find the letters of ${address} in the dark.`];
+    if (visits === 2) return ['Back again? He remembers you too.', `Find the letters of ${address}. They have moved since last time.`];
+    return [
+      '…is this thing on? This is the night porter, Room 404. Still on air.',
+      `You followed a link to ${address}. That page was never written. You fell asleep looking for it.`,
+      'There is someone else on this floor. Find the letters of where you were going, and keep your light on him.',
+    ];
+  }
+  if (n === 2) {
+    return [
+      'You found them all. Good. Now we go down.',
+      'The service stairs. The bulbs here died years ago, and your torch will not last either.',
+      'I left spare batteries on the landings for guests. He will follow you down.',
+    ];
+  }
   return [
-    `…is this thing on? This is the night porter, Room 404, still on air.`,
-    `You followed a link to ${address}. That page was never written. You fell asleep looking for it.`,
-    `Find its letters in the dark and I can wake you. Keep your light moving.`,
+    'The lobby. The front desk is still lit. The way out is right behind it.',
+    'He is standing in front of the desk. He has been standing there for a long time.',
+    'Walk to him. Keep your light on him and you move forward. Lose him, and he comes to you.',
   ];
 }
 
@@ -26,17 +49,13 @@ export const LETTER_LINES = [
 ];
 
 export const CH2 = {
-  title: 'Low battery',
-  start: 'The bulbs on this floor are older than me. Your torch will not last. I left spare batteries in the hall for guests.',
-  battery: ['One battery. Two more.', 'One more and you will be fine.'],
+  battery: ['One battery. Two more. They are on the landings.', 'One more and you will be fine.'],
   fakeout: 'Hold still. I have lost you. Hold still…',
   back: 'There you are. He got closer while it was dark. Keep him in the light.',
-  done: 'Good. Now listen: the way out is the door at the very end. He is standing in front of it.',
+  done: 'That is all three. Keep going down. The lobby is at the bottom.',
 };
 
 export const CH3 = {
-  title: 'Checkout',
-  start: 'Walk to the door. While your light is on him, you move toward it. Lose him and he comes to you.',
   halfway: 'He is not reaching for you. Look. He is holding something.',
   near: 'Nearly there. Do not drop the light.',
   twist: [
@@ -46,8 +65,15 @@ export const CH3 = {
   end: 'Leave something on the wall for the next one who gets lost. Then wake up. This is the night porter, signing off from 40.4.',
 };
 
+// One thing to find in each place, for the curious. Optional; each tells a little more.
+export const RELICS = {
+  1: { name: 'A key card', text: 'A key card for Room 404. Checked in: 23:47. Checked out: left blank. Someone has written on the back, in pencil: “still looking”.' },
+  2: { name: 'A torn slip', text: 'Half a checkout slip from the front desk: “Guest asked for a page that is not on any floor. Sent him down the service stairs. He did not come back up.” Signed: night porter.' },
+  3: { name: 'The logbook', text: 'The night porter’s logbook, open at the last page: “He is still waiting by the desk with the key. If anyone gets this far, let him give it to them. I will stay on the radio.”' },
+};
+
 export const CAUGHT = [
-  'Breathe. He is back down the hall. Your letters are safe.',
+  'Breathe. He is back where he started. What you found is safe.',
   'You jolted awake for a second. Still here. Keep going.',
   'Do not take your light off him for so long.',
 ];

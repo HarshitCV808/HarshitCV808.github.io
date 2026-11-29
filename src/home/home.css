@@ -17,24 +17,60 @@
 .morning--woke .rise__w { animation-delay: calc(1100ms + var(--i) * 90ms); }
 @keyframes rise { from { opacity: 0; transform: translateY(0.45em); filter: blur(8px); } }
 
-/* A peek into the corridor: the dark hall with him standing at the end. */
-.peek {
-  position: absolute; left: clamp(14px, 2vw, 28px); bottom: clamp(14px, 2vw, 28px);
-  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.8rem;
-  padding: 8px 16px 8px 8px; background: var(--ink); color: var(--bone);
-  border-radius: 3px; text-decoration: none; font-weight: 700;
-  box-shadow: 0 14px 34px rgb(18 9 12 / 0.35);
-  transition: transform 160ms var(--ease-out);
+/* Room 404's door in CSS 3D: ajar on a morning-pale wall, the dithered night corridor
+   behind it. Hover or scroll creaks it open; darkness spills onto the floor. */
+.doorway { --idle: 6; --s: 0; --h: 0; --open: max(var(--idle), var(--s), var(--h)); position: absolute; inset: 0; overflow: hidden; background: var(--bone); }
+.doorway__room { position: absolute; inset: 0; transform-origin: 50% 50%; transition: transform 1000ms var(--ease-in-out) 250ms; }
+.doorway__wall {
+  position: absolute; inset: 0 0 14% 0;
+  background:
+    linear-gradient(to bottom, transparent 70%, rgb(18 9 12 / 0.08)),
+    repeating-linear-gradient(90deg, rgb(18 9 12 / 0.045) 0 2px, transparent 2px 30px),
+    #e9dccb;
 }
-.peek:active { transform: scale(0.97); }
-.peek__room {
-  position: relative; width: 72px; height: 72px; overflow: hidden; border-radius: 2px;
-  background: url('/img/corridor.webp') 52% 46% / 260% auto; filter: grayscale(1) contrast(1.4) brightness(0.32);
+.doorway__floor { position: absolute; inset: 86% 0 0 0; background: linear-gradient(#5b2026, #3a1418); }
+.doorway__frame {
+  position: absolute; left: 50%; bottom: 14%; height: 72%; aspect-ratio: 1 / 2.05; transform: translateX(-50%); display: block;
+  perspective: 1400px; perspective-origin: 30% 50%;
+  box-shadow: 0 0 0 clamp(8px, 1.2vw, 16px) #2c1014, 0 0 0 calc(clamp(8px, 1.2vw, 16px) + 3px) #1c0a0d, 0 30px 60px -20px rgb(18 9 12 / 0.5);
 }
-.peek__room img { position: absolute; left: 50%; bottom: 18%; height: 34%; transform: translateX(-50%); transition: height 600ms var(--ease-out), bottom 600ms var(--ease-out); }
+.doorway__beyond { position: absolute; inset: 0; overflow: hidden; background: var(--ink); }
+.doorway__beyond .dither-veil { position: absolute; inset: 0; }
+.doorway__him { position: absolute; left: 74%; bottom: 34%; height: 20%; transform: translateX(-50%); opacity: 0.85; pointer-events: none; }
+.doorway__leaf {
+  position: absolute; inset: 0; display: block; transform-origin: 0 50%;
+  transform: rotateY(calc(var(--open) * 1deg));
+  transition: transform 900ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  background: linear-gradient(100deg, #5a2128, #43171c 60%, #3a1418);
+  box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.25), inset -14px 0 30px rgb(0 0 0 / 0.25);
+}
+.doorway__frame:focus-visible { outline: 3px solid var(--red-ink); outline-offset: 22px; }
+.doorway__panel { position: absolute; left: 14%; right: 14%; border: 2px solid rgb(0 0 0 / 0.28); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06); }
+.doorway__panel:first-child { top: 7%; height: 36%; }
+.doorway__panel:nth-child(2) { top: 50%; height: 42%; }
+.doorway__plate {
+  position: absolute; left: 50%; top: 22%; transform: translateX(-50%);
+  padding: 0.15em 0.5em; border-radius: 2px; background: linear-gradient(#e4c68c, #b48a4a);
+  color: #2c1014; font: 700 clamp(1rem, 1.6vw, 1.5rem) / 1 var(--serif); letter-spacing: 0.04em;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.4);
+}
+.doorway__eye { position: absolute; left: 50%; top: 32%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #b48a4a; box-shadow: inset 0 0 0 2px #2c1014; }
+.doorway__handle { position: absolute; right: 9%; top: 52%; width: 12%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f0d9a8, #a07a3e 60%, #5c4220); box-shadow: 0 3px 6px rgb(0 0 0 / 0.45); }
+/* The dark leaks out under and through the gap: a wedge of night on the morning floor. */
+.doorway__spill {
+  position: absolute; left: 50%; bottom: 0; height: 14%; width: 60%; transform: translateX(-50%);
+  background: linear-gradient(rgb(18 9 12 / 0.85), transparent);
+  clip-path: polygon(28% 0, 72% 0, 100% 100%, 0 100%);
+  opacity: calc(var(--open) / 60); transition: opacity 900ms ease;
+}
+.doorway__dark { position: absolute; inset: 0; background: var(--ink); opacity: 0; pointer-events: none; transition: opacity 500ms ease 700ms; }
+.doorway.is-entering { --h: 100; }
+.doorway.is-entering .doorway__room { transform: scale(3.2); }
+.doorway.is-entering .doorway__dark { opacity: 1; }
 @media (hover: hover) and (pointer: fine) {
-  .peek:hover .peek__room img { height: 70%; bottom: -6%; } /* look too long and he comes closer */
+  .doorway:has(.doorway__frame:hover) { --h: 50; }
 }
+.doorway:has(.doorway__frame:focus-visible) { --h: 50; }
 
 /* Notes other guests left, drifting past. Pausable; still under reduced motion. */
 .drift { position: relative; display: flex; align-items: center; gap: 1rem; padding: 18px var(--edge); background: var(--ink); color: var(--bone); overflow: hidden; }
@@ -82,7 +118,7 @@
 
 @media (max-width: 860px) {
   .morning { grid-template-columns: 1fr; min-height: 0; }
-  .morning__photo { order: -1; height: auto; aspect-ratio: 4 / 3; min-height: 0; }
+  .morning__photo { order: -1; height: auto; aspect-ratio: 1 / 1; max-height: 70svh; min-height: 0; }
   .morning__text { padding: 28px var(--edge) 40px; }
   .steps ol { grid-template-columns: 1fr; gap: 1.8rem; }
 }
@@ -96,7 +132,7 @@
   .drift__track p[aria-hidden='true'] { display: none; }
   .drift__track p { white-space: normal; flex-wrap: wrap; gap: 0.5rem 2rem; }
   .drift__pause { display: none; }
-  .peek__room img { transition: none; }
+  .doorway__leaf, .doorway__spill, .doorway__room { transition: none; }
   .steps__try a { transition-property: border-color; }
 }
 @keyframes lift { to { opacity: 0; } }

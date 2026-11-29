@@ -7,47 +7,37 @@ import Notes from '../shared/Notes';
 import { listNotes, sentence } from '../shared/registerStore';
 import SoundToggle from './SoundToggle';
 import Radio from './Radio';
+import ChapterCard from './ChapterCard';
 import { guess, seedOf, rng, shown, huntLetters } from '../lost';
-import { prologue, LETTER_LINES, CH2, CH3, CAUGHT, LIGHTS_ON } from './script';
-import { sfx, setOn } from './sound';
+import { LOCATIONS, chapterCard, LETTER_LINES, CH2, CH3, RELICS, CAUGHT, LIGHTS_ON } from './script';
+import { sfx, setOn, hush } from './sound';
 import './nightmare.css';
 
-// The corridor photo is 1600 x 1067; the far end and the exit sign in 0..1 photo coordinates.
-const PHOTO = { w: 1600, h: 1067 };
-const VANISH = { x: 0.51, y: 0.47 };
-const EXIT = { x: 0.569, y: 0.132 };
 const FIGURE = { w: 700, h: 1050 }; // figure.png
 const BASE_H = 1000; // the figure's drawn height before scaling
-const REACH_SECONDS = 46; // seconds of darkness for it to walk the whole corridor in chapter 1
+const REACH_SECONDS = 46; // seconds of darkness for it to walk the whole way in chapter 1
 const SPEEDUP = 0.94; // each letter found makes it 6% quicker
 const BATTERIES = 3;
 const DRAIN_SECONDS = 28; // a full torch battery
-const WALK_SECONDS = 20; // seconds of light on him to reach the door in chapter 3
-const TITLES = { 1: 'Lights out', 2: 'Low battery', 3: 'Checkout' };
+const WALK_SECONDS = 20; // seconds of light on him to reach the desk in chapter 3
+const LOOK_ZOOM = 1.35; // rooms are shown larger than the screen, so you look around them
+const LOOK_SPEED = 0.55; // screen widths per second
 
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function place(view, p) {
-  const s = Math.max(view.w / PHOTO.w, view.h / PHOTO.h);
-  return { x: (view.w - PHOTO.w * s) / 2 + p.x * PHOTO.w * s, y: (view.h - PHOTO.h * s) / 2 + p.y * PHOTO.h * s };
-}
-
-// Hiding places in 0..1 screen space: seeded, spread out, clear of the card (bottom left),
-// the radio (bottom right, or top on phones), the toolbar and the figure's path.
+// Hiding places in 0..1 room space: seeded, spread out, away from the figure's path down the middle.
 function scatter(count, seed, portrait, avoid = []) {
   const rand = rng(seed);
   const spots = [];
-  for (let tries = 0; spots.length < count && tries < 1200; tries++) {
-    const x = 0.08 + rand() * 0.84;
-    const y = portrait ? 0.3 + rand() * 0.32 : 0.18 + rand() * 0.6;
-    if (!portrait && x < 0.4 && y > 0.5) continue;
-    if (!portrait && x > 0.62 && y > 0.66) continue;
-    if (Math.abs(x - 0.5) < 0.06) continue;
-    const near = (s) => Math.hypot(s.x - x, (s.y - y) * (portrait ? 0.6 : 1.4)) < 0.15;
+  for (let tries = 0; spots.length < count && tries < 1500; tries++) {
+    const x = 0.05 + rand() * 0.9;
+    const y = portrait ? 0.32 + rand() * 0.34 : 0.22 + rand() * 0.56;
+    if (Math.abs(x - 0.5) < 0.07) continue;
+    const near = (s) => Math.hypot(s.x - x, (s.y - y) * (portrait ? 0.6 : 1.4)) < 0.14;
     if (spots.some(near) || avoid.some(near)) continue;
     spots.push({ x, y, tilt: Math.round((rand() - 0.5) * 30) });
   }
-  while (spots.length < count) spots.push({ x: 0.6 + rand() * 0.3, y: 0.25 + rand() * 0.3, tilt: 0 });
+  while (spots.length < count) spots.push({ x: 0.15 + rand() * 0.7, y: 0.3 + rand() * 0.3, tilt: 0 });
   return spots;
 }
 
@@ -78,11 +68,18 @@ function useTuned(text) {
   return out;
 }
 
-const BatteryIcon = () => (
-  <svg viewBox="0 0 32 18" width="38" height="22" aria-hidden="true"><rect x="1" y="1" width="26" height="16" rx="2" fill="none" stroke="currentColor" strokeWidth="2" /><rect x="28" y="6" width="3" height="6" rx="1" fill="currentColor" /><rect x="4" y="4" width="20" height="10" rx="1" fill="currentColor" /></svg>
+const BatteryIcon = ({ size = 38 }) => (
+  <svg viewBox="0 0 32 18" width={size} height={(size * 18) / 32} aria-hidden="true"><rect x="1" y="1" width="26" height="16" rx="2" fill="none" stroke="currentColor" strokeWidth="2" /><rect x="28" y="6" width="3" height="6" rx="1" fill="currentColor" /><rect x="4" y="4" width="20" height="10" rx="1" fill="currentColor" /></svg>
 );
 const KeyIcon = () => (
   <svg viewBox="0 0 48 24" width="64" height="32" aria-hidden="true"><circle cx="10" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="3" /><path d="M18 12h28M38 12v7M44 12v5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>
+);
+const RelicIcon = ({ n }) => (
+  <svg viewBox="0 0 40 30" width="46" height="34" aria-hidden="true">
+    {n === 1 && <><rect x="3" y="5" width="34" height="21" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2" /><rect x="7" y="10" width="12" height="3" fill="currentColor" /><path d="M7 18h20" stroke="currentColor" strokeWidth="2" /></>}
+    {n === 2 && <path d="M6 4h28v18l-4 3-4-3-4 3-4-3-4 3-4-3-4 3zM11 10h18M11 15h12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />}
+    {n === 3 && <><path d="M4 6h15v19H4zM21 6h15v19H21z" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M8 11h7M8 15h7M25 11h7M25 15h5" stroke="currentColor" strokeWidth="1.6" /></>}
+  </svg>
 );
 
 export default function Nightmare() {
@@ -97,16 +94,24 @@ export default function Nightmare() {
   const [view, setView] = useState({ w: window.innerWidth, h: window.innerHeight });
   const portrait = view.h > view.w;
   const letterSpots = useMemo(() => scatter(letters.length, seed + visits * 101, portrait), [letters.length, seed, visits, portrait]);
-  const batterySpots = useMemo(() => scatter(BATTERIES, seed + 7 + visits * 101, portrait, letterSpots), [seed, visits, portrait, letterSpots]);
+  const batterySpots = useMemo(() => scatter(BATTERIES, seed + 7 + visits * 101, portrait), [seed, visits, portrait]);
+  const relicSpots = useMemo(() => ({
+    1: scatter(1, seed + 13, portrait, letterSpots)[0],
+    2: scatter(1, seed + 17, portrait, batterySpots)[0],
+    3: scatter(1, seed + 19, portrait)[0],
+  }), [seed, portrait, letterSpots, batterySpots]);
   const radius = Math.round(Math.min(150, Math.max(84, Math.min(view.w, view.h) * 0.16)));
 
-  const [stage, setStage] = useState('intro'); // intro | play | twist | end | waking
+  const [stage, setStage] = useState('intro'); // intro | card | play | twist | end | waking
   const [chapter, setChapter] = useState(1);
   const [gentle, setGentle] = useState(reduced);
   const [lights, setLights] = useState(false);
   const [found, setFound] = useState(() => new Set());
   const [charged, setCharged] = useState(() => new Set());
-  const [walked, setWalked] = useState(0); // chapter 3 progress, 0..1, for the panel
+  const [relics, setRelics] = useState(() => new Set());
+  const [memo, setMemo] = useState(null);
+  const [walked, setWalked] = useState(0);
+  const [zoomShown, setZoomShown] = useState(LOOK_ZOOM);
   const [batch, setBatch] = useState({ lines: [] });
   const [notesOpen, setNotesOpen] = useState(false);
   const [wall, setWall] = useState([]);
@@ -114,11 +119,12 @@ export default function Nightmare() {
   const [flash, setFlash] = useState(false);
   const [status, setStatus] = useState('');
   const headline = useTuned('You’re dreaming.');
+  const loc = LOCATIONS[chapter];
 
   const veil = useRef(null);
   const words3d = useRef(null);
+  const cameraEl = useRef(null);
   const itemsEl = useRef(null);
-  const sceneEl = useRef(null);
   const figureEl = useRef(null);
   const nearEl = useRef(null);
   const goalEl = useRef(null);
@@ -127,9 +133,10 @@ export default function Nightmare() {
   const fig = useRef({ d: 0, shown: 0, lit: false, step: 0, lurch: 0, lock: false, side: 0, sideAt: 0, x: 0 });
   const power = useRef({ level: 1, dead: false, fakeout: false });
   const walk = useRef({ p: 0, half: false, near: false, shownP: 0 });
+  const cam = useRef({ tx: 0, ty: 0, z: LOOK_ZOOM, step: 0, left: false, right: false, fwd: false, back: false });
   const caughtN = useRef(0);
   const live = useRef({});
-  live.current = { ...live.current, stage, chapter, found, charged, lights, gentle, view, radius };
+  live.current = { ...live.current, stage, chapter, found, charged, relics, lights, gentle, view, radius };
   const typed = useRef('');
 
   const say = (lines) => setBatch({ lines: Array.isArray(lines) ? lines : [lines] });
@@ -146,17 +153,29 @@ export default function Nightmare() {
   }, []);
   const wallSpots = useMemo(() => scatter(wall.length, seed + 31, portrait, [...letterSpots, ...batterySpots]), [wall.length, seed, portrait, letterSpots, batterySpots]);
 
+  // Room space <-> screen space through the camera (look, step, walk).
+  const origin = () => {
+    const v = live.current.view;
+    const L = LOCATIONS[live.current.chapter];
+    return { ox: L.vanish.x * v.w, oy: L.vanish.y * v.h };
+  };
+  const toScreen = (lx, ly) => {
+    const c = cam.current;
+    const { ox, oy } = origin();
+    return { x: ox + (lx - ox) * c.z + c.tx, y: oy + (ly - oy) * c.z + c.ty };
+  };
+  const toRoom = (sx, sy) => {
+    const c = cam.current;
+    const { ox, oy } = origin();
+    return { x: ox + (sx - c.tx - ox) / c.z, y: oy + (sy - c.ty - oy) / c.z };
+  };
+
   // The torch: the pointer (a finger only while it touches), or the arrow keys.
   const setTorch = useCallback((x, y, on) => {
     const t = torch.current;
     t.x = x;
     t.y = y;
     t.on = on;
-    const el = itemsEl.current;
-    if (el) {
-      el.style.setProperty('--tx', `${x}px`);
-      el.style.setProperty('--ty', `${y}px`);
-    }
   }, []);
 
   useEffect(() => {
@@ -178,23 +197,34 @@ export default function Nightmare() {
     };
   }, [setTorch]);
 
-  const beginChapter = useCallback((n) => {
+  const openCard = useCallback((n) => {
     live.current.chapter = n;
+    live.current.stage = 'card';
     setChapter(n);
+    setStage('card');
+    setBatch({ lines: [] });
+    const c = cam.current;
+    c.tx = 0; c.ty = 0; c.step = 0;
+    setStatus(`Chapter ${n} of 3: ${LOCATIONS[n].title}. ${LOCATIONS[n].place}.`);
+  }, []);
+
+  const playChapter = useCallback(() => {
+    const n = live.current.chapter;
     const g = fig.current;
-    if (n === 2) {
+    if (n === 1) {
+      g.d = visits >= 2 ? 0.28 : visits === 1 ? 0.16 : 0;
+    } else if (n === 2) {
       power.current = { level: 1, dead: false, fakeout: false };
-      g.d = Math.min(g.d, 0.3);
-      say(CH2.start);
-    }
-    if (n === 3) {
+      g.d = 0.1;
+    } else {
       walk.current = { p: 0, half: false, near: false, shownP: 0 };
       g.d = 0;
-      g.shown = 0;
-      say(CH3.start);
     }
-    setStatus(`Chapter ${n} of 3: ${TITLES[n]}.`);
-  }, []);
+    g.shown = g.d;
+    live.current.stage = 'play';
+    setStage('play');
+    setTimeout(() => goalEl.current?.focus(), 50);
+  }, [visits]);
 
   const twist = useCallback(() => {
     if (live.current.stage !== 'play') return;
@@ -219,16 +249,18 @@ export default function Nightmare() {
   };
 
   // You can only take what your light shows (or anything, with the lights on).
-  const inLight = (s) => {
-    const { lights: l, view: v, radius: r } = live.current;
+  const inLight = (el) => {
+    const { lights: l, radius: r, chapter: ch } = live.current;
     if (l) return true;
     const t = torch.current;
-    return t.on && Math.hypot(t.x - s.x * v.w, t.y - s.y * v.h) <= r * (live.current.chapter === 2 ? 0.45 + 0.55 * power.current.level : 1);
+    if (!t.on || !el) return false;
+    const b = el.getBoundingClientRect();
+    return Math.hypot(t.x - (b.left + b.width / 2), t.y - (b.top + b.height / 2)) <= r * (ch === 2 ? 0.45 + 0.55 * power.current.level : 1) + 10;
   };
 
-  const pickLetter = useCallback((i) => {
+  const pickLetter = useCallback((i, el) => {
     const { stage: st, chapter: ch, found: f } = live.current;
-    if (st !== 'play' || ch !== 1 || f.has(i) || !inLight(letterSpots[i])) return;
+    if (st !== 'play' || ch !== 1 || f.has(i) || !inLight(el)) return;
     const next = new Set(f);
     next.add(i);
     live.current.found = next;
@@ -237,13 +269,13 @@ export default function Nightmare() {
     setStatus(`Found ${letters[i].toUpperCase()}. ${next.size} of ${letters.length}.`);
     if (next.size === letters.length) {
       say(LETTER_LINES[LETTER_LINES.length - 1]);
-      setTimeout(() => beginChapter(2), 2600);
+      setTimeout(() => openCard(2), 2200);
     } else say(LETTER_LINES[(next.size - 1) % (LETTER_LINES.length - 1)]);
-  }, [letterSpots, letters, beginChapter]);
+  }, [letters, openCard]);
 
-  const pickBattery = useCallback((i) => {
+  const pickBattery = useCallback((i, el) => {
     const { stage: st, chapter: ch, charged: c } = live.current;
-    if (st !== 'play' || ch !== 2 || c.has(i) || !inLight(batterySpots[i])) return;
+    if (st !== 'play' || ch !== 2 || c.has(i) || !inLight(el)) return;
     const next = new Set(c);
     next.add(i);
     live.current.charged = next;
@@ -253,7 +285,7 @@ export default function Nightmare() {
     setStatus(`Battery ${next.size} of ${BATTERIES}.`);
     if (next.size === BATTERIES) {
       say(CH2.done);
-      setTimeout(() => beginChapter(3), 4200);
+      setTimeout(() => openCard(3), 2600);
       return;
     }
     say(CH2.battery[next.size - 1]);
@@ -273,7 +305,19 @@ export default function Nightmare() {
         }, 1400);
       }, 2600);
     }
-  }, [batterySpots, beginChapter]);
+  }, [openCard]);
+
+  const pickRelic = useCallback((n, el) => {
+    const { stage: st, chapter: ch, relics: rs } = live.current;
+    if (st !== 'play' || ch !== n || rs.has(n) || !inLight(el)) return;
+    const next = new Set(rs);
+    next.add(n);
+    live.current.relics = next;
+    setRelics(next);
+    sfx.pickup();
+    setMemo(RELICS[n]);
+    setStatus(`${RELICS[n].name}: ${RELICS[n].text}`);
+  }, []);
 
   // Caught: a lunge, a flash and a sting in under a second, then straight back in.
   const caught = useCallback(() => {
@@ -284,9 +328,10 @@ export default function Nightmare() {
     const el = figureEl.current;
     const v = live.current.view;
     if (scare && el) {
-      const s = (v.h * 2.4) / BASE_H;
+      const room = toRoom(v.w / 2, -v.h * 0.4);
+      const s = (v.h * 2.4) / BASE_H / cam.current.z;
       el.style.transition = 'transform 130ms cubic-bezier(0.55, 0, 0.9, 0.3)';
-      el.style.transform = `translate(${v.w / 2 - ((FIGURE.w / FIGURE.h) * BASE_H * s) / 2}px, ${-v.h * 0.4}px) scale(${s})`;
+      el.style.transform = `translate(${room.x - ((FIGURE.w / FIGURE.h) * BASE_H * s) / 2}px, ${room.y}px) scale(${s})`;
       sfx.sting();
       setTimeout(() => setFlash(true), 110);
     }
@@ -295,28 +340,50 @@ export default function Nightmare() {
       if (el) el.style.transition = '';
       g.d = live.current.chapter === 3 ? 0 : 0.12;
       g.shown = g.d;
+      walk.current.p = Math.max(0, walk.current.p - 0.15);
       // Never strand anyone in the dark: waking with a jolt refills the torch.
       if (live.current.chapter === 2) { power.current.level = Math.max(power.current.level, 0.7); power.current.dead = false; }
-      walk.current.p = Math.max(0, walk.current.p - 0.15);
       g.lock = false;
       say(CAUGHT[caughtN.current++ % CAUGHT.length]);
-      setStatus('It reached you. You jolted awake; it is back down the hall.');
+      setStatus('It reached you. You jolted awake; it is back where it started.');
     }, scare ? 520 : 200);
   }, []);
 
-  // One loop for the figure, the battery and the walk.
+  // One loop for the camera, the torch, the figure, the battery and the walk.
   useEffect(() => {
     let raf;
     let last = performance.now();
+    let zoomSeen = LOOK_ZOOM;
     const tick = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const { stage: st, chapter: ch, found: f, lights: l, view: v, radius: r } = live.current;
+      const L = LOCATIONS[ch];
       const g = fig.current;
       const pw = power.current;
       const w = walk.current;
+      const c = cam.current;
       const playing = st === 'play' && !g.lock;
-      const vp = place(v, VANISH);
+      const tr = torch.current;
+
+      // Camera: look left/right (screen edges, A/D, buttons), step in/out (W/S, buttons).
+      if (playing || st === 'twist') {
+        const edge = !coarse && tr.on ? (tr.x < v.w * 0.08 ? 1 : tr.x > v.w * 0.92 ? -1 : 0) : 0;
+        const dir = (c.left ? 1 : 0) - (c.right ? 1 : 0) + edge;
+        c.tx += dir * LOOK_SPEED * v.w * dt;
+        if (ch !== 3) c.step = Math.max(0, Math.min(1, c.step + ((c.fwd ? 1 : 0) - (c.back ? 1 : 0)) * dt * 0.9));
+      }
+      c.z = LOOK_ZOOM * (1 + c.step * 0.5) * (ch === 3 ? 1 + w.p * 0.9 : 1);
+      const ox = L.vanish.x * v.w;
+      const oy = L.vanish.y * v.h;
+      // Never show past the photo's edges.
+      c.tx = Math.max((v.w - ox) * (1 - c.z), Math.min(ox * (c.z - 1), c.tx));
+      c.ty = Math.max((v.h - oy) * (1 - c.z), Math.min(oy * (c.z - 1), c.ty));
+      if (cameraEl.current) {
+        cameraEl.current.style.transformOrigin = `${ox}px ${oy}px`;
+        cameraEl.current.style.transform = `translate(${c.tx}px, ${c.ty}px) scale(${c.z})`;
+      }
+      if (Math.abs(c.z - zoomSeen) > 0.08) { zoomSeen = c.z; setZoomShown(c.z); }
 
       // Torch power (chapter 2): drains, flickers when low, dead at zero.
       let reach = r;
@@ -325,35 +392,32 @@ export default function Nightmare() {
         const flick = pw.level < 0.25 && Math.random() < (0.25 - pw.level) * 1.2;
         reach = pw.dead || pw.level <= 0 || flick ? 0 : r * (0.45 + 0.55 * pw.level);
       }
-      const lightOn = torch.current.on && reach > 0;
-      if (itemsEl.current) itemsEl.current.style.setProperty('--r', `${lightOn ? reach : 0}px`);
-      if (st !== 'intro' && !l) veil.current?.point(torch.current.x, torch.current.y, lightOn);
-
-      // Chapter 3: walking toward the door brings the whole corridor closer.
-      const z = ch === 3 && st !== 'intro' ? 1 + w.p * 1.7 : 1;
-      if (sceneEl.current) {
-        sceneEl.current.style.transformOrigin = `${vp.x}px ${vp.y}px`;
-        sceneEl.current.style.transform = z === 1 ? '' : `scale(${z})`;
+      const lightOn = tr.on && reach > 0 && st !== 'card';
+      const room = toRoom(tr.x, tr.y);
+      if (itemsEl.current) {
+        itemsEl.current.style.setProperty('--tx', `${room.x}px`);
+        itemsEl.current.style.setProperty('--ty', `${room.y}px`);
+        itemsEl.current.style.setProperty('--r', `${lightOn ? reach / c.z : 0}px`);
       }
+      if (st !== 'intro' && !l) veil.current?.point(room.x, room.y, lightOn);
 
-      // Where the figure is (scene coordinates), and where that lands on screen.
+      // The figure, in room space.
       if (ch === 3 && now > g.sideAt) { g.sideAt = now + 2200 + Math.random() * 1800; g.side = (Math.random() - 0.5) * 0.22; }
       g.x += ((ch === 3 ? g.side * v.w * 0.5 : 0) - g.x) * Math.min(1, dt * 1.6);
       const t = Math.pow(g.shown, 1.35);
-      const H = v.h * (0.1 + 1.5 * t);
+      const H = (v.h * (0.1 + 1.5 * t)) / LOOK_ZOOM; // the camera zoom already makes him bigger
       const W = (H * FIGURE.w) / FIGURE.h;
-      const feet = vp.y + v.h * 0.06 + (v.h * 1.25 - vp.y) * t;
-      const cx = vp.x + g.x;
-      const chest = { x: vp.x + (cx - vp.x) * z, y: vp.y + (feet - H * 0.62 - vp.y) * z };
-      const tr = torch.current;
-      const visible = !(l && ch !== 3) && st !== 'intro';
-      const lit = playing && visible && lightOn && Math.hypot(tr.x - chest.x, tr.y - chest.y) < reach + W * 0.22 * z;
+      const feet = L.floor * v.h + (v.h * 1.25 - L.floor * v.h) * t;
+      const cx = ox + g.x;
+      const chest = toScreen(cx, feet - H * 0.62);
+      const visible = !(l && ch !== 3) && st !== 'intro' && st !== 'card';
+      const lit = playing && visible && lightOn && Math.hypot(tr.x - chest.x, tr.y - chest.y) < reach + W * 0.22 * c.z;
       if (lit && !g.lit) sfx.breath();
       g.lit = lit;
 
       if (playing && visible) {
         if (ch === 3) {
-          // Light on him walks you to the door; lose him and he comes to you.
+          // Light on him walks you to the desk; lose him and he comes to you.
           if (lit || l) w.p = Math.min(1, w.p + (dt / WALK_SECONDS) * (l ? 1.6 : 1));
           else g.d = Math.min(1, g.d + dt / 9);
           if (w.p > 0.5 && !w.half) { w.half = true; say(CH3.halfway); }
@@ -397,50 +461,49 @@ export default function Nightmare() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [caught, twist]);
+  }, [caught, twist, coarse]);
 
   const start = (withSound, lightsOn = false) => {
     setOn(withSound);
     setLights(lightsOn);
     try { localStorage.setItem('room404-visits', String(visits + 1)); } catch { /* fine */ }
-    fig.current.d = visits >= 2 ? 0.28 : visits === 1 ? 0.16 : 0;
-    fig.current.shown = fig.current.d;
-    live.current.stage = 'play';
-    setStage('play');
-    setChapter(1);
-    say(lightsOn ? [LIGHTS_ON, ...prologue(visits + 1, address).slice(-1)] : prologue(visits + 1, address));
-    setStatus(`Chapter 1 of 3: Lights out. Find the ${letters.length} letters of ${address}. ${coarse ? 'Touch and drag to shine your torch.' : 'Move your cursor to shine your torch, or use the arrow keys and Enter.'}`);
-    setTimeout(() => goalEl.current?.focus(), 50);
+    openCard(1);
+    if (lightsOn) say(LIGHTS_ON);
   };
 
-  // Keyboard: arrows move the torch, Enter picks up what it lights. Typing "wake" is a secret.
+  // Keyboard: arrows move the torch, Enter picks up; A/D look, W/S step. Typing "wake" is a secret.
   useEffect(() => {
+    const moveKeys = { a: 'left', d: 'right', w: 'fwd', s: 'back' };
     const onKey = (e) => {
       if (e.target.closest?.('input, select, textarea, summary')) return;
-      const { stage: st, chapter: ch, lights: l, view: v, radius: r } = live.current;
+      const { stage: st, lights: l, view: v, radius: r } = live.current;
+      const k = e.key.toLowerCase();
       if (e.key.length === 1) {
-        typed.current = (typed.current + e.key.toLowerCase()).slice(-4);
+        typed.current = (typed.current + k).slice(-4);
         if (typed.current === 'wake' && st === 'play') { twist(); return; }
       }
-      if (st !== 'play' || l) return;
+      if (st !== 'play') return;
+      if (moveKeys[k]) { cam.current[moveKeys[k]] = true; return; }
+      if (l) return;
       const stepPx = Math.min(v.w, v.h) * 0.05;
       const dirs = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
       const t = torch.current;
-      const spots = ch === 1 ? letterSpots : ch === 2 ? batterySpots : [];
-      const taken = ch === 1 ? live.current.found : live.current.charged;
+      const inReach = (b) => { const bb = b.getBoundingClientRect(); return Math.hypot(bb.left + bb.width / 2 - t.x, bb.top + bb.height / 2 - t.y) < r; };
       if (dirs[e.key]) {
         e.preventDefault();
         const [dx, dy] = dirs[e.key];
         setTorch(Math.max(0, Math.min(v.w, t.x + dx * stepPx)), Math.max(0, Math.min(v.h, t.y + dy * stepPx)), true);
-        if (spots.some((s, i) => !taken.has(i) && Math.hypot(s.x * v.w - t.x, s.y * v.h - t.y) < r)) setStatus('Something is in your light. Press Enter to pick it up.');
+        if ([...document.querySelectorAll('.items button:not(:disabled)')].some(inReach)) setStatus('Something is in your light. Press Enter to pick it up.');
       } else if ((e.key === 'Enter' || e.key === ' ') && (e.target === document.body || e.target === goalEl.current)) {
-        const i = spots.findIndex((s, j) => !taken.has(j) && Math.hypot(s.x * v.w - t.x, s.y * v.h - t.y) < r);
-        if (i >= 0 && t.on) { e.preventDefault(); (ch === 1 ? pickLetter : pickBattery)(i); }
+        const b = [...document.querySelectorAll('.items button:not(:disabled)')].find(inReach);
+        if (b && t.on) { e.preventDefault(); b.click(); }
       }
     };
+    const onUp = (e) => { const k = moveKeys[e.key.toLowerCase()]; if (k) cam.current[k] = false; };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [letterSpots, batterySpots, pickLetter, pickBattery, twist, setTorch]);
+    window.addEventListener('keyup', onUp);
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', onUp); };
+  }, [twist, setTorch]);
 
   useEffect(() => { if (stage === 'end') setTimeout(() => wakeBtn.current?.focus(), 400); }, [stage]);
   useEffect(() => { const h = document.getElementById('way-out'); if (h) h.scrollTop = 0; }, [stage, chapter]);
@@ -449,79 +512,105 @@ export default function Nightmare() {
     if (live.current.stage === 'waking') return;
     live.current.stage = 'waking';
     setStage('waking');
+    hush();
     sfx.alarm();
     try { sessionStorage.setItem('room404-woke', address); } catch { /* fine */ }
     const home = '/?woke=1';
     if (reduced()) { setTimeout(() => window.location.assign(home), 350); return; }
-    veil.current?.burst(live.current.view.w / 2, live.current.view.h * 0.12);
+    const v = live.current.view;
+    const p = toRoom(v.w / 2, v.h * 0.12);
+    veil.current?.burst(p.x, p.y);
     setTimeout(() => words3d.current?.burst(), 120);
     setTimeout(() => window.location.assign(home), 2300);
   }, [address]);
 
+  // Hold-to-move buttons for touch (and keyboard: Enter/Space held).
+  const holdProps = (dir) => {
+    const set = (on) => () => { cam.current[dir] = on; };
+    const key = (on) => (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cam.current[dir] = on; } };
+    return { onPointerDown: set(true), onPointerUp: set(false), onPointerLeave: set(false), onPointerCancel: set(false), onKeyDown: key(true), onKeyUp: key(false) };
+  };
+
   const goBack = () => (window.history.length > 1 ? window.history.back() : window.location.assign('/'));
-  const exit = place(view, EXIT);
-  const vp = place(view, VANISH);
   const playing = stage === 'play';
-  const brightness = lights || stage === 'end' || stage === 'waking' ? 0.22 : stage === 'intro' ? 0.02 : chapter === 3 ? -0.1 : -0.2;
-  const itemsVisible = playing && chapter < 3;
+  const brightness = lights || stage === 'end' || stage === 'waking' ? 0.22 : stage === 'intro' ? 0.02 : loc.bright;
+  const cardLines = useMemo(() => chapterCard(chapter, visits + 1, address), [chapter, visits, address]);
 
   return (
     <div className={`dream is-${stage} is-ch${chapter} ${lights ? 'is-lights' : ''}`}>
       <a className="skip" href="#way-out">Skip to the way out</a>
 
-      <div className="dream__scene" ref={sceneEl} aria-hidden="true">
-        <DitherVeil
-          src="/img/corridor.webp"
-          apiRef={veil}
-          fit="cover"
-          pattern="bayer"
-          pixelSize={2}
-          levels={2}
-          inkColor="#12090c"
-          paperColor="#f1e6d6"
-          contrast={1.1}
-          brightness={brightness}
-          revealRadius={lights ? 0 : radius}
-          softness={0.75}
-          linger={0.35}
-          clickBurst={false}
-          className="dream__veil"
-        />
-        {chapter === 3 && (stage === "play" || stage === "twist") && <div className="door-light" style={{ left: vp.x, top: vp.y }} />}
-        <img ref={figureEl} className="figure" src="/img/figure.png" alt="" draggable="false" style={{ height: BASE_H }} />
-        {stage === 'waking' && !reduced() && (
-          <Galaxy className="dream__fall" starColors={['#f1e6d6', '#9dff7a', '#ff5c61']} starSpeed={2.4} speed={2.2}
-            density={1.4} glowIntensity={0.5} mouseInteraction={false} clickWarp={false} intro transparent />
-        )}
+      {/* The camera: everything in the room moves together when you look or step. */}
+      <div className="camera" ref={cameraEl}>
+        <div className="dream__scene" aria-hidden="true">
+          <DitherVeil
+            key={loc.src}
+            src={loc.src}
+            apiRef={veil}
+            fit="cover"
+            pattern="bayer"
+            pixelSize={2}
+            levels={2}
+            inkColor="#12090c"
+            paperColor="#f1e6d6"
+            contrast={1.1}
+            brightness={brightness}
+            revealRadius={lights ? 0 : Math.round(radius / zoomShown)}
+            softness={0.75}
+            linger={0.35}
+            clickBurst={false}
+            className="dream__veil"
+          />
+          {chapter === 3 && (stage === 'play' || stage === 'twist') && <div className="door-light" style={{ left: loc.vanish.x * view.w, top: loc.vanish.y * view.h }} />}
+          <img ref={figureEl} className="figure" src="/img/figure.png" alt="" draggable="false" style={{ height: BASE_H }} />
+          {chapter === 2 && playing && !lights && (
+            <div className="beacons">
+              {batterySpots.map((s, i) => !charged.has(i) && <span key={i} style={{ left: `${s.x * 100}%`, top: `${s.y * 100}%`, '--d': `${i * 0.8}s` }} />)}
+            </div>
+          )}
+          {stage === 'waking' && !reduced() && (
+            <Galaxy className="dream__fall" starColors={['#f1e6d6', '#9dff7a', '#ff5c61']} starSpeed={2.4} speed={2.2}
+              density={1.4} glowIntensity={0.5} mouseInteraction={false} clickWarp={false} intro transparent />
+          )}
+        </div>
+
+        {/* Letters, batteries, story objects and other guests' notes only show inside your torchlight. */}
+        <div ref={itemsEl} className={`items ${playing ? '' : 'is-hidden'}`} aria-hidden={!lights}>
+          {chapter === 1 && wall.map((n, i) => wallSpots[i] && (
+            <p key={`w${n.id}`} className="scrawl" style={{ left: `${wallSpots[i].x * 100}%`, top: `${wallSpots[i].y * 100}%`, '--tilt': `${wallSpots[i].tilt / 2}deg` }}>
+              {sentence(n)}
+            </p>
+          ))}
+          {chapter === 1 && letterSpots.map((s, i) => (
+            <button key={`l${i}`} type="button" className={`letter ${found.has(i) ? 'is-found' : ''}`}
+              style={{ left: `${s.x * 100}%`, top: `${s.y * 100}%`, '--tilt': `${s.tilt}deg` }}
+              tabIndex={lights && playing && !found.has(i) ? 0 : -1}
+              aria-label={`Letter ${letters[i].toUpperCase()}`} onClick={(e) => pickLetter(i, e.currentTarget)}
+              disabled={found.has(i) || !playing}>
+              {letters[i]}
+            </button>
+          ))}
+          {chapter === 2 && batterySpots.map((s, i) => (
+            <button key={`b${i}`} type="button" className={`battery ${charged.has(i) ? 'is-found' : ''}`}
+              style={{ left: `${s.x * 100}%`, top: `${s.y * 100}%`, '--tilt': `${s.tilt}deg` }}
+              tabIndex={lights && playing && !charged.has(i) ? 0 : -1}
+              aria-label="Spare battery" onClick={(e) => pickBattery(i, e.currentTarget)} disabled={charged.has(i) || !playing}>
+              <BatteryIcon size={52} />
+            </button>
+          ))}
+          {relicSpots[chapter] && (
+            <button type="button" className={`relic ${relics.has(chapter) ? 'is-found' : ''}`}
+              style={{ left: `${relicSpots[chapter].x * 100}%`, top: `${relicSpots[chapter].y * 100}%`, '--tilt': `${relicSpots[chapter].tilt}deg` }}
+              tabIndex={lights && playing && !relics.has(chapter) ? 0 : -1}
+              aria-label={RELICS[chapter].name} onClick={(e) => pickRelic(chapter, e.currentTarget)} disabled={relics.has(chapter) || !playing}>
+              <RelicIcon n={chapter} />
+            </button>
+          )}
+        </div>
       </div>
+
       <div ref={nearEl} className="dream__near" aria-hidden="true" />
       <div className={`dream__flash ${flash ? 'is-on' : ''}`} aria-hidden="true" />
-
-      {/* Letters, batteries and other guests' notes only show inside your torchlight. */}
-      <div ref={itemsEl} className={`items ${itemsVisible ? '' : 'is-hidden'}`} aria-hidden={!lights}>
-        {wall.map((n, i) => wallSpots[i] && (
-          <p key={`w${n.id}`} className="scrawl" style={{ left: `${wallSpots[i].x * 100}%`, top: `${wallSpots[i].y * 100}%`, '--tilt': `${wallSpots[i].tilt / 2}deg` }}>
-            {sentence(n)}
-          </p>
-        ))}
-        {chapter === 1 && letterSpots.map((s, i) => (
-          <button key={`l${i}`} type="button" className={`letter ${found.has(i) ? 'is-found' : ''}`}
-            style={{ left: `${s.x * 100}%`, top: `${s.y * 100}%`, '--tilt': `${s.tilt}deg` }}
-            tabIndex={lights && playing && !found.has(i) ? 0 : -1}
-            aria-label={`Letter ${letters[i].toUpperCase()}`} onClick={() => pickLetter(i)}
-            disabled={found.has(i) || !playing}>
-            {letters[i]}
-          </button>
-        ))}
-        {chapter === 2 && batterySpots.map((s, i) => (
-          <button key={`b${i}`} type="button" className={`battery ${charged.has(i) ? 'is-found' : ''}`}
-            style={{ left: `${s.x * 100}%`, top: `${s.y * 100}%`, '--tilt': `${s.tilt}deg` }}
-            tabIndex={lights && playing && !charged.has(i) ? 0 : -1}
-            aria-label="Spare battery" onClick={() => pickBattery(i)} disabled={charged.has(i) || !playing}>
-            <BatteryIcon />
-          </button>
-        ))}
-      </div>
 
       {stage === 'twist' && keyAt && (
         <button type="button" className="key" style={{ left: keyAt.x, top: keyAt.y }} onClick={takeKey} aria-label="Take the key to Room 404">
@@ -529,7 +618,27 @@ export default function Nightmare() {
         </button>
       )}
 
-      <a className="exit" href="/" aria-label="Exit sign: wake up at the home page" style={{ left: exit.x, top: exit.y }}>Exit</a>
+      <a className="exit" href="/" aria-label="Exit sign: wake up at the home page">Exit</a>
+
+      {playing && (
+        <div className="moves" role="group" aria-label="Move">
+          <button type="button" className="move move--left" aria-label="Look left" {...holdProps('left')}>◀</button>
+          {chapter !== 3 && <>
+            <button type="button" className="move move--fwd" aria-label="Step forward" {...holdProps('fwd')}>▲</button>
+            <button type="button" className="move move--back" aria-label="Step back" {...holdProps('back')}>▼</button>
+          </>}
+          <button type="button" className="move move--right" aria-label="Look right" {...holdProps('right')}>▶</button>
+        </div>
+      )}
+
+      {memo && (
+        <section className="memo" role="dialog" aria-labelledby="memo-title">
+          <p className="memo__found">Found</p>
+          <h2 id="memo-title">{memo.name}</h2>
+          <p>{memo.text}</p>
+          <button type="button" className="btn" onClick={() => setMemo(null)} autoFocus>Keep it</button>
+        </section>
+      )}
 
       {stage === 'end' && (
         <div className="dream__cord">
@@ -537,20 +646,24 @@ export default function Nightmare() {
         </div>
       )}
 
-      {stage !== 'intro' && stage !== 'waking' && <Radio batch={batch} />}
+      {stage === 'card' && (
+        <ChapterCard key={chapter} n={chapter} title={loc.title} place={loc.place} lines={cardLines} onDone={playChapter} />
+      )}
+
+      {(stage === 'play' || stage === 'twist' || stage === 'end') && <Radio batch={batch} />}
 
       <main id="way-out" className="hud" tabIndex={-1}>
         {stage === 'intro' && (
           <section className="panel card" aria-labelledby="dream-title">
             <h1 id="dream-title" aria-label="You’re dreaming."><span aria-hidden="true">{headline}</span></h1>
             <p className="card__why">
-              <span className="card__address">{address}</span> isn’t a page on this site (error 404). You fell asleep looking for it, and woke up in a dark hotel corridor.
+              <span className="card__address">{address}</span> isn’t a page on this site (error 404). You fell asleep looking for it, and woke up in a dark hotel.
             </p>
             {hint && <p className="card__hint">Were you looking for the <a href={hint.path}>{hint.title}</a>?</p>}
             <p className="card__goal">
-              {visits > 0 ? 'Welcome back. ' : ''}Three short chapters, about three minutes. Find the letters of <strong>{address}</strong> in the dark{coarse ? ' (touch and drag to shine your torch)' : ' (your cursor is a torch)'}, and the night porter on the radio will talk you out.
+              {visits > 0 ? 'Welcome back. ' : ''}Three places, about four minutes: a corridor, a stairwell, the lobby. A night porter on the radio talks you out. Your {coarse ? 'finger' : 'cursor'} is a torch. Look around with {coarse ? 'the ◀ ▶ buttons' : 'the screen edges or A and D, and step with W and S'}.
             </p>
-            <p className="card__rule">Something is in the corridor with you. It only moves while your light is off it.</p>
+            <p className="card__rule">Something is in the hotel with you. It only moves while your light is off it.</p>
             <div className="card__actions">
               <button type="button" className="btn btn--solid" onClick={() => start(true)}>Start with sound</button>
               <button type="button" className="btn" onClick={() => start(false)}>Start silently</button>
@@ -570,7 +683,8 @@ export default function Nightmare() {
         {(stage === 'play' || stage === 'twist') && (
           <section className="panel goal" aria-labelledby="goal-title" ref={goalEl} tabIndex={-1}>
             <p className="goal__why"><span className="card__address">{address}</span> doesn’t exist (404).</p>
-            <h2 id="goal-title"><span className="goal__ch">{chapter}/3</span> {stage === 'twist' ? 'Take the key' : TITLES[chapter]}</h2>
+            <h2 id="goal-title"><span className="goal__ch">{chapter}/3</span> {stage === 'twist' ? 'Take the key' : loc.title}</h2>
+            <p className="goal__place">{loc.place}</p>
             {chapter === 1 && (
               <p className="goal__slots" aria-label={`${found.size} of ${letters.length} letters found`}>
                 {letters.map((c, i) => <span key={i} className={found.has(i) ? 'is-found' : ''}>{found.has(i) ? c : ''}</span>)}
@@ -582,13 +696,15 @@ export default function Nightmare() {
               </p>
             )}
             {chapter === 3 && stage === 'play' && (
-              <div className="goal__walk" role="progressbar" aria-label="Distance to the door" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(walked * 100)}>
+              <div className="goal__walk" role="progressbar" aria-label="Distance to the desk" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(walked * 100)}>
                 <span style={{ transform: `scaleX(${walked})` }} />
               </div>
             )}
             {stage === 'twist' && <button type="button" className="btn btn--go" onClick={takeKey}>Take the key</button>}
             {!lights && stage === 'play' && (
-              <p className="goal__rule">{chapter === 3 ? 'Keep your light on him to walk.' : 'It only moves while your light is off it.'}</p>
+              <p className="goal__rule">
+                {chapter === 3 ? 'Keep your light on him to walk.' : chapter === 2 ? 'Batteries blink green in the dark. Look around.' : 'It only moves while your light is off it.'}
+              </p>
             )}
             {lights && chapter === 3 && stage === 'play' && (
               <button type="button" className="btn" onClick={() => { walk.current.p = Math.min(1, walk.current.p + 0.25); setWalked(walk.current.p); if (walk.current.p >= 1) twist(); }}>Step forward</button>
@@ -611,9 +727,10 @@ export default function Nightmare() {
               <h1 id="dream-title" className={stage === 'waking' && !reduced() ? 'is-crumbling' : ''}>Wake up.</h1>
             </div>
             <p className="card__why">
-              You found <strong className="card__word">{letters.join('')}</strong> and took the key he kept trying to give away. {address} was never a page, only a dream.
+              You found <strong className="card__word">{letters.join('')}</strong>, made it down to the lobby, and took the key he kept trying to give away. {address} was never a page, only a dream.
             </p>
             {hint && <p className="card__hint">You were looking for the <a href={hint.path}>{hint.title}</a>.</p>}
+            <p className="card__relics">You found {relics.size} of 3 things the hotel left behind.</p>
             <details className="card__leave">
               <summary>Leave a note on the wall for the next guest</summary>
               <Notes compact room={400 + (seed % 100)} limit={2} />
@@ -631,7 +748,7 @@ export default function Nightmare() {
       <div className="dream__tools">
         <SoundToggle key={stage === 'intro' ? 'before' : 'after'} />
         <button type="button" className="btn tool" aria-expanded={notesOpen} aria-controls="notes" onClick={() => setNotesOpen((o) => !o)}>
-          Notes under the door
+          Notes<span className="tool__more"> under the door</span>
         </button>
       </div>
       <aside id="notes" className="dream__notes" hidden={!notesOpen} aria-label="Notes under the door">

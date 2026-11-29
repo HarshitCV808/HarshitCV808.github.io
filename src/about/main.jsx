@@ -10,17 +10,18 @@ function About() {
         <h1>How Room 404 was made</h1>
         <p>
           Room 404 is an entry for the haX.baby 404 Hackathon, in the Haunted world. Any address that doesn’t exist on
-          this site drops you into the same nightmare: a pitch-black hotel corridor, a torch, and something at the far end
+          this site drops you into the same nightmare: a pitch-black hotel, a torch, and something at the far end
           that only moves while your light is off it.
         </p>
 
         <h2>The rules of the dream</h2>
         <ul>
-          <li>The night porter of Room 404 is still on the radio at 40.4. His lines tell the story as you play, in three chapters.</li>
+          <li>The night porter of Room 404 is still on the radio at 40.4. His lines tell the story as you play (spoken aloud with sound on), in three chapters, each in its own place: a corridor, a service stairwell and the lobby. You can look around each one and step forward and back.</li>
           <li>Lights out: the letters of the address you typed are hidden in the dark and only show inside your torch (your cursor, a finger, or the arrow keys). A figure walks toward you, but only while your light is off it.</li>
-          <li>Low battery: your torch drains and flickers; find spare batteries. Once, it dies, and when it comes back he is much closer.</li>
-          <li>Checkout: keep your light on him and you walk to the exit door. He was never chasing you: he holds out the key to Room 404.</li>
+          <li>Low battery: your torch drains and flickers; find spare batteries, which blink green in the dark. Once, it dies, and when it comes back he is much closer.</li>
+          <li>Checkout: keep your light on him and you walk to the front desk. He was never chasing you: he holds out the key to Room 404.</li>
           <li>If he reaches you, there is one short scare and you are straight back in, letters kept. Gentle mode removes it; reduced motion always gets the gentle version.</li>
+          <li>Each place hides one optional story object: a key card, a torn checkout slip, the porter's logbook.</li>
           <li>Earlier guests' notes are scrawled on the walls. At the end you can leave yours for the next guest, then pull the light cord to wake up.</li>
           <li>It remembers you: on a second or third visit the porter knows, the letters move and he starts closer.</li>
           <li>The exit sign and the Wake up at home button work at any moment, with or without playing.</li>
@@ -44,7 +45,7 @@ function About() {
 
         <h2 id="credits">Credits</h2>
         <ul>
-          <li>Photos from Unsplash: the figure by <a href="https://unsplash.com/photos/silhouette-of-a-person-against-a-white-background-GcovftkNWi8">PEAR</a>, hotel corridor by <a href="https://unsplash.com/photos/hallway-of-building-LfqmND-hym8">runnyrem</a>, dark bedroom by <a href="https://unsplash.com/photos/an-unmade-bed-in-a-dark-quiet-bedroom-Mb1cVr467w4">Allen Y</a>, morning bed by <a href="https://unsplash.com/photos/rumpled-white-bed-in-sunlit-bedroom--Fe_er8ZTuU">MChe Lee</a> (Unsplash License).</li>
+          <li>Photos from Unsplash: the figure by <a href="https://unsplash.com/photos/silhouette-of-a-person-against-a-white-background-GcovftkNWi8">PEAR</a>, hotel corridor by <a href="https://unsplash.com/photos/hallway-of-building-LfqmND-hym8">runnyrem</a>, dark bedroom by <a href="https://unsplash.com/photos/an-unmade-bed-in-a-dark-quiet-bedroom-Mb1cVr467w4">Allen Y</a>, morning bed by <a href="https://unsplash.com/photos/rumpled-white-bed-in-sunlit-bedroom--Fe_er8ZTuU">MChe Lee</a>, stairwell by <a href="https://unsplash.com/photos/a-dark-hallway-with-a-set-of-stairs-vXMiRnO5Hag">moollyem</a>, hotel lobby by <a href="https://unsplash.com/photos/hotel-lobby-bar-with-chandelier-f1JeYZ4B_XI">Adrien Olichon</a> (Unsplash License).</li>
           <li><a href="https://reactbits.dev">React Bits</a> by David Haz (MIT + Commons Clause): Dither Veil, Particle Text and Galaxy, adapted.</li>
           <li><a href="https://kokonutui.com/docs/buttons/pull-cord">Pull Cord</a> from KokonutUI by Dorian Baffier (MIT), rewritten in plain CSS.</li>
           <li>Fonts: Bodoni Moda and Atkinson Hyperlegible Next (SIL Open Font License), self-hosted.</li>

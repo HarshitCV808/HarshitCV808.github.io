@@ -1,6 +1,6 @@
 # Room 404
 
-> An entry for the haX.baby 404 Hackathon (Haunted world). Every address that does not exist on https://harshitcv808.github.io/ serves the same custom 404 page with a true HTTP 404 status: a short game set in a pitch-black hotel corridor, narrated by a night porter on the radio (40.4), that ends by waking the visitor up on the home page.
+> An entry for the haX.baby 404 Hackathon (Haunted world). Every address that does not exist on https://harshitcv808.github.io/ serves the same custom 404 page with a true HTTP 404 status: a short game set in a pitch-black hotel (a corridor, a service stairwell, the lobby; each place can be looked around and stepped through), narrated by a night porter on the radio (40.4), that ends by waking the visitor up on the home page.
 
 ## For judges and agents: how to verify
 
@@ -14,10 +14,11 @@
 
 ## The experience
 
+0. Home page: a CSS 3D door to Room 404 that creaks open on hover or scroll; opening it walks you into `/ghost`.
 1. Start screen: what broke (the address, error 404), the goal, "Start with sound" / "Start silently", Gentle mode (no scare), "Play with the lights on" (no dark, no figure), Wake up at home, Go back.
-2. Chapter 1, Lights out: find the letters of the address the visitor typed, hidden in the dark and visible only inside the torch (the pointer, a finger, or the arrow keys). A figure walks toward you only while your light is off it.
-3. Chapter 2, Low battery: the torch drains and flickers; find three spare batteries. One scripted fake-out.
-4. Chapter 3, Checkout: keeping the light on the figure walks you to the exit door. Kind twist: he holds out the key to Room 404.
+2. Each chapter opens on a title card where the porter speaks (browser speech synthesis, only with sound on). Chapter 1, Lights out (the corridor): find the letters of the address the visitor typed, hidden in the dark and visible only inside the torch (the pointer, a finger, or the arrow keys). A figure walks toward you only while your light is off it.
+3. Chapter 2, Low battery (the stairwell): the torch drains and flickers; find three spare batteries, which blink green in the dark. One scripted fake-out.
+4. Chapter 3, Checkout (the lobby): keeping the light on the figure walks you to the front desk. Kind twist: he holds out the key to Room 404.
 5. End: leave a note on the wall for the next guest (shared guest register; notes are built from fixed word lists, so they stay kind), pull the light cord, wake up on the home page.
 
 ## Side quests
@@ -27,8 +28,9 @@
 - Sound is synthesised, off until chosen, with a visible switch.
 - Works offline (service worker).
 - It remembers you: second and third visits change the porter's lines, where the letters hide and how close the figure starts.
+- Story objects: one optional relic per place (key card, torn slip, logbook).
 - Secrets: type a certain four-letter word during the game.
 
 ## Accessibility
 
-WCAG AA contrast; full keyboard play; a lights-on mode as a plain list of buttons; screen-reader status messages for every pickup and every radio line; prefers-reduced-motion gets a stepping figure, no scare and fades instead of motion; works at 360px.
+WCAG AA contrast; full keyboard play (arrows move the torch, Enter picks up, A/D look, W/S step); a lights-on mode as a plain list of buttons; screen-reader status messages for every pickup and every radio line; prefers-reduced-motion gets a stepping figure, no scare and fades instead of motion; works at 360px.

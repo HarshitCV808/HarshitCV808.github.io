@@ -1,0 +1,49 @@
+import { useEffect, useRef, useState } from 'react';
+import { PORTER } from './script';
+import { sfx, speak, hush } from './sound';
+
+const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// A full-screen card between chapters: where you are, and the porter's monologue typed
+// large, line by line (spoken too, if sound is on). Continue, Enter or Space moves on.
+export default function ChapterCard({ n, title, place, lines, onDone }) {
+  const [shown, setShown] = useState(reduced() ? lines.length : 0); // lines fully typed
+  const [typed, setTyped] = useState('');
+  const go = useRef(null);
+  const done = shown >= lines.length;
+
+  useEffect(() => {
+    if (done) { go.current?.focus(); return undefined; }
+    const line = lines[shown];
+    sfx.radio();
+    speak(line);
+    const timers = [...line].map((_, i) => setTimeout(() => setTyped(line.slice(0, i + 1)), 20 + i * 24));
+    timers.push(setTimeout(() => { setShown((k) => k + 1); setTyped(''); }, 900 + line.length * 58));
+    return () => timers.forEach(clearTimeout);
+  }, [shown, lines, done]);
+
+  const finish = () => { hush(); onDone(); };
+  useEffect(() => {
+    const key = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); finish(); } };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  });
+
+  return (
+    <section className="chapter" role="dialog" aria-modal="true" aria-labelledby="chapter-title">
+      <div className="chapter__inner">
+        <h2 id="chapter-title" className="chapter__title"><span className="chapter__n">{n}/3</span> {title}</h2>
+        <p className="chapter__place">{place}</p>
+        <div className="chapter__radio">
+          <p className="chapter__who"><span className="radio__rec" aria-hidden="true" />{PORTER}</p>
+          {lines.slice(0, shown).map((l) => <p key={l} className="chapter__line">{l}</p>)}
+          {!done && <p className="chapter__line" aria-hidden="true">{typed}<span className="radio__caret" /></p>}
+          <p className="sr-only" aria-live="polite">{lines.slice(0, shown).join(' ')}</p>
+        </div>
+        <button type="button" ref={go} className={`btn ${done ? 'btn--go' : ''}`} onClick={finish}>
+          {done ? (n === 3 ? 'Walk to the desk' : n === 2 ? 'Go down the stairs' : 'Turn on your torch') : 'Skip'}
+        </button>
+      </div>
+    </section>
+  );
+}

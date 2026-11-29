@@ -1,7 +1,7 @@
 // Room 404 offline support. Online, every response passes through untouched, so a
 // missing page keeps its true 404 status. Offline, pages come from the cache, and an
 // address we have never seen gets the nightmare (404.html) instead of the browser's error.
-const CACHE = 'room404-v3'; // bump on every new game build
+const CACHE = 'room404-v4'; // bump on every new game build
 const PAGES = ['/', '/register/', '/about/', '/404.html'];
 
 // Cache each page plus the scripts, styles, fonts and images it references, so the
@@ -9,7 +9,7 @@ const PAGES = ['/', '/register/', '/about/', '/404.html'];
 async function precache() {
   const c = await caches.open(CACHE);
   await c.addAll(PAGES);
-  const assets = new Set(['/img/figure.png', '/img/corridor.webp', '/img/asleep.webp', '/img/morning.webp', '/favicon.svg']);
+  const assets = new Set(['/img/figure.png', '/img/corridor.webp', '/img/asleep.webp', '/img/morning.webp', '/img/stairwell.webp', '/img/lobby.webp', '/favicon.svg']);
   for (const page of PAGES) {
     const html = await (await c.match(page)).text();
     for (const m of html.matchAll(/(?:src|href)="(\/(?:assets|fonts)\/[^"]+)"/g)) assets.add(m[1]);

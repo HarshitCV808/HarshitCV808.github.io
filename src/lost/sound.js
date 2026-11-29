@@ -47,6 +47,7 @@ export function isOn() { return on; }
 
 export function setOn(next) {
   on = next;
+  if (!on) window.speechSynthesis?.cancel();
   if (on) start();
   if (!ctx) return;
   if (on) ctx.resume();
@@ -234,3 +235,28 @@ export const sfx = {
     }
   },
 };
+
+// The porter's voice: the browser's own speech synthesis, only while sound is on.
+let voice = null;
+function pickVoice() {
+  const vs = window.speechSynthesis?.getVoices?.() || [];
+  const en = vs.filter((v) => /^en/i.test(v.lang));
+  voice = en.find((v) => /daniel|arthur|george|male|uk|gb/i.test(`${v.name} ${v.lang}`)) || en[0] || null;
+}
+if (typeof window !== 'undefined' && window.speechSynthesis) {
+  pickVoice();
+  window.speechSynthesis.onvoiceschanged = pickVoice;
+}
+export function speak(text) {
+  const s = window.speechSynthesis;
+  if (!s) return;
+  s.cancel();
+  if (!on || !text) return;
+  const u = new SpeechSynthesisUtterance(text.replace(/…/g, '...'));
+  if (voice) u.voice = voice;
+  u.rate = 0.9;
+  u.pitch = 0.55;
+  u.volume = 0.85;
+  s.speak(u);
+}
+export function hush() { window.speechSynthesis?.cancel(); }

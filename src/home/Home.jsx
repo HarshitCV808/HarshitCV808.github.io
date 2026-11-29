@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import Day from '../shared/Day';
-import DitherVeil from '../rb/DitherVeil';
+import Door from './Door';
 import { listNotes, sentence } from '../shared/registerStore';
 import './home.css';
 
@@ -57,7 +57,7 @@ export default function Home() {
           {woke && address ? (
             <p className="morning__lead">You were looking for <strong>{address}</strong>. It still doesn’t exist, but you found your way out{key ? ', and you kept the key' : ''}.</p>
           ) : (
-            <p className="morning__lead">Type an address that doesn’t exist and you wake up in a pitch-black hotel corridor with a torch, a night porter on the radio, and something at the far end that only moves when your light is off it.</p>
+            <p className="morning__lead">Type an address that doesn’t exist and you wake up in a pitch-black hotel with a torch, a night porter on the radio, and something at the far end that only moves when your light is off it.</p>
           )}
           <p className="morning__fact">It’s still a real 404: the browser gets status 404 Not Found, and the way home stays on screen the whole time.</p>
           <div className="morning__actions">
@@ -67,32 +67,9 @@ export default function Home() {
           {visits > 0 && !woke && <p className="morning__key">You have been to Room 404 {visits === 1 ? 'once' : `${visits} times`}. It remembers.</p>}
         </div>
 
-        {/* The night is still under the morning: the dithered corridor bleeds through where your cursor is. */}
+        {/* Room 404's door, ajar. The night corridor is on the other side. */}
         <div className="morning__photo">
-          <DitherVeil
-            src="/img/corridor.webp"
-            revealSrc="/img/morning.webp"
-            reverse
-            wander
-            fit="cover"
-            pattern="bayer"
-            pixelSize={2}
-            inkColor="#12090c"
-            paperColor="#f1e6d6"
-            contrast={1.1}
-            brightness={0.05}
-            revealRadius={170}
-            softness={0.8}
-            linger={1.2}
-            clickBurst={false}
-          />
-          <img className="sr-only" src="/img/morning.webp" alt="A rumpled white bed in a sunlit bedroom, morning light falling across the sheets." />
-          <a className="peek" href="/ghost" aria-label="Peek into the corridor: open a page that doesn't exist">
-            <span className="peek__room" aria-hidden="true">
-              <img src="/img/figure.png" alt="" />
-            </span>
-            <span className="peek__text">Peek into the corridor</span>
-          </a>
+          <Door />
         </div>
       </section>
 
@@ -116,7 +93,7 @@ export default function Home() {
         <ol>
           <li><h3>Lights out</h3><p>Your cursor, or your finger, is the only light. The letters of the address you typed are hidden in the dark, along with notes other guests left on the walls.</p></li>
           <li><h3>Low battery</h3><p>Your torch starts to die. Find spare batteries while something walks toward you, but only while your light is off it.</p></li>
-          <li><h3>Checkout</h3><p>Walk to the exit door with your light on him. The night porter on the radio tells you why he never stops following guests.</p></li>
+          <li><h3>Checkout</h3><p>Down in the lobby, walk to the front desk with your light on him. The night porter on the radio tells you why he never stops following guests.</p></li>
         </ol>
         <div className="steps__try">
           <h3>Addresses to get lost at</h3>
