@@ -64,7 +64,6 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 }
 .exit:active { transform: translate(-50%, -50%) scale(0.96); }
 .exit:focus-visible { outline-color: var(--bone); }
-.exit .sr-only { text-transform: none; }
 
 /* ---------- the card (always) and the reality check (after two loops) ---------- */
 .hud {

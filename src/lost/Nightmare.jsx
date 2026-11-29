@@ -229,9 +229,9 @@ export default function Nightmare() {
             </button>
           );
         })}
-        <a className="exit" href="/" style={{ left: exit.x, top: exit.y, '--k': Math.min(1.2, exit.s * 1.1) }}>
-          <span aria-hidden="true">Exit</span>
-          <span className="sr-only">Exit sign: wake up at the home page</span>
+        <a className="exit" href="/" aria-label="Exit sign: wake up at the home page"
+          style={{ left: exit.x, top: exit.y, '--k': Math.min(1.2, exit.s * 1.1) }}>
+          Exit
         </a>
       </nav>
 
