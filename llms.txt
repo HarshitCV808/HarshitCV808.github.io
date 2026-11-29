@@ -18,8 +18,8 @@
 1. Start screen: what broke (the address, error 404), the goal, "Start with sound" / "Start silently", Gentle mode (no scare), "Play with the lights on" (no dark, no figure), Wake up at home, Go back.
 2. Each chapter opens on a title card where the porter speaks (pre-recorded lines played through a live Web Audio radio effect, only with sound on). Both the goal panel and the radio can be hidden so nothing stays covered. Chapter 1, Lights out (the corridor): find the letters of the address the visitor typed, hidden in the dark and visible only inside the torch (the pointer, a finger, or the arrow keys). A figure walks toward you only while your light is off it.
 3. Chapter 2, Low battery (the stairwell): the torch drains and flickers; find three spare batteries, which blink green in the dark. One scripted fake-out.
-4. Chapter 3, Checkout (the lobby): keeping the light on the figure walks you to the front desk. Kind twist: he holds out the key to Room 404.
-5. End: leave a note on the wall for the next guest (shared guest register; notes are built from fixed word lists, so they stay kind), pull the light cord, wake up on the home page.
+4. Chapter 3, Checkout (the lobby): keeping the light on the figure walks you to the front desk. Kind twist: he holds out the key to Room 404, then comes apart into embers and leaves the key (3D) in the air. With all three story objects found, the porter confesses he and the figure are the same guest. Two endings: take the key and wake up, or stay and become the next night porter.
+5. End: leave a note on the wall for the next guest (shared guest register; notes are built from fixed word lists, so they stay kind), pull the light cord, rush back through a hyperspace tunnel to the home page; its epilogue depends on the ending and the story objects found. The home page itself is a three.js 3D hotel corridor with Room 404 ajar at the end.
 
 ## Side quests
 
