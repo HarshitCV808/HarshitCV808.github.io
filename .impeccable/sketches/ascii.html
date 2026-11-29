@@ -1,0 +1,20 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>ASCII nightmare</title>
+<style>
+  html,body{margin:0;width:1440px;height:900px;overflow:hidden;background:#12090c;color:#9dff7a;font:24px/24px 'Courier New',monospace}
+  pre{position:absolute;inset:0;margin:0;white-space:pre;letter-spacing:0}
+  .msg{position:absolute;left:96px;bottom:96px;color:#f1e6d6;font:700 40px 'Courier New',monospace}
+  .msg a{display:inline-block;margin-top:20px;border:2px solid #f1e6d6;padding:10px 22px;color:#f1e6d6;text-decoration:none;font-size:26px}
+</style></head><body>
+<pre id="p"></pre>
+<div class="msg">404: /deep/lost/page doesn't exist.<br><a href="#">[ wake up at home ]</a></div>
+<script>
+const s='/deep/lost/page', cols=60, rows=37; let out='';
+for(let y=0;y<rows;y++){for(let x=0;x<cols;x++){
+  const cx=Math.abs(x-cols/2)/(cols/2), cy=Math.abs(y-rows/2)/(rows/2), d=Math.max(cx,cy);
+  const ring=Math.abs(((d*6)%1)-.5)<.08; const door=cx<.08&&cy<.16;
+  out+= door?'@': ring? s[(x+y)%s.length] : (Math.random()<d*.15? '.':' ');
+} out+='\n';}
+document.getElementById('p').textContent=out;
+</script>
+</body></html>

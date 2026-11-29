@@ -1,0 +1,34 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Glow stars at 3:04</title>
+<style>
+  html,body{margin:0;width:1440px;height:900px;overflow:hidden;background:#12090c;color:#f1e6d6;font-family:Georgia,serif}
+  .ceiling{position:absolute;inset:0;
+    background:
+      radial-gradient(ellipse at 50% 120%, rgba(241,230,214,.10), transparent 55%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='1' height='1' fill='%23f1e6d6' fill-opacity='.10'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23f1e6d6' fill-opacity='.06'/%3E%3C/svg%3E");}
+  .stars{position:absolute;left:180px;top:250px;font:700 120px/1 Georgia,serif;letter-spacing:.18em;color:#9dff7a;
+    text-shadow:0 0 18px rgba(157,255,122,.7),0 0 46px rgba(157,255,122,.35);opacity:.85}
+  .stars span{display:inline-block;transform:rotate(-6deg)} .stars span:nth-child(2n){transform:rotate(5deg) translateY(14px)}
+  .star{position:absolute;width:26px;height:26px;background:#9dff7a;clip-path:polygon(50% 0,61% 38%,100% 38%,68% 60%,79% 100%,50% 75%,21% 100%,32% 60%,0 38%,39% 38%);
+    box-shadow:0 0 24px #9dff7a;opacity:.6}
+  .clock{position:absolute;right:120px;top:110px;font:700 92px/1 'Courier New',monospace;color:#ff5c61;text-shadow:0 0 20px rgba(255,92,97,.7);letter-spacing:.06em}
+  .cord{position:absolute;left:1080px;top:0;width:2px;height:430px;background:#f1e6d6;opacity:.55}
+  .cord::after{content:'';position:absolute;left:-9px;bottom:-26px;width:20px;height:28px;border-radius:10px;background:#f1e6d6}
+  .label{position:absolute;font:italic 26px Georgia,serif;color:#f1e6d6;opacity:.8}
+  .door{position:absolute;left:0;right:0;bottom:0;height:10px;background:#f1e6d6;opacity:.75;box-shadow:0 -30px 80px rgba(241,230,214,.35)}
+  .note{position:absolute;left:180px;bottom:90px;max-width:620px}
+  .note h1{font:400 40px/1.15 Georgia,serif;margin:0 0 18px;color:#f1e6d6}
+  .note .btns{display:flex;gap:16px}
+  .note a{display:inline-block;padding:16px 26px;border:2px solid #f1e6d6;color:#f1e6d6;font:600 24px Georgia,serif;text-decoration:none}
+  .note a.home{background:#f1e6d6;color:#12090c}
+</style></head><body>
+<div class="ceiling"></div>
+<div class="star" style="left:220px;top:120px"></div><div class="star" style="left:640px;top:90px;transform:scale(.7)"></div>
+<div class="star" style="left:930px;top:180px;transform:scale(1.2)"></div><div class="star" style="left:1280px;top:520px;transform:scale(.8)"></div>
+<div class="stars"><span>/</span><span>d</span><span>e</span><span>e</span><span>p</span><span>/</span><span>l</span><span>o</span><span>s</span><span>t</span></div>
+<div class="clock">4:04</div><div class="label" style="right:140px;top:220px">the clock won't move</div>
+<div class="cord"></div><div class="label" style="left:1110px;top:400px">pull to wake</div>
+<div class="note"><h1>You're dreaming. The page /deep/lost doesn't exist.</h1>
+<div class="btns"><a class="home" href="#">Wake up at home</a><a href="#">Go back</a></div></div>
+<div class="door"></div>
+</body></html>

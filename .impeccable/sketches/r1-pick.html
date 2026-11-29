@@ -1,0 +1,23 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Corridor that loops</title>
+<style>
+  html,body{margin:0;width:1440px;height:900px;overflow:hidden;background:#12090c;font-family:Georgia,serif;color:#f1e6d6}
+  .floor{position:absolute;left:0;right:0;bottom:0;height:450px;background:repeating-linear-gradient(90deg,#3a1418 0 40px,#2a0e12 40px 80px);
+    clip-path:polygon(0 100%,100% 100%,760px 0,680px 0)}
+  .ceil{position:absolute;left:0;right:0;top:0;height:380px;background:#1c1013;clip-path:polygon(0 0,100% 0,760px 100%,680px 100%)}
+  .wallL{position:absolute;left:0;top:0;width:680px;height:900px;background:#24161a;clip-path:polygon(0 0,100% 380px,100% 450px,0 100%)}
+  .wallR{position:absolute;right:0;top:0;width:680px;height:900px;background:#24161a;clip-path:polygon(100% 0,0 380px,0 450px,100% 100%)}
+  .d{position:absolute;background:#12090c;border:3px solid #6b5a4a}
+  .plq{position:absolute;color:#9dff7a;font:700 26px Georgia,serif}
+  .exit{position:absolute;left:688px;top:388px;width:64px;height:22px;background:#ff5c61;box-shadow:0 0 30px #ff5c61}
+  .note{position:absolute;left:520px;bottom:60px;width:400px;text-align:center}
+  .note h1{font:400 34px/1.2 Georgia,serif;margin:0 0 16px}
+  .note a{display:inline-block;padding:14px 22px;background:#f1e6d6;color:#12090c;font:600 22px Georgia,serif;text-decoration:none}
+</style></head><body>
+<div class="ceil"></div><div class="wallL"></div><div class="wallR"></div><div class="floor"></div>
+<div class="d" style="left:120px;top:140px;width:150px;height:560px"></div><div class="plq" style="left:150px;top:100px">404</div>
+<div class="d" style="left:400px;top:290px;width:80px;height:270px"></div><div class="plq" style="left:410px;top:255px">404</div>
+<div class="d" style="right:120px;top:140px;width:150px;height:560px"></div><div class="plq" style="right:150px;top:100px">404</div>
+<div class="exit"></div>
+<div class="note"><h1>/deep/lost doesn't exist.</h1><a href="#">Follow the exit sign home</a></div>
+</body></html>

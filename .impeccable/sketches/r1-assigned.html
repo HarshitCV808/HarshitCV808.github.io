@@ -1,0 +1,30 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Shadow play by torchlight</title>
+<style>
+  html,body{margin:0;width:1440px;height:900px;overflow:hidden;background:#12090c;font-family:Georgia,serif;color:#f1e6d6}
+  .wall{position:absolute;inset:0;background:
+    radial-gradient(circle 430px at 760px 430px, rgba(241,230,214,.92), rgba(241,230,214,.55) 55%, rgba(241,230,214,.08) 80%, transparent 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='1' height='1' fill='%2312090c' fill-opacity='.25'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%2312090c' fill-opacity='.18'/%3E%3C/svg%3E"), #12090c}
+  .door{position:absolute;bottom:180px;width:120px;height:280px;background:#12090c;opacity:.85;border-radius:60px 60px 0 0}
+  .door::after{content:'';position:absolute;left:50%;top:40px;width:40px;height:40px;margin-left:-20px;border-radius:50%;
+    background:radial-gradient(circle,#ff5c61 0 30%,transparent 32%) 0 0/10px 10px;opacity:.9}
+  .fig{position:absolute;left:600px;top:190px;width:200px;height:430px}
+  .fig .head{position:absolute;left:62px;top:0;width:76px;height:96px;border-radius:50% 50% 45% 45%;background:#12090c}
+  .fig .body{position:absolute;left:40px;top:90px;width:120px;height:230px;border-radius:40px 40px 10px 10px;background:#12090c;
+    -webkit-mask:radial-gradient(circle 3px,transparent 98%,#000) 0 0/14px 14px;mask:radial-gradient(circle 3px,transparent 98%,#000) 0 0/14px 14px}
+  .fig .arm{position:absolute;left:150px;top:120px;width:150px;height:22px;background:#12090c;transform:rotate(-28deg);transform-origin:left}
+  .rod{position:absolute;width:3px;background:#12090c;opacity:.7}
+  .sign{position:absolute;left:820px;top:140px;padding:22px 30px;background:#12090c;color:#9dff7a;font:700 54px Georgia,serif;transform:rotate(-4deg);
+    box-shadow:0 0 0 6px rgba(18,9,12,.6)}
+  .note{position:absolute;left:1000px;top:560px;width:380px;color:#12090c}
+  .note h1{font:400 36px/1.2 Georgia,serif;margin:0 0 18px}
+  .note a{display:inline-block;margin-right:12px;padding:14px 22px;border:2px solid #12090c;color:#12090c;font:600 22px Georgia,serif;text-decoration:none}
+  .note a.home{background:#12090c;color:#f1e6d6}
+</style></head><body>
+<div class="wall"></div>
+<div class="door" style="left:300px;opacity:.55"></div><div class="door" style="left:460px;bottom:200px;transform:scale(.85)"></div><div class="door" style="left:1120px;opacity:.4;transform:scale(1.2)"></div>
+<div class="fig"><div class="head"></div><div class="body"></div><div class="arm"></div></div>
+<div class="rod" style="left:700px;top:620px;height:280px"></div><div class="rod" style="left:960px;top:330px;height:570px"></div>
+<div class="sign">/deep/lost</div>
+<div class="note"><h1>You're dreaming. /deep/lost doesn't exist.</h1><a class="home" href="#">Wake up at home</a><a href="#">Go back</a></div>
+</body></html>

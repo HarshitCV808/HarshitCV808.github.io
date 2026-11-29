@@ -1,0 +1,18 @@
+/* Plain-CSS version of KokonutUI's Pull Cord styles, recoloured for the corridor. */
+.pullcord { position: relative; width: 120px; height: 300px; user-select: none; }
+.pullcord__svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; overflow: visible; }
+.pullcord__cord { stroke: var(--bone); }
+.pullcord__hit, .pullcord__bead { cursor: grab; }
+.pullcord.is-grabbing .pullcord__hit, .pullcord.is-grabbing .pullcord__bead, .pullcord.is-grabbing .pullcord__svg { cursor: grabbing; }
+.pullcord__knob { fill: var(--green); }
+.pullcord__ring { fill: none; stroke: var(--bone); stroke-width: 2; }
+/* The real control for keyboards and screen readers; the drawing is its picture. */
+.pullcord__button {
+  position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 10px);
+  width: 56px; height: 56px; padding: 0; border: 0; background: transparent; opacity: 0; pointer-events: none; /* focus only; the mouse pulls the drawing */
+}
+.pullcord__label {
+  position: absolute; left: calc(50% + 24px); bottom: -6px; width: max-content; max-width: min(46vw, 18rem);
+  padding: 0.35em 0.6em; border: 1px solid var(--green); border-radius: 3px; background: rgb(18 9 12 / 0.92);
+  font: 600 clamp(1.15rem, 1.8vw, 1.5rem) / 1.15 var(--serif); color: var(--green); pointer-events: none;
+}

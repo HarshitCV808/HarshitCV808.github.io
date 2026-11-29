@@ -1,0 +1,164 @@
+/* The corridor. One full-bleed dithered photo, the doors and exit sign pinned to it,
+   and a single card that always says what broke and how to leave. */
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+:root { --red-ink: #b3262b; /* red on bone plaques, 5:1 */ }
+
+.dream { position: fixed; inset: 0; overflow: hidden; background: var(--ink); touch-action: none; }
+
+/* ---------- the scene ---------- */
+.dream__scene { position: absolute; inset: 0; will-change: transform, filter; }
+.dream__veil { position: absolute; inset: 0; }
+.dream__veil canvas { touch-action: none; }
+.dream__grain { mix-blend-mode: overlay; }
+.dream__fall { position: absolute; inset: 0; animation: fall-in 700ms var(--ease-out) 350ms both; }
+@keyframes fall-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Walking through a door: the corridor rushes at you and blurs, then you arrive back. */
+.dream__scene.is-leaving { animation: leave 520ms var(--ease-in-out) forwards; }
+.dream__scene.is-arriving { animation: arrive 620ms var(--ease-out) both; }
+@keyframes leave { to { transform: scale(1.75); filter: blur(10px) brightness(0.4); } }
+@keyframes arrive { from { transform: scale(0.92); filter: blur(6px) brightness(0.5); } }
+.dream:has(.is-leaving) .dream__doors { opacity: 0; transition: opacity 150ms ease; }
+.dream__doors { transition: opacity 400ms var(--ease-out); }
+
+/* ---------- door plaques ---------- */
+.plaque {
+  --k: 1;
+  position: absolute; z-index: 2;
+  transform: translate(-50%, -50%);
+  display: grid; justify-items: center; align-content: center; gap: 0.1em;
+  min-width: 46px; min-height: 46px;
+  padding: calc(6px * var(--k)) calc(12px * var(--k));
+  background: var(--bone); color: var(--ink);
+  border: 1px solid rgb(18 9 12 / 0.5); border-radius: 2px;
+  box-shadow: 0 calc(6px * var(--k)) calc(18px * var(--k)) rgb(0 0 0 / 0.55);
+  cursor: pointer; text-decoration: none; text-align: center;
+  transition: background-color 180ms ease, transform 160ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.plaque__number { font: 600 calc(30px * var(--k)) / 1 var(--serif); color: var(--red-ink); font-variant-numeric: lining-nums; }
+.plaque__label { font: 700 max(12px, calc(13px * var(--k))) / 1.1 var(--sans); max-width: 11ch; overflow-wrap: anywhere; }
+.plaque:active { transform: translate(-50%, -50%) scale(0.96); }
+.plaque:disabled { cursor: default; }
+@media (hover: hover) and (pointer: fine) {
+  .plaque:hover { background: #fff7ea; }
+}
+.plaque--405 .plaque__number { color: #2f6b1f; }
+.plaque--real { background: var(--ink); color: var(--bone); border: 1.5px solid var(--green); }
+.plaque--real .plaque__number { font-size: calc(22px * var(--k)); color: var(--green); }
+.plaque--real .plaque__label { font-weight: 400; color: var(--bone-2); }
+
+/* The photo's own exit sign, made into the always-there way home. */
+.exit {
+  --k: 1;
+  position: absolute; z-index: 2;
+  transform: translate(-50%, -50%);
+  display: grid; place-items: center;
+  min-width: 52px; min-height: 46px;
+  padding: calc(4px * var(--k)) calc(14px * var(--k));
+  background: var(--green); color: var(--ink);
+  font: 800 calc(17px * var(--k)) / 1 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none;
+  border-radius: 2px;
+  box-shadow: 0 14px 40px rgb(157 255 122 / 0.28);
+  transition: transform 160ms var(--ease-out);
+}
+.exit:active { transform: translate(-50%, -50%) scale(0.96); }
+.exit:focus-visible { outline-color: var(--bone); }
+.exit .sr-only { text-transform: none; }
+
+/* ---------- the card (always) and the reality check (after two loops) ---------- */
+.hud {
+  position: absolute; z-index: 4;
+  left: clamp(12px, 3vw, 48px); right: clamp(12px, 3vw, 48px); bottom: clamp(12px, 4vh, 48px);
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px;
+  pointer-events: none; /* empty hud space must not block the torch */
+}
+.hud:focus { outline: none; }
+.panel {
+  pointer-events: auto;
+  display: grid; gap: 0.95rem; align-content: start;
+  padding: clamp(18px, 2.2vw, 28px);
+  background: rgb(18 9 12 / 0.94);
+  border: 1px solid var(--line); border-radius: 4px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.5);
+}
+.card { width: min(28rem, 100%); transition: opacity 500ms var(--ease-out) 700ms; }
+.check { width: min(24rem, 100%); animation: panel-in 420ms var(--ease-out) both; }
+@keyframes panel-in { from { opacity: 0; transform: translateY(12px); } }
+.check .btn { justify-self: start; }
+.card:focus { outline: none; }
+.card__title { position: relative; }
+.card h1 { font-size: clamp(2.4rem, 4.4vw, 4.2rem); font-weight: 600; letter-spacing: -0.025em; }
+.card h1.is-crumbling { opacity: 0; }
+.card__particles { position: absolute !important; inset: -16px -24px; min-height: 0 !important; width: auto !important; height: auto !important; font-size: clamp(2.4rem, 4.4vw, 4.2rem); }
+.card__why { font-size: 1.0625rem; }
+.card__address { color: var(--red); font-weight: 700; overflow-wrap: anywhere; }
+.card__hint { color: var(--bone-2); }
+.card__hint a { color: var(--green); font-weight: 700; }
+.card__actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.card__tip, .card__told { color: var(--bone-2); font-size: 0.95rem; }
+.card__told:empty { display: none; }
+.card__lucid { font-size: 1.125rem; }
+.card__secret { color: var(--green); font-weight: 700; }
+
+/* Reality check */
+.check h2 { font-size: 1.65rem; }
+.check p { color: var(--bone-2); }
+.check__plaque {
+  justify-self: start; padding: 0.35em 0.6em; border-radius: 2px;
+  background: var(--bone); color: var(--ink) !important;
+  font: 600 clamp(1.4rem, 2.2vw, 1.9rem) / 1.1 var(--serif); overflow-wrap: anywhere;
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.5);
+}
+.check__done { display: grid; gap: 0.7rem; }
+.check__done > p { color: var(--bone) !important; font-weight: 700; }
+
+/* ---------- lucid: the cord drops from the ceiling and becomes the loudest thing ---------- */
+.dream__cord { position: absolute; z-index: 3; top: 64px; left: 50%; transform: translateX(-50%); }
+.is-lucid .dream__doors { opacity: 0.55; }
+
+/* ---------- tools ---------- */
+.dream__tools { position: absolute; z-index: 5; top: 12px; right: 12px; display: flex; gap: 8px; }
+.tool { background: rgb(18 9 12 / 0.9); font-size: 0.95rem; }
+.tool[aria-pressed='true'] { border-color: var(--green); color: var(--green); }
+.tool[aria-expanded='true'] { background: var(--bone); color: var(--ink); border-color: var(--bone); }
+.dream__notes {
+  position: absolute; z-index: 5; top: 68px; right: 12px;
+  width: min(25rem, calc(100% - 24px)); max-height: calc(100% - 92px); overflow-y: auto; touch-action: pan-y;
+  padding: 22px; background: rgb(18 9 12 / 0.97); border: 1px solid var(--line); border-radius: 4px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.5);
+}
+
+/* ---------- waking: alarm, the veil burns away, you fall, your eyes open ---------- */
+.is-waking .dream__doors, .is-waking .dream__tools, .is-waking .dream__cord { opacity: 0; transition: opacity 300ms ease; pointer-events: none; }
+.is-waking .card { opacity: 0; }
+.is-waking .dream__veil { opacity: 0.3; transition: opacity 900ms var(--ease-out) 250ms; }
+.dream__lids { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
+.dream__lids::before, .dream__lids::after { content: ''; position: absolute; left: 0; right: 0; height: 50.5%; background: #000; transform: scaleY(0); }
+.dream__lids::before { top: 0; transform-origin: top; }
+.dream__lids::after { bottom: 0; transform-origin: bottom; }
+.is-waking .dream__lids::before, .is-waking .dream__lids::after { animation: lid 380ms var(--ease-in-out) 1.85s forwards; }
+@keyframes lid { to { transform: scaleY(1); } }
+
+@media (max-width: 640px) {
+  .hud { left: 10px; right: 10px; bottom: 10px; flex-direction: column-reverse; flex-wrap: nowrap; align-items: stretch; gap: 8px;
+    max-height: 64%; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; pointer-events: auto; }
+  .panel { padding: 18px; gap: 0.8rem; }
+  .card, .check { width: auto; }
+  .hud:has(.check) { max-height: 76%; }
+  .hud:has(.check) .card h1 { font-size: 1.9rem; }
+  .hud:has(.check) .card__told { display: none; }
+  .check { gap: 0.6rem; }
+  .check h2 { font-size: 1.35rem; }
+  .card h1 { font-size: 2.3rem; }
+  .card__particles { font-size: 2.3rem; }
+  .dream__tools { top: 10px; right: 10px; left: 10px; justify-content: flex-end; }
+  .dream__notes { top: 64px; right: 10px; }
+  .dream__cord { top: 60px; transform: translateX(-50%) scale(0.82); transform-origin: top center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dream__scene { will-change: auto; }
+  .is-waking .dream { background: #000; }
+  .is-waking .dream__lids::before, .is-waking .dream__lids::after { animation: none; transform: scaleY(1); transition: transform 0s 0.2s; }
+}
