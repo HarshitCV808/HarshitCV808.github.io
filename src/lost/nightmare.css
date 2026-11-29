@@ -206,7 +206,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   .hud { left: 10px; right: 10px; bottom: 10px; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px;
     max-height: 70%; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; pointer-events: auto; }
   .is-play .hud { pointer-events: none; }
-  .radio { top: 62px; bottom: auto; right: 10px; left: 10px; width: auto; padding: 10px 14px; }
+  .radio { top: 138px; bottom: auto; right: 10px; left: 10px; width: auto; padding: 10px 14px; } /* below the EXIT sign */
   .radio__line { min-height: 0; font-size: 1rem; }
   .panel { padding: 16px; gap: 0.75rem; }
   .card, .goal { width: auto; }

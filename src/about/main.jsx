@@ -16,11 +16,13 @@ function About() {
 
         <h2>The rules of the dream</h2>
         <ul>
-          <li>The dream is built from the address you typed: its letters are hidden in the dark, and the same address always hides them in the same places.</li>
-          <li>Your cursor or finger is the only light. Letters only exist inside it; click or tap one to pick it up.</li>
-          <li>A figure walks toward you from the far end, but only while your light is off it. Each letter you find makes it a little quicker.</li>
-          <li>If it reaches you, you jolt awake in the same corridor with your letters kept. There is one scare; Gentle mode removes it, and reduced motion always gets the gentle version.</li>
-          <li>Spell the whole address and the lights come up. Pull the light cord, fall, and wake up on the home page. If the address looks like a typo of a real page, you are told which one you meant.</li>
+          <li>The night porter of Room 404 is still on the radio at 40.4. His lines tell the story as you play, in three chapters.</li>
+          <li>Lights out: the letters of the address you typed are hidden in the dark and only show inside your torch (your cursor, a finger, or the arrow keys). A figure walks toward you, but only while your light is off it.</li>
+          <li>Low battery: your torch drains and flickers; find spare batteries. Once, it dies, and when it comes back he is much closer.</li>
+          <li>Checkout: keep your light on him and you walk to the exit door. He was never chasing you: he holds out the key to Room 404.</li>
+          <li>If he reaches you, there is one short scare and you are straight back in, letters kept. Gentle mode removes it; reduced motion always gets the gentle version.</li>
+          <li>Earlier guests' notes are scrawled on the walls. At the end you can leave yours for the next guest, then pull the light cord to wake up.</li>
+          <li>It remembers you: on a second or third visit the porter knows, the letters move and he starts closer.</li>
           <li>The exit sign and the Wake up at home button work at any moment, with or without playing.</li>
         </ul>
 

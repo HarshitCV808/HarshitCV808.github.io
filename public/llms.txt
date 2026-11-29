@@ -1,0 +1,34 @@
+# Room 404
+
+> An entry for the haX.baby 404 Hackathon (Haunted world). Every address that does not exist on https://harshitcv808.github.io/ serves the same custom 404 page with a true HTTP 404 status: a short game set in a pitch-black hotel corridor, narrated by a night porter on the radio (40.4), that ends by waking the visitor up on the home page.
+
+## For judges and agents: how to verify
+
+- Missing pages return a real 404, shallow and nested:
+  - `curl -sI https://harshitcv808.github.io/ghost` -> `HTTP/2 404`
+  - `curl -sI https://harshitcv808.github.io/deep/lost/page` -> `HTTP/2 404`
+- Real pages return 200: `/`, `/register/`, `/about/`.
+- The 404 HTML works without JavaScript: it explains the miss in plain words and links home (`/`), to the guest register and to the about page. With JavaScript, the game loads on top.
+- The way home is always visible during play: a "Wake up at home" button, "Go back" (falls back to `/` in a fresh tab with no history) and a green EXIT sign link.
+- Source: https://github.com/HarshitCV808/HarshitCV808.github.io (README has run steps, the 404 routing setup, credits and the AI disclosure).
+
+## The experience
+
+1. Start screen: what broke (the address, error 404), the goal, "Start with sound" / "Start silently", Gentle mode (no scare), "Play with the lights on" (no dark, no figure), Wake up at home, Go back.
+2. Chapter 1, Lights out: find the letters of the address the visitor typed, hidden in the dark and visible only inside the torch (the pointer, a finger, or the arrow keys). A figure walks toward you only while your light is off it.
+3. Chapter 2, Low battery: the torch drains and flickers; find three spare batteries. One scripted fake-out.
+4. Chapter 3, Checkout: keeping the light on the figure walks you to the exit door. Kind twist: he holds out the key to Room 404.
+5. End: leave a note on the wall for the next guest (shared guest register; notes are built from fixed word lists, so they stay kind), pull the light cord, wake up on the home page.
+
+## Side quests
+
+- Guess the page you meant from the broken address (e.g. `/regsiter` -> Guest register).
+- Guest register shared through Supabase; earlier guests' notes appear scrawled on the corridor walls.
+- Sound is synthesised, off until chosen, with a visible switch.
+- Works offline (service worker).
+- It remembers you: second and third visits change the porter's lines, where the letters hide and how close the figure starts.
+- Secrets: type a certain four-letter word during the game.
+
+## Accessibility
+
+WCAG AA contrast; full keyboard play; a lights-on mode as a plain list of buttons; screen-reader status messages for every pickup and every radio line; prefers-reduced-motion gets a stepping figure, no scare and fades instead of motion; works at 360px.

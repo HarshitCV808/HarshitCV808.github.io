@@ -2,25 +2,42 @@
 
 **Live:** https://harshitcv808.github.io/ · **Get lost:** https://harshitcv808.github.io/ghost
 
-An entry for the haX.baby 404 Hackathon, **Haunted** world. Every address that doesn't exist on this site drops you into the same nightmare: a pitch-black hotel corridor, a torch, and something at the far end that only moves while your light is off it.
+An entry for the haX.baby 404 Hackathon, **Haunted** world. Every address that doesn't exist on this site drops you into the same nightmare: **Room 404: The Last Broadcast**, a pitch-black hotel corridor, a torch, a night porter on the radio, and something at the far end that only moves while your light is off it.
+
+## For judges
+
+| Check | How |
+|---|---|
+| Real 404, shallow | `curl -sI https://harshitcv808.github.io/ghost` → `HTTP/2 404` |
+| Real 404, nested | `curl -sI https://harshitcv808.github.io/deep/lost/page` → `HTTP/2 404` |
+| Real pages | `/`, `/register/`, `/about/` → 200 |
+| Way home from a fresh tab | "Wake up at home", "Go back" (falls back to `/` with no history) and the green EXIT sign, on screen from the first frame |
+| Without JavaScript | the 404 HTML explains the miss, links home, and describes the game |
+| Typo guess | `/regsiter` → "Were you looking for the Guest register?" |
+| Keyboard | arrows move the torch, Enter picks up; "Play with the lights on" is a plain button list |
+| Agents | [`/llms.txt`](https://harshitcv808.github.io/llms.txt) summarises all of this |
 
 ## The story
 
-You followed a link to a page that isn't here, fell asleep looking for it, and woke up in a dark corridor. The dream is built from the address you typed: its letters are hidden in the dark, and the same wrong address always hides them in the same places.
+You followed a link to a page that isn't here, fell asleep looking for it, and woke up in a dark hotel corridor. A crackling radio comes on: the **night porter** of Room 404, the last voice still on air at 40.4 (the Haunted brief's "last transmission"). His lines type out as you play and tell you who else is on this floor.
 
-1. **Shine your torch.** Your cursor (or your finger) is the only light. The letters exist only inside it; click or tap one to pick it up.
-2. **Keep it in the light.** A figure walks toward you down the corridor, but only while your light is off it. Search the walls and it creeps closer; turn the light on it and it freezes. Each letter you find makes it a little quicker, and the edges of your vision redden as it nears.
-3. **If it reaches you,** it lunges once and you jolt awake in the same corridor, letters kept, the figure back at the far end. Gentle mode (and reduced motion, always) removes the scare.
-4. **Spell the address** and the lights come up. Pull the light cord that drops from the ceiling: an alarm rings far away, the words crumble, you fall, your eyes close, and you wake on the home page, which opens its eyes onto a sunlit bed.
+1. **Lights out.** The letters of the address you typed are hidden in the dark and only exist inside your torch (your cursor, your finger, or the arrow keys). A figure walks toward you down the corridor, but only while your light is off it: far away it walks, closer it lurches in stop-motion jumps whenever you look away, and in the light it freezes and trembles.
+2. **Low battery.** Your torch drains and flickers. Find three spare batteries. Once, it dies completely, and when it comes back he is much closer.
+3. **Checkout.** Keep your light on him and you walk toward the exit door at the end of the hall; lose him and he comes to you. When you reach him, the twist: he holds out the key to Room 404. He was the last guest, trying to hand it to everyone who got lost; nobody stayed long enough to take it.
+4. **Leave something behind.** Write a note on the wall for the next guest (earlier guests' notes are scrawled on the walls, readable only by torchlight). Pull the light cord: an alarm rings far away, the words crumble, you fall through stars, your eyes close, and the home page opens its eyes onto a sunlit bed.
 
-The way out never hides. The plain explanation, **Wake up at home**, **Go back** and the green **Exit** sign are on screen from the first frame, with or without JavaScript, and during the hunt the goal panel keeps them in the same place.
+If he reaches you, there is one short scare (a lunge, a flash and a sting, under a second) and you are straight back in, letters kept. **Gentle mode** removes it; reduced motion always gets the gentle version. About three minutes end to end.
+
+**It remembers you.** On a second and third visit the porter knows ("Back again? He remembers you too."), the letters hide in new places and he starts closer.
+
+The way out never hides: the plain explanation, **Wake up at home**, **Go back** and the green **Exit** sign are on screen from the first frame, with or without JavaScript.
 
 ### Things to find
 - **It knows the way back.** Mistype a real page (`/regsiter`, `/abuot`) and the start and end screens tell you the page you meant, with a link.
-- **Guest register.** Slip a note under the door for the next lost guest (shared through Supabase). Notes are built from two fixed word lists, so they can only ever be kind.
-- **Sound, by choice.** Start with sound or start silently: a corridor hum, footsteps that quicken as it nears, a held breath when your light lands on it, a sting when it catches you, a distant alarm. All synthesised in the browser, with a visible switch.
+- **Guest register,** shared through Supabase. Notes are built from two fixed word lists, so they can only ever be kind; they also drift across the home page.
+- **Sound, by choice.** Start with sound or silently: hum, radio static, footsteps that quicken, a held breath when your light lands on him, a sting, a distant alarm. All synthesised in the browser, with a visible switch.
 - **Works offline.** A service worker caches every page; offline, any unknown address still gets the nightmare.
-- **A secret.** Type a certain four-letter word during the hunt.
+- **A secret.** Type a certain four-letter word during the game.
 
 ## A real HTTP 404
 
