@@ -6,7 +6,7 @@ Memorable moment: the third time through the same door, you read the plaque twic
 
 THESIS: A missing page is a hotel corridor you are dreaming: every door is Room 404, every door opens back onto the same corridor, slightly wrong. It refuses the category default of a glitching red 404 over static, and the giant-number hero.
 
-OWN-WORLD: Blackout #12090c corridor, rendered as a 1-bit dither in bone #f1e6d6; red #ff5c61 only for trouble (door numbers, the stuck lift dial); phosphor #9dff7a only for the way out (the exit sign). Brass-plaque display serif for numbers and headings, a hyperlegible sans for every instruction. Components are corridor objects: plaques, door handles, the exit sign, a pull cord.
+OWN-WORLD: Blackout #12090c corridor, rendered as a 1-bit dither in bone #f1e6d6; red #ff5c61 only for trouble (the missing address, door numbers); phosphor #9dff7a only for the way out (the exit sign). Brass-plaque display serif for numbers and headings, a hyperlegible sans for every instruction. Components are corridor objects: brass door plaques turned to the walls, the exit sign, a pull cord.
 
 STORY: The visitor learns in one line that the page does not exist and how to leave; walks doors that loop; does a reality check (re-read the plaque, it changed); turns lucid; pulls the light cord, falls, and wakes on the home page. Anyone can leave at any moment by the exit sign or Home.
 

@@ -84,7 +84,7 @@ Accessibility: WCAG AA contrast, every door, sign and the cord are real buttons 
 ## Credits
 
 - Photos (Unsplash License): [hotel corridor](https://unsplash.com/photos/hallway-of-building-LfqmND-hym8) by runnyrem, [dark bedroom](https://unsplash.com/photos/an-unmade-bed-in-a-dark-quiet-bedroom-Mb1cVr467w4) by Allen Y, [morning bed](https://unsplash.com/photos/rumpled-white-bed-in-sunlit-bedroom--Fe_er8ZTuU) by MChe Lee.
-- [React Bits](https://reactbits.dev) by David Haz (MIT + Commons Clause): Dither Veil (changed to reveal a second photo and to mirror), Particle Text (exposed its burst), Galaxy, Noise.
+- [React Bits](https://reactbits.dev) by David Haz (MIT + Commons Clause): Dither Veil (changed to reveal a second photo and to mirror), Particle Text (exposed its burst), Galaxy.
 - [Pull Cord](https://kokonutui.com/docs/buttons/pull-cord) from KokonutUI by Dorian Baffier (MIT), rewritten in plain CSS as a ceiling cord.
 - Fonts: Bodoni Moda and Atkinson Hyperlegible Next (SIL Open Font License), self-hosted.
 - Built with React 19 and Vite.

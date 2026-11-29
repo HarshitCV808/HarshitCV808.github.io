@@ -14,5 +14,5 @@
 .pullcord__label {
   position: absolute; left: calc(50% + 24px); bottom: -6px; width: max-content; max-width: min(46vw, 18rem);
   padding: 0.35em 0.6em; border: 1px solid var(--green); border-radius: 3px; background: rgb(18 9 12 / 0.92);
-  font: 600 clamp(1.15rem, 1.8vw, 1.5rem) / 1.15 var(--serif); color: var(--green); pointer-events: none;
+  font: 700 clamp(1.05rem, 1.6vw, 1.3rem) / 1.2 var(--sans); color: var(--green); pointer-events: none;
 }

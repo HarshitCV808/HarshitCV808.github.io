@@ -43,7 +43,7 @@ function About() {
         <h2 id="credits">Credits</h2>
         <ul>
           <li>Photos from Unsplash: hotel corridor by <a href="https://unsplash.com/photos/hallway-of-building-LfqmND-hym8">runnyrem</a>, dark bedroom by <a href="https://unsplash.com/photos/an-unmade-bed-in-a-dark-quiet-bedroom-Mb1cVr467w4">Allen Y</a>, morning bed by <a href="https://unsplash.com/photos/rumpled-white-bed-in-sunlit-bedroom--Fe_er8ZTuU">MChe Lee</a> (Unsplash License).</li>
-          <li><a href="https://reactbits.dev">React Bits</a> by David Haz (MIT + Commons Clause): Dither Veil, Particle Text, Galaxy and Noise, adapted.</li>
+          <li><a href="https://reactbits.dev">React Bits</a> by David Haz (MIT + Commons Clause): Dither Veil, Particle Text and Galaxy, adapted.</li>
           <li><a href="https://kokonutui.com/docs/buttons/pull-cord">Pull Cord</a> from KokonutUI by Dorian Baffier (MIT), rewritten in plain CSS.</li>
           <li>Fonts: Bodoni Moda and Atkinson Hyperlegible Next (SIL Open Font License), self-hosted.</li>
           <li>Built with React and Vite. Sounds are synthesised in the browser; there are no audio files.</li>

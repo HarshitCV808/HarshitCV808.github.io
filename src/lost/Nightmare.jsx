@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import DitherVeil from '../rb/DitherVeil';
-import Noise from '../rb/Noise';
 import Galaxy from '../rb/Galaxy';
 import ParticleText from '../rb/ParticleText';
 import PullCord from '../shared/PullCord';
@@ -59,7 +58,6 @@ export default function Nightmare() {
   const seed = useMemo(() => seedOf(path), [path]);
   const hint = useMemo(() => guess(path), [path]);
   const room = 400 + (seed % 100 === 4 ? 5 : seed % 100);
-  const canGoBack = useMemo(() => window.history.length > 1 && document.referrer !== '', []);
   const coarse = useMemo(() => window.matchMedia('(pointer: coarse)').matches, []);
 
   const [view, setView] = useState({ w: window.innerWidth, h: window.innerHeight });
@@ -70,6 +68,8 @@ export default function Nightmare() {
   const [told, setTold] = useState('');
   const [reread, setReread] = useState(0);
   const [plaque, setPlaque] = useState(address);
+  const [plaqueSaid, setPlaqueSaid] = useState('');
+  const wakeBtn = useRef(null);
   const [notesOpen, setNotesOpen] = useState(false);
   const [secret, setSecret] = useState(false);
   const veil = useRef(null);
@@ -96,6 +96,8 @@ export default function Nightmare() {
   }, [seed, loops, words]);
 
   const say = (text) => setTold(text);
+  // A fresh tab has nowhere to go back to, so Back takes you home instead.
+  const goBack = () => (window.history.length > 1 ? window.history.back() : window.location.assign('/'));
 
   const openDoor = useCallback((door, el) => {
     if (move || stage === 'waking') return;
@@ -128,7 +130,9 @@ export default function Nightmare() {
     const rand = rng(seed + 31 + reread * 104729);
     const target = '/' + dreamWords(words.length ? words : ['404'], rand).join('/');
     setReread((n) => n + 1);
-    if (reduced()) { setPlaque(target); return; }
+    setPlaqueSaid('');
+    const settle = () => { setPlaque(target); setPlaqueSaid(`Now the plaque says ${target}.`); };
+    if (reduced()) { settle(); return; }
     const chars = [...target];
     let frame = 0;
     const total = 14;
@@ -136,9 +140,11 @@ export default function Nightmare() {
       frame++;
       sfx.tick();
       setPlaque(chars.map((c, i) => (c === '/' || frame > total * (i + 1) / chars.length ? c : 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)])).join(''));
-      if (frame >= total) { clearInterval(timer); setPlaque(target); }
+      if (frame >= total) { clearInterval(timer); settle(); }
     }, 45);
   };
+
+  useEffect(() => { if (stage === 'lucid') wakeBtn.current?.focus(); }, [stage]);
 
   const goLucid = () => {
     setStage('lucid');
@@ -198,7 +204,6 @@ export default function Nightmare() {
           clickBurst={false}
           className="dream__veil"
         />
-        <Noise opacity={0.07} fps={12} blendMode="overlay" fixed={false} className="dream__grain" />
         {stage === 'waking' && !reduced() && (
           <Galaxy className="dream__fall" starColors={['#f1e6d6', '#9dff7a', '#ff5c61']} starSpeed={2.4} speed={2.2}
             density={1.4} glowIntensity={0.5} mouseInteraction={false} clickWarp={false} intro transparent />
@@ -211,7 +216,9 @@ export default function Nightmare() {
           const p = place(view, d, mirrored);
           if (p.x < 24 || p.x > view.w - 24 || p.y < 24) return null;
           const real = d.id === 'e' && hint;
-          const style = { left: p.x, top: p.y, '--k': Math.max(0.62, d.scale * Math.min(1.25, p.s * 1.15)) };
+          // Mounted on the side walls: turn each plaque toward the vanishing point.
+          const side = d.id === 'e' ? 0 : (p.x < view.w / 2 ? 1 : -1);
+          const style = { left: p.x, top: p.y, '--k': Math.max(0.62, d.scale * Math.min(1.25, p.s * 1.15)), '--turn': `${side * 32 * d.scale}deg` };
           if (real) {
             return (
               <a key={d.id} className="plaque plaque--real" style={style} href={hint.path}>
@@ -264,9 +271,9 @@ export default function Nightmare() {
 
         <div className="card__actions">
           {stage === 'lucid'
-            ? <button type="button" className="btn btn--go" onClick={wake}>Wake up</button>
+            ? <button type="button" className="btn btn--go" onClick={wake} ref={wakeBtn}>Wake up</button>
             : <a className="btn btn--solid" href="/">Wake up at home</a>}
-          {canGoBack && <button type="button" className="btn" onClick={() => window.history.back()}>Go back</button>}
+          <button type="button" className="btn" onClick={goBack}>Go back</button>
           {stage === 'lucid' && <a className="btn" href="/">Home</a>}
         </div>
 
@@ -284,7 +291,8 @@ export default function Nightmare() {
           <section className="panel check" aria-labelledby="check-title">
             <h2 id="check-title">Read the plaque twice</h2>
             <p>Dreams can’t hold writing still. Read it again and see if it changes.</p>
-            <p className="check__plaque" aria-live="polite">{plaque}</p>
+            <p className="check__plaque" aria-hidden="true">{plaque}</p>
+            <p className="sr-only" aria-live="polite">{plaqueSaid}</p>
             {reread === 0 ? (
               <button type="button" className="btn" onClick={readAgain}>Read it again</button>
             ) : (

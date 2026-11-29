@@ -3,13 +3,12 @@
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 :root { --red-ink: #b3262b; /* red on bone plaques, 5:1 */ }
 
-.dream { position: fixed; inset: 0; overflow: hidden; background: var(--ink); touch-action: none; }
+.dream { position: fixed; inset: 0; overflow: hidden; background: var(--ink); touch-action: pinch-zoom; }
 
 /* ---------- the scene ---------- */
 .dream__scene { position: absolute; inset: 0; will-change: transform, filter; }
 .dream__veil { position: absolute; inset: 0; }
-.dream__veil canvas { touch-action: none; }
-.dream__grain { mix-blend-mode: overlay; }
+.dream__veil canvas { touch-action: pinch-zoom; }
 .dream__fall { position: absolute; inset: 0; animation: fall-in 700ms var(--ease-out) 350ms both; }
 @keyframes fall-in { from { opacity: 0; } to { opacity: 1; } }
 
@@ -23,14 +22,14 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 
 /* ---------- door plaques ---------- */
 .plaque {
-  --k: 1;
+  --k: 1; --turn: 0deg;
   position: absolute; z-index: 2;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) perspective(600px) rotateY(var(--turn));
   display: grid; justify-items: center; align-content: center; gap: 0.1em;
   min-width: 46px; min-height: 46px;
   padding: calc(6px * var(--k)) calc(12px * var(--k));
   background: var(--bone); color: var(--ink);
-  border: 1px solid rgb(18 9 12 / 0.5); border-radius: 2px;
+  border: 0; border-radius: 2px;
   box-shadow: 0 calc(6px * var(--k)) calc(18px * var(--k)) rgb(0 0 0 / 0.55);
   cursor: pointer; text-decoration: none; text-align: center;
   transition: background-color 180ms ease, transform 160ms var(--ease-out);
@@ -38,13 +37,13 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 }
 .plaque__number { font: 600 calc(30px * var(--k)) / 1 var(--serif); color: var(--red-ink); font-variant-numeric: lining-nums; }
 .plaque__label { font: 700 max(12px, calc(13px * var(--k))) / 1.1 var(--sans); max-width: 11ch; overflow-wrap: anywhere; }
-.plaque:active { transform: translate(-50%, -50%) scale(0.96); }
+.plaque:active { transform: translate(-50%, -50%) perspective(600px) rotateY(var(--turn)) scale(0.96); }
 .plaque:disabled { cursor: default; }
 @media (hover: hover) and (pointer: fine) {
   .plaque:hover { background: #fff7ea; }
 }
 .plaque--405 .plaque__number { color: #2f6b1f; }
-.plaque--real { background: var(--ink); color: var(--bone); border: 1.5px solid var(--green); }
+.plaque--real { background: var(--ink); color: var(--bone); box-shadow: inset 0 0 0 1.5px var(--green), 0 8px 22px rgb(0 0 0 / 0.55); }
 .plaque--real .plaque__number { font-size: calc(22px * var(--k)); color: var(--green); }
 .plaque--real .plaque__label { font-weight: 400; color: var(--bone-2); }
 
@@ -71,6 +70,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   left: clamp(12px, 3vw, 48px); right: clamp(12px, 3vw, 48px); bottom: clamp(12px, 4vh, 48px);
   display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px;
   pointer-events: none; /* empty hud space must not block the torch */
+  max-height: calc(100% - 72px); overflow-y: auto; overscroll-behavior: contain;
 }
 .hud:focus { outline: none; }
 .panel {
@@ -79,7 +79,6 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   padding: clamp(18px, 2.2vw, 28px);
   background: rgb(18 9 12 / 0.94);
   border: 1px solid var(--line); border-radius: 4px;
-  box-shadow: 0 24px 60px rgb(0 0 0 / 0.5);
 }
 .card { width: min(28rem, 100%); transition: opacity 500ms var(--ease-out) 700ms; }
 .check { width: min(24rem, 100%); animation: panel-in 420ms var(--ease-out) both; }
@@ -114,7 +113,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 
 /* ---------- lucid: the cord drops from the ceiling and becomes the loudest thing ---------- */
 .dream__cord { position: absolute; z-index: 3; top: 64px; left: 50%; transform: translateX(-50%); }
-.is-lucid .dream__doors { opacity: 0.55; }
+.is-lucid .plaque { visibility: hidden; }
 
 /* ---------- tools ---------- */
 .dream__tools { position: absolute; z-index: 5; top: 12px; right: 12px; display: flex; gap: 8px; }
@@ -125,7 +124,6 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   position: absolute; z-index: 5; top: 68px; right: 12px;
   width: min(25rem, calc(100% - 24px)); max-height: calc(100% - 92px); overflow-y: auto; touch-action: pan-y;
   padding: 22px; background: rgb(18 9 12 / 0.97); border: 1px solid var(--line); border-radius: 4px;
-  box-shadow: 0 24px 60px rgb(0 0 0 / 0.5);
 }
 
 /* ---------- waking: alarm, the veil burns away, you fall, your eyes open ---------- */
