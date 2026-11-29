@@ -257,6 +257,8 @@ export default function Nightmare() {
   }, [spots, pick, win, setTorch]);
 
   useEffect(() => { if (phase === 'found') setTimeout(() => wakeBtn.current?.focus(), 400); }, [phase]);
+  // Each stage's panel starts from its top (the headline), never scrolled part-way down.
+  useEffect(() => { const h = document.getElementById('way-out'); if (h) h.scrollTop = 0; }, [phase]);
 
   const wake = useCallback(() => {
     if (live.current.phase === 'waking') return;

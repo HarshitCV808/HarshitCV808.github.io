@@ -68,9 +68,9 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .hud {
   position: absolute; z-index: 4;
   left: clamp(12px, 3vw, 48px); right: clamp(12px, 3vw, 48px); bottom: clamp(12px, 4vh, 48px);
-  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px;
+  display: flex; flex-wrap: wrap; gap: 12px; /* pinned by bottom:; no end-alignment, so overflow scrolls down, never off the top */
   pointer-events: none; /* empty hud space must not block the torch */
-  max-height: calc(100% - 72px); overflow-y: auto; overscroll-behavior: contain;
+  max-height: calc(100% - 72px); overflow-y: auto; overscroll-behavior: contain; overflow-anchor: none;
 }
 .hud:focus { outline: none; }
 .panel {
@@ -149,7 +149,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 @keyframes lid { to { transform: scaleY(1); } }
 
 @media (max-width: 640px) {
-  .hud { left: 10px; right: 10px; bottom: 10px; flex-direction: column-reverse; flex-wrap: nowrap; align-items: stretch; gap: 8px;
+  .hud { left: 10px; right: 10px; bottom: 10px; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px;
     max-height: 70%; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; pointer-events: auto; }
   .is-hunt .hud, .is-caught .hud { pointer-events: none; }
   .panel { padding: 16px; gap: 0.75rem; }
