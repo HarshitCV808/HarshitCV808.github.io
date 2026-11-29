@@ -65,6 +65,51 @@ function envelope(node, peak, attack, release) {
 }
 
 export const sfx = {
+  // The porter's radio keying up: a short band-passed static crackle.
+  radio() {
+    if (!on) return;
+    const n = noise(0.5);
+    const f = ctx.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = 2200;
+    f.Q.value = 0.9;
+    envelope(n.connect(f), 0.12, 0.01, 0.45);
+    n.start();
+  },
+  // The torch dying: three uneven clicks.
+  flicker() {
+    if (!on) return;
+    [0, 0.09, 0.23].forEach((d) => {
+      const o = ctx.createOscillator();
+      o.type = 'square';
+      o.frequency.value = 160;
+      const g = ctx.createGain();
+      const t = ctx.currentTime + d;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.05, t + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+      o.connect(g).connect(master);
+      o.start(t);
+      o.stop(t + 0.06);
+    });
+  },
+  // The key: a low, warm two-note chime.
+  key() {
+    if (!on) return;
+    [523.25, 784].forEach((hz, i) => {
+      const t = ctx.currentTime + i * 0.18;
+      const o = ctx.createOscillator();
+      o.type = 'triangle';
+      o.frequency.value = hz;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.08, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+      o.connect(g).connect(master);
+      o.start(t);
+      o.stop(t + 1.3);
+    });
+  },
   // A footstep on carpet, louder the nearer it is (near: 0..1).
   step(near = 0) {
     if (!on) return;
