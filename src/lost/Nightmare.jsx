@@ -68,7 +68,8 @@ export default function Nightmare() {
   const [told, setTold] = useState('');
   const [reread, setReread] = useState(0);
   const [plaque, setPlaque] = useState(address);
-  const [plaqueSaid, setPlaqueSaid] = useState('');
+  // Readable from the start (browse mode), so there is a first reading to compare against.
+  const [plaqueSaid, setPlaqueSaid] = useState(`The plaque says ${address}.`);
   const wakeBtn = useRef(null);
   const [notesOpen, setNotesOpen] = useState(false);
   const [secret, setSecret] = useState(false);
