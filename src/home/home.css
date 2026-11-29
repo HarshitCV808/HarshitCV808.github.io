@@ -30,15 +30,17 @@
 .steps__try p { color: var(--fg-2); }
 @media (hover: hover) and (pointer: fine) { .steps__try a:hover { border-color: var(--fg); } }
 
-/* Waking: black eyelids open on the morning, and the room comes into focus. */
+/* Only after waking (once per visit): black eyelids open on the morning and the room
+   comes into focus. A plain visit gets a short, light focus pull and nothing in the way. */
 .lids { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
-.lids::before, .lids::after { content: ''; position: absolute; left: 0; right: 0; height: 50.5%; background: #000; animation: open 650ms var(--ease-out) 120ms both; }
+.lids::before, .lids::after { content: ''; position: absolute; left: 0; right: 0; height: 50.5%; background: #000; animation: open 1100ms var(--ease-out) 250ms both; }
 .lids::before { top: 0; transform-origin: top; }
 .lids::after { bottom: 0; transform-origin: bottom; }
-.lids--slow::before, .lids--slow::after { animation-duration: 1100ms; animation-delay: 250ms; }
 @keyframes open { from { transform: scaleY(1); } to { transform: scaleY(0); } }
-.morning__photo { animation: focus 1300ms var(--ease-out) 150ms both; }
-@keyframes focus { from { filter: blur(14px); transform: scale(1.04); } }
+.morning__photo { animation: focus 500ms var(--ease-out) both; }
+.morning--woke .morning__photo { animation: focus-woke 1300ms var(--ease-out) 150ms both; }
+@keyframes focus { from { filter: blur(6px); } }
+@keyframes focus-woke { from { filter: blur(14px); transform: scale(1.04); } }
 
 @media (max-width: 860px) {
   .morning { grid-template-columns: 1fr; min-height: 0; }
@@ -47,6 +49,10 @@
   .steps ol { grid-template-columns: 1fr; gap: 1.8rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lids { display: none; }
-  .morning__photo { animation: none; }
+  /* Gentler, not zero: the dark lifts as a fade, no movement. */
+  .lids { background: #000; animation: lift 300ms ease 100ms both; }
+  .lids::before, .lids::after { display: none; }
+  .morning__photo, .morning--woke .morning__photo { animation: none; }
+  .steps__try a { transition-property: border-color; }
 }
+@keyframes lift { to { opacity: 0; } }

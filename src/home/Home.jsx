@@ -25,8 +25,8 @@ export default function Home() {
 
   return (
     <Day here="/">
-      <div className={`lids ${woke ? 'lids--slow' : ''}`} aria-hidden="true" />
-      <section className="morning">
+      {woke && <div className="lids" aria-hidden="true" />}
+      <section className={`morning ${woke ? 'morning--woke' : ''}`}>
         <div className="morning__text">
           <h1>{woke ? 'Good morning. You were dreaming.' : 'Every missing page on this site is the same dream.'}</h1>
           {woke && address ? (

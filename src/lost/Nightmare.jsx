@@ -101,7 +101,7 @@ export default function Nightmare() {
   const goBack = () => (window.history.length > 1 ? window.history.back() : window.location.assign('/'));
 
   const openDoor = useCallback((door, el) => {
-    if (move || stage === 'waking') return;
+    if (move === 'leaving' || move === 'dipping' || stage === 'waking') return; // free again as you arrive
     if (door.number === 405) {
       sfx.door();
       setSecret(true);
@@ -120,10 +120,15 @@ export default function Nightmare() {
         ? `Room ${door.number} opened onto the same corridor. Something is different.`
         : `Room ${door.number} led back here again. That is ${next} times now.`);
     };
-    if (reduced()) { land(); return; }
+    if (reduced()) {
+      setMove('dipping');
+      setTimeout(land, 110);
+      setTimeout(() => setMove(''), 230);
+      return;
+    }
     setMove('leaving');
-    setTimeout(() => { land(); setMove('arriving'); }, 520);
-    setTimeout(() => setMove(''), 520 + 620);
+    setTimeout(() => { land(); setMove('arriving'); }, 420);
+    setTimeout(() => setMove((m) => (m === 'arriving' ? '' : m)), 420 + 480);
   }, [move, stage, loops, view]);
 
   // Reality check: dream text never reads the same twice.

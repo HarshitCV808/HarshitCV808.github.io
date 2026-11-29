@@ -120,5 +120,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+  /* Gentler, not zero: colour and opacity changes stay, movement goes (see each component). */
+  .btn { transition-property: background-color, color; }
+  .btn:active { transform: none; }
 }
