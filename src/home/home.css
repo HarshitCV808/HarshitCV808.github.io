@@ -9,7 +9,47 @@
 .morning__fact { color: var(--fg-2); max-width: 44ch; }
 .morning__actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 0.3rem; }
 .morning__key { font: 600 1.15rem var(--serif); }
-.morning__photo { width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; min-height: 420px; }
+.morning__photo { position: relative; width: 100%; height: 100%; min-height: 420px; overflow: hidden; background: #e9dccb; }
+.morning__photo .dither-veil { position: absolute; inset: 0; }
+
+/* The headline rises word by word out of a blur, once. */
+.rise__w { display: inline-block; animation: rise 900ms var(--ease-out) both; animation-delay: calc(120ms + var(--i) * 70ms); }
+.morning--woke .rise__w { animation-delay: calc(1100ms + var(--i) * 90ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(0.45em); filter: blur(8px); } }
+
+/* A peek into the corridor: the dark hall with him standing at the end. */
+.peek {
+  position: absolute; left: clamp(14px, 2vw, 28px); bottom: clamp(14px, 2vw, 28px);
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.8rem;
+  padding: 8px 16px 8px 8px; background: var(--ink); color: var(--bone);
+  border-radius: 3px; text-decoration: none; font-weight: 700;
+  box-shadow: 0 14px 34px rgb(18 9 12 / 0.35);
+  transition: transform 160ms var(--ease-out);
+}
+.peek:active { transform: scale(0.97); }
+.peek__room {
+  position: relative; width: 72px; height: 72px; overflow: hidden; border-radius: 2px;
+  background: url('/img/corridor.webp') 52% 46% / 260% auto; filter: grayscale(1) contrast(1.4) brightness(0.32);
+}
+.peek__room img { position: absolute; left: 50%; bottom: 18%; height: 34%; transform: translateX(-50%); transition: height 600ms var(--ease-out), bottom 600ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .peek:hover .peek__room img { height: 70%; bottom: -6%; } /* look too long and he comes closer */
+}
+
+/* Notes other guests left, drifting past. Pausable; still under reduced motion. */
+.drift { position: relative; display: flex; align-items: center; gap: 1rem; padding: 18px var(--edge); background: var(--ink); color: var(--bone); overflow: hidden; }
+.drift__track { display: flex; width: max-content; animation: drift 48s linear infinite; }
+.drift__track.is-paused { animation-play-state: paused; }
+.drift__track p { display: flex; gap: 3rem; padding-right: 3rem; margin: 0; white-space: nowrap; font: 500 1.35rem / 1.2 var(--serif); }
+.drift__track span { color: var(--bone); }
+.drift__track span:nth-child(3n + 2) { color: var(--green); }
+@keyframes drift { to { transform: translateX(-50%); } }
+.drift__pause {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%); z-index: 1;
+  min-height: 44px; padding: 0 14px; border: 1.5px solid var(--control-line); border-radius: 3px;
+  background: var(--ink); color: var(--bone); font: 700 0.95rem var(--sans); cursor: pointer;
+}
+[data-day] .drift__pause { border-color: rgb(241 230 214 / 0.5); }
 
 .steps { padding: clamp(56px, 10vh, 112px) var(--edge); display: grid; gap: 2rem; border-top: 1px solid var(--line); }
 .steps h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); max-width: 18ch; }
@@ -37,9 +77,7 @@
 .lids::before { top: 0; transform-origin: top; }
 .lids::after { bottom: 0; transform-origin: bottom; }
 @keyframes open { from { transform: scaleY(1); } to { transform: scaleY(0); } }
-.morning__photo { animation: focus 500ms var(--ease-out) both; }
 .morning--woke .morning__photo { animation: focus-woke 1300ms var(--ease-out) 150ms both; }
-@keyframes focus { from { filter: blur(6px); } }
 @keyframes focus-woke { from { filter: blur(14px); transform: scale(1.04); } }
 
 @media (max-width: 860px) {
@@ -53,6 +91,13 @@
   .lids { background: #000; animation: lift 300ms ease 100ms both; }
   .lids::before, .lids::after { display: none; }
   .morning__photo, .morning--woke .morning__photo { animation: none; }
+  .rise__w { animation: lift-in 300ms ease both; }
+  .drift__track { animation: none; flex-wrap: wrap; width: auto; }
+  .drift__track p[aria-hidden='true'] { display: none; }
+  .drift__track p { white-space: normal; flex-wrap: wrap; gap: 0.5rem 2rem; }
+  .drift__pause { display: none; }
+  .peek__room img { transition: none; }
   .steps__try a { transition-property: border-color; }
 }
 @keyframes lift { to { opacity: 0; } }
+@keyframes lift-in { from { opacity: 0; } }
