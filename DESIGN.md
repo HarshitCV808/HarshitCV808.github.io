@@ -10,6 +10,9 @@ colors:
   oxide-red: "#b3262b"
   phosphor: "#9dff7a"
   eyelid: "#000000"
+  phosphor-lit: "#c4ffad"
+  plaque-lit: "#fff7ea"
+  room-405: "#2f6b1f"
   rule-night: "rgb(241 230 214 / 0.22)"
   rule-day: "rgb(18 9 12 / 0.18)"
 typography:
@@ -223,6 +226,9 @@ A blackout cabinet and its station lettering, with one recording-red for trouble
 - **Warm Umber** (`umber`): secondary text on bone (8.7:1): facts, footers, meta lines; also the solid button's day hover.
 - **Night Rule / Day Rule** (`rule-night`, `rule-day`): 1px dividers and panel borders, 22% bone on ink and 18% ink on bone.
 - **Eyelid Black** (`eyelid`): the two lid halves that close at the end of the dream and open on the morning. The only true black in the system.
+- **Phosphor Lit** (`phosphor-lit`): the hover state of phosphor buttons only.
+- **Plaque Lit** (`plaque-lit`): the hover state of a bone door plaque only.
+- **Room 405 Green** (`room-405`): the numeral on the one secret door that appears from the fourth loop; it reads 6:1 on bone and is never used elsewhere.
 
 ### Named Rules
 **The Trouble and the Way Out Rule.** Red marks what is wrong; phosphor marks the way out. Neither is ever decoration, and they never trade places. A secret door (Room 405) is the one numeral that is neither: deep green #2f6b1f on bone (5.25:1).
