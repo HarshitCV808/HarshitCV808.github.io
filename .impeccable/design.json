@@ -1,0 +1,489 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T14:39:53+00:00",
+  "title": "Design System: Room 404",
+  "extensions": {
+    "colorMeta": {
+      "phosphor": {
+        "role": "primary",
+        "displayName": "Tuning Phosphor",
+        "canonical": "#9dff7a",
+        "tonalRamp": [
+          "oklch(15% 0.029 138)",
+          "oklch(26% 0.079 138)",
+          "oklch(38% 0.135 138)",
+          "oklch(49% 0.190 138)",
+          "oklch(61% 0.180 138)",
+          "oklch(72% 0.125 138)",
+          "oklch(84% 0.070 138)",
+          "oklch(95% 0.029 138)"
+        ]
+      },
+      "recording-red": {
+        "role": "secondary",
+        "displayName": "Recording Red",
+        "canonical": "#ff5c61",
+        "tonalRamp": [
+          "oklch(15% 0.030 22)",
+          "oklch(26% 0.081 22)",
+          "oklch(38% 0.138 22)",
+          "oklch(49% 0.195 22)",
+          "oklch(61% 0.185 22)",
+          "oklch(72% 0.128 22)",
+          "oklch(84% 0.071 22)",
+          "oklch(95% 0.030 22)"
+        ]
+      },
+      "oxide-red": {
+        "role": "secondary",
+        "displayName": "Oxide Red",
+        "canonical": "#b3262b",
+        "tonalRamp": [
+          "oklch(15% 0.027 25)",
+          "oklch(26% 0.073 25)",
+          "oklch(38% 0.123 25)",
+          "oklch(49% 0.174 25)",
+          "oklch(61% 0.165 25)",
+          "oklch(72% 0.114 25)",
+          "oklch(84% 0.064 25)",
+          "oklch(95% 0.027 25)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Blackout Ink",
+        "canonical": "#12090c",
+        "tonalRamp": [
+          "oklch(15% 0.003 357)",
+          "oklch(26% 0.007 357)",
+          "oklch(38% 0.012 357)",
+          "oklch(49% 0.017 357)",
+          "oklch(61% 0.016 357)",
+          "oklch(72% 0.011 357)",
+          "oklch(84% 0.006 357)",
+          "oklch(95% 0.003 357)"
+        ]
+      },
+      "bone": {
+        "role": "neutral",
+        "displayName": "Station Bone",
+        "canonical": "#f1e6d6",
+        "tonalRamp": [
+          "oklch(15% 0.004 77)",
+          "oklch(26% 0.010 77)",
+          "oklch(38% 0.017 77)",
+          "oklch(49% 0.024 77)",
+          "oklch(61% 0.023 77)",
+          "oklch(72% 0.016 77)",
+          "oklch(84% 0.009 77)",
+          "oklch(95% 0.004 77)"
+        ]
+      },
+      "bone-dim": {
+        "role": "neutral",
+        "displayName": "Dim Bone",
+        "canonical": "#cbbda9",
+        "tonalRamp": [
+          "oklch(15% 0.005 77)",
+          "oklch(26% 0.013 77)",
+          "oklch(38% 0.022 77)",
+          "oklch(49% 0.031 77)",
+          "oklch(61% 0.030 77)",
+          "oklch(72% 0.020 77)",
+          "oklch(84% 0.011 77)",
+          "oklch(95% 0.005 77)"
+        ]
+      },
+      "umber": {
+        "role": "neutral",
+        "displayName": "Warm Umber",
+        "canonical": "#4d3a33",
+        "tonalRamp": [
+          "oklch(15% 0.004 41)",
+          "oklch(26% 0.012 41)",
+          "oklch(38% 0.021 41)",
+          "oklch(49% 0.029 41)",
+          "oklch(61% 0.028 41)",
+          "oklch(72% 0.019 41)",
+          "oklch(84% 0.011 41)",
+          "oklch(95% 0.004 41)"
+        ]
+      },
+      "eyelid": {
+        "role": "neutral",
+        "displayName": "Eyelid Black",
+        "canonical": "#000000",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(26% 0.000 0)",
+          "oklch(38% 0.000 0)",
+          "oklch(49% 0.000 0)",
+          "oklch(61% 0.000 0)",
+          "oklch(72% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "rule-night": {
+        "role": "neutral",
+        "displayName": "Night Rule",
+        "canonical": "rgb(241 230 214 / 0.22)",
+        "tonalRamp": [
+          "oklch(15% 0.004 77)",
+          "oklch(26% 0.010 77)",
+          "oklch(38% 0.017 77)",
+          "oklch(49% 0.024 77)",
+          "oklch(61% 0.023 77)",
+          "oklch(72% 0.016 77)",
+          "oklch(84% 0.009 77)",
+          "oklch(95% 0.004 77)"
+        ]
+      },
+      "rule-day": {
+        "role": "neutral",
+        "displayName": "Day Rule",
+        "canonical": "rgb(18 9 12 / 0.18)",
+        "tonalRamp": [
+          "oklch(15% 0.003 357)",
+          "oklch(26% 0.007 357)",
+          "oklch(38% 0.012 357)",
+          "oklch(49% 0.017 357)",
+          "oklch(61% 0.016 357)",
+          "oklch(72% 0.011 357)",
+          "oklch(84% 0.006 357)",
+          "oklch(95% 0.003 357)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The night card's one line: You're dreaming. / Wake up."
+      },
+      "display-day": {
+        "displayName": "Display Day",
+        "purpose": "Day page titles; the home morning line runs larger."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Day section heads and the reality-check head."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Step titles and minor heads."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "Door numbers (scaled by depth), step counters, the read-twice plaque."
+      },
+      "mark": {
+        "displayName": "Mark",
+        "purpose": "The Room 404 wordmark in the day header."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All running text; day prose capped at 64ch."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "The morning's opening sentence."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Tips, status lines, footers, note metadata."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, day nav links, address chips, field labels."
+      },
+      "plaque-label": {
+        "displayName": "Plaque Label",
+        "purpose": "The word under a door number, scaled by depth, never below 12px."
+      },
+      "sign": {
+        "displayName": "Sign",
+        "purpose": "The exit sign only: uppercase, tracked."
+      }
+    },
+    "shadows": [
+      {
+        "name": "hung-plaque",
+        "value": "0 calc(6px * var(--k)) calc(18px * var(--k)) rgb(0 0 0 / 0.55)",
+        "purpose": "Every door plaque, scaled by its depth factor."
+      },
+      {
+        "name": "real-plaque",
+        "value": "inset 0 0 0 1.5px #9dff7a, 0 8px 22px rgb(0 0 0 / 0.55)",
+        "purpose": "The one door that leads to a real page, ringed in phosphor."
+      },
+      {
+        "name": "read-twice-plaque",
+        "value": "0 8px 22px rgb(0 0 0 / 0.5)",
+        "purpose": "The address plaque inside the reality check."
+      },
+      {
+        "name": "exit-glow",
+        "value": "0 14px 40px rgb(157 255 122 / 0.28)",
+        "purpose": "The exit sign's light falling down the wall."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Arrivals, presses, panel entrances, the morning reveal."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+        "purpose": "Departures through a door and the closing eyelids."
+      },
+      {
+        "name": "press",
+        "value": "transform scale(0.97) 160ms ease-out (plaques and exit sign 0.96)",
+        "purpose": "Tactile press on every control."
+      },
+      {
+        "name": "color-hover",
+        "value": "background-color 180-200ms ease",
+        "purpose": "Button and plaque hover washes, pointer-fine devices only."
+      },
+      {
+        "name": "door-leave",
+        "value": "520ms ease-in-out: scale(1.75), blur(10px), brightness(0.4), origin at the opened door",
+        "purpose": "Walking through a door."
+      },
+      {
+        "name": "door-arrive",
+        "value": "620ms ease-out from scale(0.92), blur(6px), brightness(0.5)",
+        "purpose": "Arriving back in the same corridor."
+      },
+      {
+        "name": "panel-in",
+        "value": "420ms ease-out from opacity 0, translateY(12px)",
+        "purpose": "The reality check appearing after two loops."
+      },
+      {
+        "name": "plaque-scramble",
+        "value": "14 frames at 45ms, letters settle left to right",
+        "purpose": "The read-twice plaque changing."
+      },
+      {
+        "name": "fall-in",
+        "value": "700ms ease-out, 350ms delay, opacity",
+        "purpose": "The star tunnel during the wake."
+      },
+      {
+        "name": "lids-close",
+        "value": "380ms ease-in-out at 1.85s, scaleY 0 to 1; navigate home at 2.3s",
+        "purpose": "Eyes closing at the end of the dream."
+      },
+      {
+        "name": "lids-open",
+        "value": "650ms ease-out at 120ms (1100ms at 250ms after a real wake)",
+        "purpose": "Eyes opening on the morning."
+      },
+      {
+        "name": "morning-focus",
+        "value": "1300ms ease-out at 150ms from blur(14px), scale(1.04)",
+        "purpose": "The morning photo pulling into focus."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "all transition and animation durations 0.01ms, one iteration",
+        "purpose": "Same story, no tunnel, particles or zoom; lids shut at once and are absent by day."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "notes-stack",
+        "value": "420px"
+      },
+      {
+        "name": "night-stack",
+        "value": "640px"
+      },
+      {
+        "name": "day-stack",
+        "value": "860px"
+      },
+      {
+        "name": "hover-capable",
+        "value": "(hover: hover) and (pointer: fine)"
+      }
+    ],
+    "texture": {
+      "night-dither": {
+        "source": "public/img/corridor.webp (Unsplash, provenance in corridor.webp.json)",
+        "reveal": "public/img/asleep.webp (Unsplash, provenance in asleep.webp.json)",
+        "pattern": "bayer",
+        "levels": 2,
+        "pixelSize": 2,
+        "inkColor": "#12090c",
+        "paperColor": "#f1e6d6",
+        "fit": "cover",
+        "contrast": "1.15 - 0.03 per loop (max 4 loops)",
+        "brightness": "0.24 - 0.03 per loop (max 4 loops)",
+        "revealRadius": "150px, 260px when lucid",
+        "softness": 0.7,
+        "linger": "1.4s",
+        "mirror": "on odd loops"
+      },
+      "fall-stars": [
+        "#f1e6d6",
+        "#9dff7a",
+        "#ff5c61"
+      ],
+      "particle-heading": {
+        "color": "#f1e6d6",
+        "highlight": "#9dff7a",
+        "font": "Bodoni Moda 600"
+      }
+    }
+  },
+  "components": [
+    {
+      "name": "Outline Button (night)",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default action on ink: Go back, Read it again, Home.",
+      "html": "<div class=\"ds-night\"><button class=\"ds-btn\">Go back</button></div>",
+      "css": ".ds-night { background: var(--ink, #12090c); padding: 24px; } .ds-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0.7em 1.15em; border: 1.5px solid currentColor; border-radius: 3px; font: 700 1rem/1.2 var(--sans, 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif); text-decoration: none; cursor: pointer; transition: transform 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)), background-color 200ms ease, color 200ms ease; background: transparent; color: var(--bone, #f1e6d6); } .ds-btn:hover { background: rgb(241 230 214 / 0.1); } .ds-btn:focus-visible { outline: 2px solid var(--green, #9dff7a); outline-offset: 3px; } .ds-btn:active { transform: scale(0.97); }"
+    },
+    {
+      "name": "Solid Button",
+      "kind": "button",
+      "refersTo": "button-solid",
+      "description": "The safe primary action, foreground-filled: Wake up at home.",
+      "html": "<div class=\"ds-night\"><a class=\"ds-btn-solid\" href=\"#\">Wake up at home</a></div>",
+      "css": ".ds-night { background: var(--ink, #12090c); padding: 24px; } .ds-btn-solid { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0.7em 1.15em; border: 1.5px solid currentColor; border-radius: 3px; font: 700 1rem/1.2 var(--sans, 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif); text-decoration: none; cursor: pointer; transition: transform 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)), background-color 200ms ease, color 200ms ease; background: var(--bone, #f1e6d6); color: var(--ink, #12090c); border-color: var(--bone, #f1e6d6); } .ds-btn-solid:hover { background: var(--bone-2, #cbbda9); border-color: var(--bone-2, #cbbda9); } .ds-btn-solid:focus-visible { outline: 2px solid var(--green, #9dff7a); outline-offset: 3px; } .ds-btn-solid:active { transform: scale(0.97); }"
+    },
+    {
+      "name": "Go Button",
+      "kind": "button",
+      "refersTo": "button-go",
+      "description": "Phosphor, night only: the action that ends the dream.",
+      "html": "<div class=\"ds-night\"><button class=\"ds-btn-go\">Wake up</button></div>",
+      "css": ".ds-night { background: var(--ink, #12090c); padding: 24px; } .ds-btn-go { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0.7em 1.15em; border: 1.5px solid currentColor; border-radius: 3px; font: 700 1rem/1.2 var(--sans, 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif); text-decoration: none; cursor: pointer; transition: transform 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)), background-color 200ms ease, color 200ms ease; background: var(--green, #9dff7a); color: var(--ink, #12090c); border-color: var(--green, #9dff7a); } .ds-btn-go:hover { background: #c4ffad; } .ds-btn-go:focus-visible { outline: 2px solid var(--bone, #f1e6d6); outline-offset: 3px; } .ds-btn-go:active { transform: scale(0.97); }"
+    },
+    {
+      "name": "Solid Button (day)",
+      "kind": "button",
+      "refersTo": "button-solid-day",
+      "description": "Primary action on bone paper: Get lost on purpose.",
+      "html": "<div class=\"ds-day\"><button class=\"ds-btn-day\">Get lost on purpose</button> <a class=\"ds-btn-day-ghost\" href=\"#\">Read the guest register</a></div>",
+      "css": ".ds-day { background: var(--bone, #f1e6d6); padding: 24px; display: flex; gap: 0.7rem; flex-wrap: wrap; } .ds-btn-day, .ds-btn-day-ghost { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0.7em 1.15em; border: 1.5px solid currentColor; border-radius: 3px; font: 700 1rem/1.2 var(--sans, 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif); text-decoration: none; cursor: pointer; transition: transform 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)), background-color 200ms ease, color 200ms ease; } .ds-btn-day { background: var(--ink, #12090c); color: var(--bone, #f1e6d6); border-color: var(--ink, #12090c); } .ds-btn-day:hover { background: #4d3a33; border-color: #4d3a33; } .ds-btn-day-ghost { background: transparent; color: var(--ink, #12090c); } .ds-btn-day-ghost:hover { background: rgb(18 9 12 / 0.07); } .ds-btn-day:focus-visible, .ds-btn-day-ghost:focus-visible { outline: 2px solid #b3262b; outline-offset: 3px; } .ds-btn-day:active, .ds-btn-day-ghost:active { transform: scale(0.97); }"
+    },
+    {
+      "name": "Door Plaque",
+      "kind": "custom",
+      "refersTo": "plaque",
+      "description": "Bone enamel card on a corridor wall: oxide-red number over a word from the broken address.",
+      "html": "<div class=\"ds-night ds-row\"><button class=\"ds-plaque\"><span class=\"ds-plaque-n\">404</span><span class=\"ds-plaque-l\">deep</span></button><a class=\"ds-plaque ds-plaque-real\" href=\"#\"><span class=\"ds-plaque-l\">You were looking for</span><span class=\"ds-plaque-n\">Guest register</span></a></div>",
+      "css": ".ds-night { background: var(--ink, #12090c); padding: 28px; } .ds-row { display: flex; gap: 20px; align-items: center; } .ds-plaque { display: grid; justify-items: center; gap: 0.1em; min-width: 46px; min-height: 46px; padding: 6px 12px; background: var(--bone, #f1e6d6); color: var(--ink, #12090c); border: 0; border-radius: 2px; box-shadow: 0 6px 18px rgb(0 0 0 / 0.55); cursor: pointer; text-decoration: none; transform: perspective(600px) rotateY(24deg); transition: background-color 180ms ease, transform 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)); } .ds-plaque:hover { background: #fff7ea; } .ds-plaque:active { transform: perspective(600px) rotateY(24deg) scale(0.96); } .ds-plaque:focus-visible { outline: 2px solid var(--green, #9dff7a); outline-offset: 3px; border-radius: 2px; } .ds-plaque-n { font: 600 30px/1 var(--serif, 'Bodoni Moda', 'Bodoni 72', Didot, serif); color: #b3262b; font-variant-numeric: lining-nums; } .ds-plaque-l { font: 700 13px/1.1 var(--sans, 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif); max-width: 11ch; } .ds-plaque-real { transform: none; background: var(--ink, #12090c); color: var(--bone-2, #cbbda9); box-shadow: inset 0 0 0 1.5px var(--green, #9dff7a), 0 8px 22px rgb(0 0 0 / 0.55); } .ds-plaque-real:hover { background: var(--ink, #12090c); } .ds-plaque-real .ds-plaque-n { font-size: 22px; color: var(--green, #9dff7a); } .ds-plaque-real .ds-plaque-l { font-weight: 400; }"
+    },
+    {
+      "name": "Exit Sign",
+      "kind": "custom",
+      "refersTo": "exit-sign",
+      "description": "The photo's exit sign as the always-present home link.",
+      "html": "<div class=\"ds-night\"><a class=\"ds-exit\" href=\"#\">Exit</a></div>",
+      "css": ".ds-night { background: var(--ink, #12090c); padding: 32px; } .ds-exit { display: inline-grid; place-items: center; min-width: 52px; min-height: 46px; padding: 4px 14px; background: var(--green, #9dff7a); color: var(--ink, #12090c); font: 800 17px/1 var(--sans, 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif); letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; border-radius: 2px; box-shadow: 0 14px 40px rgb(157 255 122 / 0.28); transition: transform 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)); } .ds-exit:active { transform: scale(0.96); } .ds-exit:focus-visible { outline: 2px solid var(--bone, #f1e6d6); outline-offset: 3px; }"
+    },
+    {
+      "name": "Dream Card",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "The always-present ink panel: what broke, in plain words, and the way home.",
+      "html": "<div class=\"ds-night\"><section class=\"ds-panel\"><h1 class=\"ds-panel-h\">You’re dreaming.</h1><p><span class=\"ds-addr\">/deep/lost/page</span> isn’t a page on this site (error 404). You fell asleep looking for it, and woke up in this corridor.</p><p class=\"ds-hint\">Were you looking for the <a href=\"#\">Guest register</a>?</p></section></div>",
+      "css": ".ds-night { background: var(--ink, #12090c); padding: 24px; } .ds-panel { display: grid; gap: 0.95rem; max-width: 28rem; padding: clamp(18px, 2.2vw, 28px); background: rgb(18 9 12 / 0.94); border: 1px solid rgb(241 230 214 / 0.22); border-radius: 4px; color: var(--bone, #f1e6d6); font: 400 1.0625rem/1.55 var(--sans, 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif); } .ds-panel p { margin: 0; } .ds-panel-h { margin: 0; font: 600 clamp(2.4rem, 4.4vw, 4.2rem)/1.05 var(--serif, 'Bodoni Moda', 'Bodoni 72', Didot, serif); letter-spacing: -0.025em; } .ds-addr { color: var(--red, #ff5c61); font-weight: 700; overflow-wrap: anywhere; } .ds-hint { color: var(--bone-2, #cbbda9); } .ds-hint a { color: var(--green, #9dff7a); font-weight: 700; text-underline-offset: 0.2em; } .ds-hint a:hover { text-decoration-thickness: 2px; } .ds-hint a:focus-visible { outline: 2px solid var(--green, #9dff7a); outline-offset: 3px; }"
+    },
+    {
+      "name": "Day Header",
+      "kind": "nav",
+      "description": "Bodoni wordmark left, bold sans links right, current page underlined.",
+      "html": "<header class=\"ds-head\"><a class=\"ds-mark\" href=\"#\">Room 404</a><nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Guest register</a><a href=\"#\">How it was made</a></nav></header>",
+      "css": ".ds-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 1.5rem; padding: 18px clamp(16px, 5vw, 72px); background: var(--bone, #f1e6d6); color: var(--ink, #12090c); } .ds-mark { font: 700 1.5rem/1 var(--serif, 'Bodoni Moda', 'Bodoni 72', Didot, serif); letter-spacing: -0.01em; text-decoration: none; color: inherit; } .ds-nav { display: flex; gap: 0.25rem 1.25rem; flex-wrap: wrap; } .ds-nav a { display: inline-flex; align-items: center; min-height: 44px; font: 700 1.0625rem/1.55 var(--sans, 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif); color: inherit; text-decoration: none; text-underline-offset: 0.2em; } .ds-nav a[aria-current='page'] { text-decoration: underline; text-decoration-thickness: 2px; } .ds-nav a:hover { text-decoration: underline; } .ds-mark:focus-visible, .ds-nav a:focus-visible { outline: 2px solid #b3262b; outline-offset: 3px; border-radius: 2px; }"
+    },
+    {
+      "name": "Note Picker",
+      "kind": "input",
+      "refersTo": "select",
+      "description": "Native select for choosing a guest note word; bold label above.",
+      "html": "<div class=\"ds-day\"><label class=\"ds-field\"><span>First word</span><select class=\"ds-select\"><option>Count</option><option>Look for</option></select></label></div>",
+      "css": ".ds-day { background: var(--bone, #f1e6d6); color: var(--ink, #12090c); padding: 24px; } .ds-field { display: grid; gap: 0.3rem; max-width: 16rem; font: 700 0.9rem/1.3 var(--sans, 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif); } .ds-select { min-height: 46px; padding: 0 0.75rem; border: 1.5px solid rgb(18 9 12 / 0.18); border-radius: 3px; background: var(--bone, #f1e6d6); color: var(--ink, #12090c); font: 400 1rem var(--sans, 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif); } .ds-select:focus-visible { outline: 2px solid #b3262b; outline-offset: 3px; }"
+    },
+    {
+      "name": "Address Chip",
+      "kind": "chip",
+      "refersTo": "address-chip",
+      "description": "Outlined plate linking to an address that does not exist, for getting lost on purpose.",
+      "html": "<div class=\"ds-day\"><a class=\"ds-chip\" href=\"#\">/ghost</a> <a class=\"ds-chip\" href=\"#\">/deep/lost/page</a></div>",
+      "css": ".ds-day { background: var(--bone, #f1e6d6); color: var(--ink, #12090c); padding: 24px; display: flex; gap: 0.5rem; flex-wrap: wrap; } .ds-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.9rem; border: 1.5px solid rgb(18 9 12 / 0.18); border-radius: 3px; color: inherit; text-decoration: none; font: 700 1rem/1.2 var(--sans, 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif); transition: border-color 200ms ease, transform 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)); } .ds-chip:hover { border-color: var(--ink, #12090c); } .ds-chip:active { transform: scale(0.97); } .ds-chip:focus-visible { outline: 2px solid #b3262b; outline-offset: 3px; border-radius: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Hotel You Are Dreaming",
+    "overview": "Two worlds share one system. The night is the 404: a real photograph of a hotel corridor rendered as a 1-bit dither in blackout ink and bone, with corridor objects pinned to its real doors: bone door plaques turned toward the vanishing point, a phosphor exit sign, a light cord that drops from the ceiling when you turn lucid. The day is every real page: bone paper, ink type, hairline rules, a full-colour morning photograph. You only reach the day by waking up, so the day is the night's palette inverted, with its two warning colours put away.\n\nThe system is quiet and legible before it is strange. Every strange thing sits on top of an ink panel or a bone plaque that says, in plain hyperlegible type, what broke and how to leave. Density is low: one card, five plaques, one sign, two tools. Motion is slow drift and physical transitions (walking through a door, eyelids closing and opening), never flicker. The direction contract refuses the category default of a glitching red 404 over static and the giant-number hero; door numbers stay plaque-sized.\n\nThe contract called the plaques brass and the door numbers recording red. The build made them bone enamel cards with oxide-red numerals, because #ff5c61 fails on bone; the build is the record.",
+    "keyCharacteristics": [
+      "A 1-bit Bayer dither of a real photo in exactly two tones (ink and bone) is the night's only ground.",
+      "Colour lives only on objects pinned to that ground, and each colour has one meaning.",
+      "Bodoni Moda for what would be engraved; Atkinson Hyperlegible Next for every instruction.",
+      "Squared corners everywhere (2-4px), thin 1.5px strokes, 44-46px targets.",
+      "Shadows exist only on objects hanging in the night corridor; day paper is flat."
+    ],
+    "rules": [
+      {
+        "name": "The Trouble and the Way Out Rule",
+        "body": "Red marks what is wrong; phosphor marks the way out. Neither is ever decoration, and they never trade places. A secret door (Room 405) is the one numeral that is neither: deep green #2f6b1f on bone (5.25:1).",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Reds Rule",
+        "body": "#ff5c61 is red on ink. Any red on bone paper is #b3262b. Check the ground before choosing the red.",
+        "section": "colors"
+      },
+      {
+        "name": "The One-Bit Rule",
+        "body": "The night ground is a real photograph dithered to two levels (Bayer pattern, 2px pixels) in exactly ink #12090c and bone #f1e6d6. No third tone, no colour in the texture, no gradient. Each loop through a door darkens it a step (contrast 1.15 down 0.03 per loop, brightness 0.24 down 0.03 per loop, capped at four loops).",
+        "section": "colors"
+      },
+      {
+        "name": "The Engraved and the Spoken Rule",
+        "body": "Bodoni Moda only for things that would be engraved or printed: headings, door numbers, step numerals, the wordmark, a guest's own words. Every instruction, button, label, hint and status line is Atkinson Hyperlegible Next.",
+        "section": "typography"
+      },
+      {
+        "name": "The Exit Sign Shouts Alone Rule",
+        "body": "Uppercase with tracking belongs to the exit sign. Every other label is sentence case.",
+        "section": "typography"
+      },
+      {
+        "name": "The Night Casts, the Day Lies Flat Rule",
+        "body": "Shadows belong to objects hanging in the dark corridor. Nothing on bone paper casts one.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do render the night ground as a two-level Bayer dither (2px pixels) of a real photograph in ink #12090c and bone #f1e6d6 only.",
+      "Do keep recording red (#ff5c61) for trouble on ink and oxide red (#b3262b) for any red on bone.",
+      "Do keep phosphor (#9dff7a) for the way out: the exit sign, Wake up, the cord, the real-page plaque, the night focus ring.",
+      "Do set every instruction, button and label in Atkinson Hyperlegible Next, and keep Bodoni Moda for headings, door numbers, numerals, the wordmark and guests' words.",
+      "Do keep the plain explanation and the way home on an ink panel at 94% opacity over the night scene, at every stage.",
+      "Do make every control at least 44px (46px for buttons, plaques and fields) and gate hover styles behind `(hover: hover) and (pointer: fine)`.",
+      "Do press with scale 0.96-0.97 over 160ms on the ease-out curve.",
+      "Do give reduced motion the same story with durations collapsed and no tunnel, particles or zoom.",
+      "Do use sourced photographs with a provenance sidecar beside every shipping raster (`public/img/*.json`)."
+    ],
+    "donts": [
+      "Don't build the glitching red 404 over static, or a giant-number hero; door numbers stay plaque-sized.",
+      "Don't use red for decoration or the way out, or phosphor for anything that is not a way out.",
+      "Don't set #ff5c61 (2.45:1) or #9dff7a (1:1) on bone paper.",
+      "Don't add a third tone, a colour or a gradient to the dither.",
+      "Don't round controls into pills or soft cards; corners stay 2-4px.",
+      "Don't cast shadows on day paper.",
+      "Don't use pure black anywhere but the eyelids; every other dark is ink #12090c.",
+      "Don't use uppercase tracking outside the exit sign."
+    ]
+  }
+}

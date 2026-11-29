@@ -1,7 +1,6 @@
 /* The corridor. One full-bleed dithered photo, the doors and exit sign pinned to it,
    and a single card that always says what broke and how to leave. */
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
-:root { --red-ink: #b3262b; /* red on bone plaques, 5:1 */ }
 
 .dream { position: fixed; inset: 0; overflow: hidden; background: var(--ink); touch-action: pinch-zoom; }
 

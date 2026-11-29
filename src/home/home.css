@@ -5,17 +5,17 @@
 .morning__text { display: grid; align-content: center; gap: 1.15rem; padding: 32px clamp(24px, 4vw, 64px) 48px var(--edge); }
 .morning h1 { font-size: clamp(2.6rem, 5.2vw, 5rem); font-weight: 600; letter-spacing: -0.03em; max-width: 13ch; }
 .morning__lead { font-size: clamp(1.1rem, 1.4vw, 1.3rem); max-width: 40ch; }
-.morning__lead strong { color: #b3262b; overflow-wrap: anywhere; }
+.morning__lead strong { color: var(--red-ink); overflow-wrap: anywhere; }
 .morning__fact { color: var(--fg-2); max-width: 44ch; }
 .morning__actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 0.3rem; }
-.morning__key { font: italic 600 1.15rem var(--serif); }
+.morning__key { font: 600 1.15rem var(--serif); }
 .morning__photo { width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; min-height: 420px; }
 
 .steps { padding: clamp(56px, 10vh, 112px) var(--edge); display: grid; gap: 2rem; border-top: 1px solid var(--line); }
 .steps h2 { font-size: clamp(2rem, 4vw, 3.2rem); max-width: 18ch; }
 .steps ol { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; }
 .steps ol > li { counter-increment: step; display: grid; gap: 0.5rem; align-content: start; }
-.steps ol > li::before { content: counter(step); font: 600 3.4rem/1 var(--serif); color: #b3262b; }
+.steps ol > li::before { content: counter(step); font: 600 3.4rem/1 var(--serif); color: var(--red-ink); }
 .steps h3 { font-size: 1.5rem; }
 .steps ol > li p { color: var(--fg-2); max-width: 34ch; }
 .steps__try { display: grid; gap: 0.6rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
@@ -23,7 +23,7 @@
 .steps__try ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .steps__try a {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.9rem;
-  border: 1.5px solid var(--line); border-radius: 3px; text-decoration: none; font-weight: 700;
+  border: 1.5px solid var(--control-line); border-radius: 3px; text-decoration: none; font-weight: 700;
   transition: border-color 200ms ease, transform 160ms var(--ease-out);
 }
 .steps__try a:active { transform: scale(0.97); }
