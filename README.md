@@ -24,7 +24,10 @@ You followed a link to a page that isn't here, fell asleep looking for it, and w
 1. **Lights out** (the fourth-floor corridor). The letters of the address you typed are hidden in the dark and only exist inside your torch (your cursor, your finger, or the arrow keys). A figure walks toward you down the corridor, but only while your light is off it: far away it walks, closer it lurches in stop-motion jumps whenever you look away, and in the light it freezes and trembles.
 2. **Low battery** (the service stairwell). Your torch drains and flickers. Find three spare batteries; they blink faintly green in the dark. Once, it dies completely, and when it comes back he is much closer.
 3. **Checkout** (the lobby). Keep your light on him and you walk toward the front desk; lose him and he comes to you. When you reach him, the twist: he holds out the key to Room 404. He was the last guest, trying to hand it to everyone who got lost; nobody stayed long enough to take it.
-4. **Leave something behind.** Write a note on the wall for the next guest (earlier guests' notes are scrawled on the walls, readable only by torchlight). Pull the light cord: an alarm rings far away, the words crumble, you fall through stars, your eyes close, and the home page opens its eyes on the door of Room 404, which creaks open in CSS 3D when you hover or scroll.
+4. **The choice.** When you reach him, he comes apart into embers (a particle disintegration of the figure's own pixels) and leaves the key turning in the air (a real 3D brass hotel key on a red enamel 404 fob, three.js). If you found all three story objects, the porter confesses: the man at the desk and the voice on the radio are the same guest. Then you choose: **take the key and wake up**, or **stay on the radio** and become the next night porter.
+5. **Leave something behind.** Write a note on the wall for the next guest (earlier guests' notes are scrawled on the walls, readable only by torchlight; doors 401 to 403 carry other missing addresses). Pull the light cord and you rush back through a hyperspace tunnel to the home page, whose epilogue depends on your ending and how many story objects you found.
+
+Between places you fall through the same tunnel. The home page is the fourth floor in real 3D (three.js): carpet, wallpaper, numbered doors, warm lamps in cold dark, dust in the light, one lamp failing, and Room 404 ajar at the end; "Walk to Room 404" carries you down the hall and through the tunnel into `/ghost`. Without WebGL it falls back to a CSS 3D door.
 
 If he reaches you, there is one short scare (a lunge, a flash and a sting, under a second) and you are straight back in, letters kept. **Gentle mode** removes it; reduced motion always gets the gentle version. About four minutes end to end.
 
@@ -101,9 +104,10 @@ Accessibility: WCAG AA contrast; arrow keys move the torch and Enter picks up le
 
 - Porter voice: recorded with the macOS system voice Daniel via `say`, processed live in the browser.
 - Photos (Unsplash License): [the figure](https://unsplash.com/photos/silhouette-of-a-person-against-a-white-background-GcovftkNWi8) by PEAR (matted to a silhouette), [hotel corridor](https://unsplash.com/photos/hallway-of-building-LfqmND-hym8) by runnyrem, [dark bedroom](https://unsplash.com/photos/an-unmade-bed-in-a-dark-quiet-bedroom-Mb1cVr467w4) by Allen Y, [morning bed](https://unsplash.com/photos/rumpled-white-bed-in-sunlit-bedroom--Fe_er8ZTuU) by MChe Lee, [stairwell](https://unsplash.com/photos/a-dark-hallway-with-a-set-of-stairs-vXMiRnO5Hag) by moollyem, [hotel lobby](https://unsplash.com/photos/hotel-lobby-bar-with-chandelier-f1JeYZ4B_XI) by Adrien Olichon.
-- [React Bits](https://reactbits.dev) by David Haz (MIT + Commons Clause): Dither Veil (changed to reveal a second photo, to mirror, and to take keyboard torch moves), Particle Text (exposed its burst), Galaxy.
+- [three.js](https://threejs.org) (MIT): the home page corridor and the 3D key.
+- [React Bits](https://reactbits.dev) by David Haz (MIT + Commons Clause): Dither Veil (changed to reveal a second photo, to mirror, and to take keyboard torch moves), Particle Text (exposed its burst).
 - [Pull Cord](https://kokonutui.com/docs/buttons/pull-cord) from KokonutUI by Dorian Baffier (MIT), rewritten in plain CSS as a ceiling cord.
-- Fonts: Bodoni Moda and Atkinson Hyperlegible Next (SIL Open Font License), self-hosted.
+- Fonts: IM Fell English and Atkinson Hyperlegible Next (SIL Open Font License), Special Elite (Apache License 2.0), self-hosted.
 - Built with React 19 and Vite.
 
 ## AI disclosure

@@ -67,15 +67,30 @@ export const CH3 = {
     'It is the key to Room 404. He has been trying to give it to every guest.',
     'Nobody ever stayed long enough to take it. You did.',
   ],
+  // Only if you found all three story objects: the porter admits who he is.
+  secret: [
+    'You read my logbook. So you know.',
+    'The man at the desk and the voice on this radio are the same guest. Me. I could not speak down there, so I learned to talk people out from up here.',
+  ],
+  choice: 'Now you choose. Take the key, and wake up. Or stay, and keep this radio on for the next one who gets lost.',
   end: 'Leave something on the wall for the next one who gets lost. Then wake up. This is the night porter, signing off from 40.4.',
+  stay: [
+    'You would stay? Then the radio is yours. 40.4. Keep it on.',
+    'When the next one comes, tell them what I told you. Light him up. Find the letters. Take the key.',
+    'Thank you. I think I can check out now.',
+  ],
 };
 
 // One thing to find in each place, for the curious. Optional; each tells a little more.
 export const RELICS = {
-  1: { name: 'A key card', text: 'A key card for Room 404. Checked in: 23:47. Checked out: left blank. Someone has written on the back, in pencil: “still looking”.' },
-  2: { name: 'A torn slip', text: 'Half a checkout slip from the front desk: “Guest asked for a page that is not on any floor. Sent him down the service stairs. He did not come back up.” Signed: night porter.' },
-  3: { name: 'The logbook', text: 'The night porter’s logbook, open at the last page: “He is still waiting by the desk with the key. If anyone gets this far, let him give it to them. I will stay on the radio.”' },
+  1: { name: 'A key card', text: 'A key card for Room 404. Checked in: 23:47. Checked out: left blank. On the back, in pencil: “still looking”. The handwriting is neat, like a porter’s.' },
+  2: { name: 'A torn slip', text: 'Half a checkout slip from the front desk: “Guest asked for a page that is not on any floor. Sent him down the service stairs. He did not come back up.” The signature is torn away. The room number is 404.' },
+  3: { name: 'The logbook', text: 'The night porter’s logbook, last page: “Checked in 23:47, looking for a page. Never found it. I cannot speak down there, so I talk to them up here. If anyone gets this far, let me give them the key.”' },
 };
+
+// Other doors on the corridor: the addresses this browser got lost at before, then
+// addresses every website really gets asked for and does not have.
+export const OTHER_DOORS = ['/wp-login.php', '/.env', '/old-site/index.html', '/admin', '/blog/2019/hello-world'];
 
 export const CAUGHT = [
   'Breathe. He is back where he started. What you found is safe.',
@@ -96,6 +111,6 @@ export function voiceKey(text) {
 export function allSpoken() {
   const out = [];
   for (const n of [1, 2, 3]) for (const visits of [1, 2, 3]) out.push(...chapterCard(n, visits, '/x').map(lineSay));
-  out.push(...LETTER_LINES, ...CH2.battery, CH2.fakeout, CH2.back, CH2.done, CH3.halfway, CH3.near, ...CH3.twist, CH3.end, ...CAUGHT, LIGHTS_ON);
+  out.push(...LETTER_LINES, ...CH2.battery, CH2.fakeout, CH2.back, CH2.done, CH3.halfway, CH3.near, ...CH3.twist, ...CH3.secret, CH3.choice, CH3.end, ...CH3.stay, ...CAUGHT, LIGHTS_ON);
   return [...new Set(out)];
 }

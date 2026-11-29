@@ -385,6 +385,7 @@ const DitherVeil = ({
   contrast = 1.15,
   brightness = 0,
   revealRadius = 200,
+  follow = 0.035, // seconds the light takes to catch up with the pointer; 0 = exactly under it
   softness = 0.6,
   linger = 1,
   rimColor = '#a78bfa',
@@ -414,6 +415,7 @@ const DitherVeil = ({
       contrast,
       brightness,
       revealRadius,
+      follow,
       softness,
       linger,
       rimColor,
@@ -656,7 +658,7 @@ const DitherVeil = ({
         brush.y = brush.py = targetY;
         pointer.fresh = false;
       } else {
-        const follow = 1 - Math.exp(-dt / 0.035);
+        const follow = s.follow > 0 ? 1 - Math.exp(-dt / s.follow) : 1;
         brush.x += (targetX - brush.x) * follow;
         brush.y += (targetY - brush.y) * follow;
       }

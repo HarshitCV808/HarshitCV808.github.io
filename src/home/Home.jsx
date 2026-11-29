@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import Day from '../shared/Day';
-import Door from './Door';
+import Corridor3D from './Corridor3D';
 import { listNotes, sentence } from '../shared/registerStore';
 import './home.css';
 
@@ -13,14 +13,18 @@ function readWake() {
   let address = '';
   let key = false;
   let visits = 0;
+  let ending = 'take';
+  let relics = 0;
   try {
     address = sessionStorage.getItem('room404-woke') || '';
     sessionStorage.removeItem('room404-woke');
     key = localStorage.getItem('room404-key') === '404';
     visits = Number(localStorage.getItem('room404-visits')) || 0;
+    ending = localStorage.getItem('room404-ending') || 'take';
+    relics = Number(localStorage.getItem('room404-relics')) || 0;
   } catch { /* storage blocked: the page works without it */ }
   if (woke) history.replaceState(null, '', '/'); // keep the address bar clean
-  return { woke, address: woke ? address : '', key, visits };
+  return { woke, address: woke ? address : '', key, visits, ending, relics };
 }
 
 // The headline rises word by word out of a blur, once.
@@ -35,7 +39,7 @@ function Rising({ text }) {
 }
 
 export default function Home() {
-  const { woke, address, key, visits } = useMemo(readWake, []);
+  const { woke, address, key, visits, ending, relics } = useMemo(readWake, []);
   const getLost = () => location.assign(LOST[Math.floor(Math.random() * LOST.length)]);
   const [notes, setNotes] = useState([]);
   const [paused, setPaused] = useState(false);
@@ -44,7 +48,14 @@ export default function Home() {
     listNotes(12).then((r) => setNotes(r.notes)).catch(() => {});
   }, []);
 
-  const title = woke ? 'Good morning. You were dreaming.' : 'Every missing page on this site is the same dream.';
+  const stayed = woke && ending === 'stay';
+  const title = stayed ? 'Good evening, porter.' : woke ? 'Good morning. You were dreaming.' : 'Every missing page on this site is the same dream.';
+  // The epilogue depends on how the dream ended and what you found down there.
+  const epilogue = !woke ? '' : stayed
+    ? (relics === 3 ? 'You know whose logbook you are writing in now. He checked out the night you stayed.' : 'Somewhere below, a guest who checked in at 23:47 has finally checked out. Nobody told you his name.')
+    : (relics === 3 ? 'The radio on your nightstand is only static now. You read his logbook: a guest who checked in at 23:47 has finally checked out.'
+      : relics > 0 ? `The radio on your nightstand is only static now. You kept ${relics} of the 3 things the hotel left behind; the rest are still down there.`
+        : 'The radio on your nightstand is only static now. The hotel left 3 things behind for you. You did not stop to look.');
   // Real notes only (never invented ones), repeated until the strip is full.
   const strip = notes.length ? Array.from({ length: Math.max(6, notes.length) }, (_, i) => notes[i % notes.length]) : [];
 
@@ -52,24 +63,24 @@ export default function Home() {
     <Day here="/">
       {woke && <div className="lids" aria-hidden="true" />}
       <section className={`morning ${woke ? 'morning--woke' : ''}`}>
+        {/* The fourth floor in 3D. Room 404 is at the end, ajar. */}
+        <Corridor3D woke={woke} />
         <div className="morning__text">
           <Rising text={title} />
-          {woke && address ? (
+          {stayed ? (
+            <p className="morning__lead">You stayed on in Room 404{address ? <>, the night you looked for <strong>{address}</strong></> : ''}. Every missing page on this site now crackles on your radio, 40.4.</p>
+          ) : woke && address ? (
             <p className="morning__lead">You were looking for <strong>{address}</strong>. It still doesn’t exist, but you found your way out{key ? ', and you kept the key' : ''}.</p>
           ) : (
             <p className="morning__lead">Type an address that doesn’t exist and you wake up in a pitch-black hotel with a torch, a night porter on the radio, and something at the far end that only moves when your light is off it.</p>
           )}
+          {epilogue && <p className="morning__epilogue">{epilogue}</p>}
           <p className="morning__fact">It’s still a real 404: the browser gets status 404 Not Found, and the way home stays on screen the whole time.</p>
           <div className="morning__actions">
             <button type="button" className="btn btn--solid" onClick={getLost}>Get lost on purpose</button>
             <a className="btn" href="/register/">Read the guest register</a>
           </div>
           {visits > 0 && !woke && <p className="morning__key">You have been to Room 404 {visits === 1 ? 'once' : `${visits} times`}. It remembers.</p>}
-        </div>
-
-        {/* Room 404's door, ajar. The night corridor is on the other side. */}
-        <div className="morning__photo">
-          <Door />
         </div>
       </section>
 

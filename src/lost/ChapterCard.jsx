@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { PORTER, lineText, lineSay } from './script';
-import { sfx, speak, hush } from './sound';
+import { sfx, speak, hush, idle } from './sound';
 
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -8,12 +8,15 @@ const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matc
 // large, line by line (spoken too, if sound is on). Continue, Enter or Space moves on.
 export default function ChapterCard({ n, title, place, lines, onDone }) {
   const [shown, setShown] = useState(reduced() ? lines.length : 0); // lines fully typed
+  const [ready, setReady] = useState(false); // waits for the radio's last line to finish
+  useEffect(() => { let alive = true; idle().then(() => alive && setReady(true)); return () => { alive = false; }; }, []);
   const [typed, setTyped] = useState('');
   const go = useRef(null);
   const done = shown >= lines.length;
 
   useEffect(() => {
-    if (done) { go.current?.focus(); return undefined; }
+    if (done) { go.current?.focus({ preventScroll: true }); return undefined; }
+    if (!ready) return undefined;
     const line = lineText(lines[shown]);
     let alive = true;
     sfx.radio();
@@ -21,7 +24,7 @@ export default function ChapterCard({ n, title, place, lines, onDone }) {
     const read = new Promise((r) => timers.push(setTimeout(r, 900 + line.length * 58)));
     Promise.all([speak(lineSay(lines[shown])), read]).then(() => { if (alive) { setShown((k) => k + 1); setTyped(''); } });
     return () => { alive = false; timers.forEach(clearTimeout); };
-  }, [shown, lines, done]);
+  }, [shown, lines, done, ready]);
 
   const finish = () => { hush(); onDone(); };
   useEffect(() => {

@@ -17,39 +17,39 @@ colors:
   rule-day: "rgb(18 9 12 / 0.18)"
 typography:
   display:
-    fontFamily: "Bodoni Moda, Bodoni 72, Didot, serif"
+    fontFamily: "IM Fell English, Iowan Old Style, Georgia, serif"
     fontSize: "clamp(2.4rem, 4.4vw, 4.2rem)"
-    fontWeight: 600
+    fontWeight: 400
     lineHeight: 1.05
     letterSpacing: "-0.025em"
   display-day:
-    fontFamily: "Bodoni Moda, Bodoni 72, Didot, serif"
+    fontFamily: "IM Fell English, Iowan Old Style, Georgia, serif"
     fontSize: "clamp(2.6rem, 6vw, 4.6rem)"
-    fontWeight: 600
+    fontWeight: 400
     lineHeight: 1.05
     letterSpacing: "-0.02em"
   headline:
-    fontFamily: "Bodoni Moda, Bodoni 72, Didot, serif"
+    fontFamily: "IM Fell English, Iowan Old Style, Georgia, serif"
     fontSize: "clamp(1.6rem, 3vw, 2.2rem)"
-    fontWeight: 600
+    fontWeight: 400
     lineHeight: 1.05
     letterSpacing: "-0.02em"
   title:
-    fontFamily: "Bodoni Moda, Bodoni 72, Didot, serif"
+    fontFamily: "IM Fell English, Iowan Old Style, Georgia, serif"
     fontSize: "1.5rem"
-    fontWeight: 600
+    fontWeight: 400
     lineHeight: 1.05
     letterSpacing: "-0.02em"
   numeral:
-    fontFamily: "Bodoni Moda, Bodoni 72, Didot, serif"
+    fontFamily: "IM Fell English, Iowan Old Style, Georgia, serif"
     fontSize: "30px"
-    fontWeight: 600
+    fontWeight: 400
     lineHeight: 1
     fontFeature: "lnum"
   mark:
-    fontFamily: "Bodoni Moda, Bodoni 72, Didot, serif"
+    fontFamily: "IM Fell English, Iowan Old Style, Georgia, serif"
     fontSize: "1.5rem"
-    fontWeight: 700
+    fontWeight: 400
     lineHeight: 1
     letterSpacing: "-0.01em"
   body:
@@ -204,7 +204,7 @@ The contract called the plaques brass and the door numbers recording red. The bu
 **Key Characteristics:**
 - A 1-bit Bayer dither of a real photo in exactly two tones (ink and bone) is the night's only ground.
 - Colour lives only on objects pinned to that ground, and each colour has one meaning.
-- Bodoni Moda for what would be engraved; Atkinson Hyperlegible Next for every instruction.
+- IM Fell English for what would be printed in an old hotel (headings, door plates, guests' notes in italic); Special Elite for everything the night porter types or says; Atkinson Hyperlegible Next for every instruction. IM Fell has one weight: never fake-bold it.
 - Squared corners everywhere (2-4px), thin 1.5px strokes, 44-46px targets.
 - Shadows exist only on objects hanging in the night corridor; day paper is flat.
 
@@ -239,7 +239,7 @@ A blackout cabinet and its station lettering, with one recording-red for trouble
 
 ## Typography
 
-**Display Font:** Bodoni Moda (with Bodoni 72, Didot, serif), self-hosted variable woff2, weights 400-900
+**Display Font:** IM Fell English (with Iowan Old Style, Georgia, serif), self-hosted woff2, 400 roman and italic. **Porter Font:** Special Elite (typewriter), 400.
 **Body Font:** Atkinson Hyperlegible Next (with system-ui, -apple-system, Segoe UI, sans-serif), self-hosted variable woff2, weights 200-800
 **Code:** ui-monospace, SF Mono, Menlo at 500, 0.92em, on a 7% ink wash; day prose only.
 

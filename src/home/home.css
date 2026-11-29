@@ -1,16 +1,48 @@
 .morning {
-  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: stretch;
-  min-height: calc(100svh - 80px);
+  /* The hero is night: the 3D corridor full-bleed, the words over its dark left side. */
+  --bg: var(--ink); --fg: var(--bone); --fg-2: var(--bone-2); --line: rgb(241 230 214 / 0.22);
+  --control-line: rgb(241 230 214 / 0.5); --focus: var(--green);
+  position: relative; display: grid; align-items: center; overflow: hidden;
+  min-height: calc(100svh - 80px); background: #0e0709; color: var(--fg); isolation: isolate;
 }
-.morning__text { display: grid; align-content: center; gap: 1.15rem; padding: 32px clamp(24px, 4vw, 64px) 48px var(--edge); }
-.morning h1 { font-size: clamp(2.6rem, 6vw, 4.6rem); font-weight: 600; letter-spacing: -0.03em; max-width: 13ch; }
+.morning__text { position: relative; z-index: 2; display: grid; align-content: center; gap: 1.15rem; max-width: 40rem; padding: 48px clamp(24px, 4vw, 64px) 56px var(--edge); }
+.morning h1 { font-size: clamp(2.8rem, 6.4vw, 5.2rem); font-weight: 400; letter-spacing: -0.015em; max-width: 12ch; line-height: 0.98; }
 .morning__lead { font-size: clamp(1.1rem, 1.4vw, 1.3rem); max-width: 40ch; }
-.morning__lead strong { color: var(--red-ink); overflow-wrap: anywhere; }
+.morning__lead strong { color: var(--red); overflow-wrap: anywhere; }
+.morning__epilogue { font: 400 clamp(1.05rem, 1.3vw, 1.2rem) / 1.55 var(--type); color: var(--bone); max-width: 42ch; }
 .morning__fact { color: var(--fg-2); max-width: 44ch; }
 .morning__actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 0.3rem; }
-.morning__key { font: 600 1.15rem var(--serif); }
-.morning__photo { position: relative; width: 100%; height: 100%; min-height: 420px; overflow: hidden; background: var(--bone); }
-.morning__photo .dither-veil { position: absolute; inset: 0; }
+.morning__key { font: italic 400 1.2rem var(--serif); color: var(--bone-2); }
+
+/* The corridor canvas, and the grade laid over it: a scrim for the words, a vignette, film grain. */
+.corridor { position: absolute; inset: 0; z-index: 0; }
+.corridor__gl { position: absolute; inset: 0; cursor: pointer; }
+.corridor__gl canvas { display: block; width: 100% !important; height: 100% !important; }
+.corridor__grade {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgb(14 7 9 / 0.94) 0%, rgb(14 7 9 / 0.72) 34%, rgb(14 7 9 / 0) 62%),
+    radial-gradient(ellipse at 62% 50%, transparent 40%, rgb(8 3 5 / 0.75) 100%);
+}
+.corridor__grade::after {
+  content: ''; position: absolute; inset: -50%; opacity: 0.09; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 900ms steps(6) infinite;
+}
+@keyframes grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -4%); } 60% { transform: translate(-4%, -1%); } 80% { transform: translate(3%, 3%); } }
+.corridor__go {
+  position: absolute; z-index: 2; right: var(--edge); bottom: clamp(20px, 4vh, 40px);
+  display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px;
+  background: rgb(14 7 9 / 0.7); color: var(--bone); border: 1.5px solid rgb(157 255 122 / 0.7); border-radius: 3px;
+  font-weight: 700; text-decoration: none; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  transition: transform 160ms var(--ease-out), background-color 160ms ease;
+}
+.corridor__go:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .corridor__go:hover { background: rgb(157 255 122 / 0.16); } }
+.tunnel--page { position: fixed; inset: 0; z-index: 30; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.is-walking .morning__text, .is-walking .corridor__go, .is-walking .corridor__grade { opacity: 0; transition: opacity 700ms var(--ease-out); }
+/* The CSS door, when there is no WebGL: it keeps the right side of the hero. */
+.corridor > .doorway { left: 50%; }
 
 /* The headline rises word by word out of a blur, once. */
 .rise__w { display: inline-block; animation: rise 900ms var(--ease-out) both; animation-delay: calc(120ms + var(--i) * 70ms); }
@@ -51,7 +83,7 @@
 .doorway__plate {
   position: absolute; left: 50%; top: 22%; transform: translateX(-50%);
   padding: 0.15em 0.5em; border-radius: 2px; background: linear-gradient(#e4c68c, #b48a4a);
-  color: #2c1014; font: 700 clamp(1rem, 1.6vw, 1.5rem) / 1 var(--serif); letter-spacing: 0.04em;
+  color: #2c1014; font: 400 clamp(1rem, 1.6vw, 1.5rem) / 1 var(--serif); letter-spacing: 0.04em;
   box-shadow: 0 2px 4px rgb(0 0 0 / 0.4);
 }
 .doorway__eye { position: absolute; left: 50%; top: 32%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #b48a4a; box-shadow: inset 0 0 0 2px #2c1014; }
@@ -76,7 +108,7 @@
 .drift { position: relative; display: flex; align-items: center; gap: 1rem; padding: 18px var(--edge); background: var(--ink); color: var(--bone); overflow: hidden; }
 .drift__track { display: flex; width: max-content; animation: drift 48s linear infinite; }
 .drift__track.is-paused { animation-play-state: paused; }
-.drift__track p { display: flex; gap: 3rem; padding-right: 3rem; margin: 0; white-space: nowrap; font: 500 1.35rem / 1.2 var(--serif); }
+.drift__track p { display: flex; gap: 3rem; padding-right: 3rem; margin: 0; white-space: nowrap; font: italic 400 1.35rem / 1.2 var(--serif); }
 .drift__track span { color: var(--bone); }
 .drift__track span:nth-child(3n + 2) { color: var(--green); }
 @keyframes drift { to { transform: translateX(-50%); } }
@@ -91,7 +123,7 @@
 .steps h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); max-width: 18ch; }
 .steps ol { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; }
 .steps ol > li { counter-increment: step; display: grid; gap: 0.5rem; align-content: start; }
-.steps ol > li::before { content: counter(step); font: 600 3.4rem/1 var(--serif); color: var(--red-ink); }
+.steps ol > li::before { content: counter(step); font: 400 3.4rem/1 var(--serif); color: var(--red-ink); }
 .steps h3 { font-size: 1.5rem; }
 .steps ol > li p { color: var(--fg-2); max-width: 34ch; }
 .steps__try { display: grid; gap: 0.6rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
@@ -113,20 +145,21 @@
 .lids::before { top: 0; transform-origin: top; }
 .lids::after { bottom: 0; transform-origin: bottom; }
 @keyframes open { from { transform: scaleY(1); } to { transform: scaleY(0); } }
-.morning--woke .morning__photo { animation: focus-woke 1300ms var(--ease-out) 150ms both; }
+.morning--woke .corridor { animation: focus-woke 1300ms var(--ease-out) 150ms both; }
 @keyframes focus-woke { from { filter: blur(14px); transform: scale(1.04); } }
 
 @media (max-width: 860px) {
-  .morning { grid-template-columns: 1fr; min-height: 0; }
-  .morning__photo { order: -1; height: auto; aspect-ratio: 1 / 1; max-height: 70svh; min-height: 0; }
-  .morning__text { padding: 28px var(--edge) 40px; }
+  .morning { align-items: end; min-height: calc(100svh - 64px); }
+  .morning__text { padding: 40svh var(--edge) 88px; }
+  .corridor__grade { background: linear-gradient(0deg, rgb(14 7 9 / 0.96) 0%, rgb(14 7 9 / 0.85) 48%, rgb(14 7 9 / 0) 72%), radial-gradient(ellipse at 50% 30%, transparent 40%, rgb(8 3 5 / 0.7) 100%); }
+  .corridor > .doorway { left: 0; bottom: 50%; }
   .steps ol { grid-template-columns: 1fr; gap: 1.8rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   /* Gentler, not zero: the dark lifts as a fade, no movement. */
   .lids { background: #000; animation: lift 300ms ease 100ms both; }
   .lids::before, .lids::after { display: none; }
-  .morning__photo, .morning--woke .morning__photo { animation: none; }
+  .corridor__grade::after { animation: none; }
   .rise__w { animation: lift-in 300ms ease both; }
   .drift__track { animation: none; flex-wrap: wrap; width: auto; }
   .drift__track p[aria-hidden='true'] { display: none; }

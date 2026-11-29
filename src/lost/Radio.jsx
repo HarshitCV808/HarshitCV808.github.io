@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PORTER } from './script';
 import { sfx, speak } from './sound';
 
@@ -7,29 +7,36 @@ const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matc
 // The porter's radio: plays a batch of lines one after another, each typed out like a
 // voice coming through static. Screen readers get each whole line once, politely.
 export default function Radio({ batch, open = true, onToggle }) {
-  const [index, setIndex] = useState(0);
+  const [queue, setQueue] = useState([]);
+  const [now, setNow] = useState({ text: '', n: 0 }); // n: so the same line twice still plays twice
+  const [busy, setBusy] = useState(false);
   const [typed, setTyped] = useState('');
-  const timers = useRef([]);
-  const line = batch.lines[index] || '';
+  const line = now.text;
 
-  useEffect(() => { setIndex(0); }, [batch]);
+  // New lines wait their turn: nothing the porter says is ever cut off by the next thing.
+  useEffect(() => { if (batch.lines.length) setQueue((q) => (batch.cut ? batch.lines : [...q, ...batch.lines].slice(-4))); }, [batch]);
+  useEffect(() => {
+    if (busy || !queue.length) return;
+    setNow((p) => ({ text: queue[0], n: p.n + 1 }));
+    setQueue((q) => q.slice(1));
+    setBusy(true);
+  }, [busy, queue]);
 
   useEffect(() => {
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
     if (!line) return undefined;
     let alive = true;
+    const timers = [];
     sfx.radio();
     if (reduced()) setTyped(line);
     else {
       setTyped('');
-      [...line].forEach((_, i) => timers.current.push(setTimeout(() => setTyped(line.slice(0, i + 1)), 18 + i * 26)));
+      [...line].forEach((_, i) => timers.push(setTimeout(() => setTyped(line.slice(0, i + 1)), 18 + i * 26)));
     }
     // The next line comes once this one is read and spoken, whichever takes longer.
-    const read = new Promise((r) => timers.current.push(setTimeout(r, 1500 + line.length * 50)));
-    Promise.all([speak(line), read]).then(() => { if (alive && index < batch.lines.length - 1) setIndex((n) => n + 1); });
-    return () => { alive = false; timers.current.forEach(clearTimeout); };
-  }, [line, index, batch]);
+    const read = new Promise((r) => timers.push(setTimeout(r, 1500 + line.length * 50)));
+    Promise.all([speak(line), read]).then(() => { if (alive) setBusy(false); });
+    return () => { alive = false; timers.forEach(clearTimeout); };
+  }, [now, line]);
 
   if (!line) return null;
   return (

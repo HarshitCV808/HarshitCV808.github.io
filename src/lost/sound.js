@@ -300,11 +300,17 @@ function fallback(text, resolve) {
   s.speak(u);
 }
 
+// Resolves when whatever the porter is saying now has finished (at most `cap` ms).
+let speaking = null;
+export function idle(cap = 9000) {
+  return speaking ? Promise.race([speaking, new Promise((r) => setTimeout(r, cap))]) : Promise.resolve();
+}
+
 // Resolves when the line has finished (at once while sound is off).
 export function speak(text) {
   hush();
   if (!on || !text || !ctx) return Promise.resolve();
-  return new Promise((resolve) => {
+  const p = new Promise((resolve) => {
     const me = { resolve, stop: null };
     current = me;
     (async () => {
@@ -332,6 +338,9 @@ export function speak(text) {
       src.start();
     })().catch(() => { if (current === me) fallback(text, resolve); else resolve(); });
   });
+  speaking = p;
+  p.then(() => { if (speaking === p) speaking = null; });
+  return p;
 }
 
 export function hush() {

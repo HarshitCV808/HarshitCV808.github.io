@@ -23,7 +23,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .figure.is-lit { opacity: 1; }
 .is-lights:not(.is-ch3) .figure { display: none; }
 .is-end .figure, .is-waking .figure { opacity: 0; filter: blur(12px); }
-.is-twist .figure { opacity: 1; }
+.is-twist .figure, .is-end .figure { opacity: 0; transition: none; } /* he came apart (the embers are drawn by Dissolve) */
 .is-card .figure { opacity: 0; }
 
 /* The nearer it gets, the redder the edges of your vision. */
@@ -45,7 +45,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   position: absolute; transform: translate(-50%, -50%) rotate(var(--tilt));
   min-width: 48px; min-height: 48px; padding: 0 0.2em;
   background: none; border: 0; color: var(--bone);
-  font: 600 clamp(2rem, 4.2vw, 3.4rem) / 1 var(--serif); text-transform: uppercase;
+  font: 400 clamp(2rem, 4.2vw, 3.4rem) / 1 var(--serif); text-transform: uppercase;
   pointer-events: auto; -webkit-tap-highlight-color: transparent;
   transition: opacity 300ms var(--ease-out), transform 160ms var(--ease-out);
 }
@@ -77,6 +77,19 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 }
 .relic:active { transform: translate(-50%, -50%) rotate(var(--tilt)) scale(0.94); }
 .relic.is-found { opacity: 0; pointer-events: none; }
+/* Other rooms on the corridor: brass plates with the addresses other lost guests asked for. */
+.plaque {
+  position: absolute; transform: translate(-50%, -50%); margin: 0; pointer-events: none;
+  display: grid; justify-items: center; gap: 4px;
+}
+.plaque__n {
+  padding: 2px 10px; border-radius: 2px; background: linear-gradient(#e4c68c, #b48a4a); color: #2c1014;
+  font: 400 1.25rem / 1.1 var(--serif); box-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
+}
+.plaque__a { font: 400 0.95rem / 1.2 var(--type); color: var(--bone); max-width: 18ch; overflow-wrap: anywhere; text-align: center; }
+/* The tunnel between places, and the ember canvas he comes apart on. */
+.tunnel { position: fixed; inset: 0; z-index: 11; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.dissolve { position: fixed; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; }
 /* Notes other guests left in the register, scratched onto the wall. */
 .scrawl {
   position: absolute; transform: translate(-50%, -50%) rotate(var(--tilt)); margin: 0;
@@ -92,14 +105,15 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 }
 .key {
   position: fixed; z-index: 6; transform: translate(-50%, -50%);
-  display: grid; place-items: center; min-width: 72px; min-height: 56px; padding: 6px;
-  background: var(--ink); color: var(--green); border: 1.5px solid var(--green); border-radius: 3px;
-  box-shadow: 0 10px 30px rgb(157 255 122 / 0.3);
-  animation: key-in 600ms var(--ease-out) both;
+  display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 210 154 / 0.18), transparent 65%); color: var(--bone);
+  cursor: pointer; animation: key-in 900ms var(--ease-out) both;
   transition: transform 160ms var(--ease-out);
 }
 .key:active { transform: translate(-50%, -50%) scale(0.96); }
-@keyframes key-in { from { opacity: 0; transform: translate(-50%, -30%); } }
+.key3d { display: block; pointer-events: none; }
+.key3d canvas { display: block; }
+@keyframes key-in { from { opacity: 0; transform: translate(-50%, -40%) scale(0.9); filter: blur(6px); } }
 .dream__flash { position: fixed; inset: 0; z-index: 8; background: var(--bone); opacity: 0; pointer-events: none; transition: opacity 260ms ease; }
 .dream__flash.is-on { opacity: 0.9; transition-duration: 40ms; }
 
@@ -113,7 +127,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .radio__who { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.35rem; color: var(--bone-2); font-size: 0.95rem; font-weight: 700; }
 .radio__rec { width: 9px; height: 9px; border-radius: 50%; background: var(--red); animation: rec 1.6s ease-in-out infinite; }
 @keyframes rec { 50% { opacity: 0.25; } }
-.radio__line { margin: 0; font: 500 clamp(1.25rem, 1.8vw, 1.6rem) / 1.35 var(--serif); color: var(--bone); min-height: 2.7em; }
+.radio__line { margin: 0; font: 400 clamp(1.1rem, 1.5vw, 1.35rem) / 1.45 var(--type); color: var(--bone); min-height: 2.7em; }
 .radio__caret { display: inline-block; width: 0.5em; height: 1em; margin-left: 2px; vertical-align: -0.12em; background: var(--red); animation: rec 1s steps(2) infinite; }
 
 /* The exit sign: the always-there way home, in the same corner in every place. */
@@ -152,7 +166,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   animation: memo-in 220ms var(--ease-out);
 }
 .memo h2 { font-size: clamp(1.6rem, 2.6vw, 2rem); color: var(--ink); }
-.memo p { margin: 0; font: 500 1.125rem / 1.5 var(--serif); }
+.memo p { margin: 0; font: 400 1.0625rem / 1.55 var(--type); }
 .memo .memo__found { font: 700 0.95rem var(--sans); color: rgb(18 9 12 / 0.7); }
 .memo .btn { justify-self: start; color: var(--ink); border-color: var(--ink); }
 @keyframes memo-in { from { opacity: 0; transform: translate(-50%, -48%) scale(0.97); } }
@@ -164,12 +178,12 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   animation: fade-in 500ms var(--ease-out);
 }
 .chapter__inner { width: min(44rem, 100%); display: grid; gap: 1.1rem; }
-.chapter__title { font-size: clamp(2.8rem, 6vw, 5.2rem); font-weight: 600; letter-spacing: -0.025em; line-height: 1; }
+.chapter__title { font-size: clamp(2.8rem, 6vw, 5.2rem); font-weight: 400; letter-spacing: -0.01em; line-height: 1; }
 .chapter__n { display: block; font: 700 1rem var(--sans); color: var(--red); letter-spacing: 0.02em; margin-bottom: 0.6rem; }
 .chapter__place { margin: 0; font-size: 1.25rem; color: var(--bone-2); }
 .chapter__radio { display: grid; gap: 0.7rem; padding: 20px 0 6px; border-top: 1px solid var(--line); min-height: 12rem; align-content: start; }
 .chapter__who { display: flex; align-items: center; gap: 0.5rem; margin: 0; color: var(--bone-2); font-size: 0.95rem; font-weight: 700; }
-.chapter__line { margin: 0; font: 500 clamp(1.3rem, 2.2vw, 1.75rem) / 1.35 var(--serif); color: var(--bone); max-width: 36ch; }
+.chapter__line { margin: 0; font: 400 clamp(1.15rem, 1.9vw, 1.5rem) / 1.45 var(--type); color: var(--bone); max-width: 40ch; }
 .chapter .btn { justify-self: start; }
 
 /* ---------- panels ---------- */
@@ -190,7 +204,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 }
 .card { width: min(30rem, 100%); transition: opacity 500ms var(--ease-out) 700ms; }
 .card__title { position: relative; }
-.card h1 { font-size: clamp(2.4rem, 4.4vw, 4.2rem); font-weight: 600; letter-spacing: -0.025em; }
+.card h1 { font-size: clamp(2.4rem, 4.4vw, 4.2rem); font-weight: 400; letter-spacing: -0.01em; }
 .card h1.is-crumbling { opacity: 0; }
 .card__particles { position: absolute !important; inset: -16px -24px; min-height: 0 !important; width: auto !important; height: auto !important; font-size: clamp(2.4rem, 4.4vw, 4.2rem); }
 .card__address { color: var(--red); font-weight: 700; overflow-wrap: anywhere; }
@@ -212,6 +226,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 /* Both boxes fold away, so nothing can hide under them for good. */
 .goal__head, .radio__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .goal__toggle, .radio__toggle { min-height: 36px; padding: 0 12px; font-size: 0.95rem; flex: none; pointer-events: auto; }
+.goal__toggle[aria-expanded], .radio__toggle[aria-expanded] { background: transparent; color: var(--bone-2); border-color: var(--control-line); }
 .goal.is-mini { width: auto; gap: 0.5rem; padding: 12px 14px; }
 .goal.is-mini > :not(.goal__head, .goal__slots, .goal__cells, .goal__walk) { display: none; }
 .goal.is-mini .goal__walk { width: 12rem; }
@@ -231,7 +246,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .goal__slots span {
   display: grid; place-items: center; width: 34px; height: 42px;
   border-bottom: 2px solid var(--control-line);
-  font: 600 1.6rem / 1 var(--serif); text-transform: uppercase; color: var(--green);
+  font: 400 1.6rem / 1 var(--serif); text-transform: uppercase; color: var(--green);
 }
 .goal__slots span.is-found { border-color: var(--green); animation: slot-in 260ms var(--ease-out); }
 @keyframes slot-in { from { opacity: 0; transform: translateY(-6px); } }
@@ -245,7 +260,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   transition: opacity 260ms var(--ease-out);
 }
 .jolt.is-on { opacity: 1; }
-.jolt p { font: 600 clamp(1.6rem, 3.5vw, 2.6rem) / 1.15 var(--serif); max-width: 22ch; margin: 0 auto; }
+.jolt p { font: 400 clamp(1.6rem, 3.5vw, 2.6rem) / 1.15 var(--serif); max-width: 22ch; margin: 0 auto; }
 .jolt .jolt__sub { font: 400 1.0625rem / 1.5 var(--sans); color: var(--bone-2); }
 
 /* ---------- found: the lights come up and a cord drops ---------- */
