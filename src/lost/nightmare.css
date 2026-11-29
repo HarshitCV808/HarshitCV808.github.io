@@ -1,71 +1,62 @@
-/* The corridor. One full-bleed dithered photo, the doors and exit sign pinned to it,
-   and a single card that always says what broke and how to leave. */
+/* The hunt. A pitch-black dithered corridor, a torch that is your pointer, letters that
+   only exist inside its light, and a figure that walks toward you while it is dark. */
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 
 .dream { position: fixed; inset: 0; overflow: hidden; background: var(--ink); touch-action: pinch-zoom; }
+.is-hunt, .is-caught { cursor: none; } /* the torch is the cursor */
+.is-hunt .btn, .is-hunt a, .is-hunt .letter { cursor: pointer; }
 
 /* ---------- the scene ---------- */
 .dream__scene { position: absolute; inset: 0; }
-/* Darkening during a door walk is an overlay's opacity, not a brightness filter. */
-.dream__scene::after { content: ''; position: absolute; inset: 0; background: var(--ink); opacity: 0; pointer-events: none; }
-.dream__scene.is-leaving, .dream__scene.is-arriving { will-change: transform, filter; }
 .dream__veil { position: absolute; inset: 0; }
 .dream__veil canvas { touch-action: pinch-zoom; }
 .dream__fall { position: absolute; inset: 0; animation: fall-in 700ms var(--ease-out) 350ms both; }
-@keyframes fall-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fall-in { from { opacity: 0; } }
 
-/* Walking through a door: the corridor rushes at you and blurs, then you arrive back. */
-.dream__scene.is-leaving { animation: leave 420ms var(--ease-in-out) forwards; }
-.dream__scene.is-arriving { animation: arrive 480ms var(--ease-out) both; }
-.dream__scene.is-leaving::after { animation: dim 420ms var(--ease-in-out) forwards; }
-.dream__scene.is-arriving::after { animation: undim 480ms var(--ease-out) both; }
-@keyframes leave { to { transform: scale(1.75); filter: blur(6px); } }
-@keyframes arrive { from { transform: scale(0.92); filter: blur(4px); } }
-@keyframes dim { to { opacity: 0.6; } }
-@keyframes undim { from { opacity: 0.5; } }
-/* Reduced motion: a door is a 200ms dip to dark and back, no zoom or blur. */
-.dream__scene.is-dipping::after { animation: dip 220ms ease both; }
-@keyframes dip { 50% { opacity: 1; } }
-.dream:has(.is-leaving) .dream__doors { opacity: 0; transition: opacity 150ms ease; }
-.dream__doors { transition: opacity 250ms var(--ease-out); }
+/* The figure: a real silhouette, scaled by depth from JS (transform only). */
+.figure {
+  position: absolute; left: 0; top: 0; width: auto; max-width: none;
+  transform-origin: 0 0; will-change: transform; pointer-events: none; user-select: none;
+  opacity: 0.92; transition: opacity 600ms var(--ease-out), filter 600ms var(--ease-out);
+}
+.figure.is-lit { opacity: 1; }
+.is-lights .figure { display: none; }
+.is-found .figure, .is-waking .figure { opacity: 0; filter: blur(12px); }
 
-/* ---------- door plaques ---------- */
-.plaque {
-  --k: 1; --turn: 0deg;
-  position: absolute; z-index: 2;
-  transform: translate(-50%, -50%) perspective(600px) rotateY(var(--turn));
-  display: grid; justify-items: center; align-content: center; gap: 0.1em;
-  min-width: 46px; min-height: 46px;
-  padding: calc(6px * var(--k)) calc(12px * var(--k));
-  background: var(--bone); color: var(--ink);
-  border: 0; border-radius: 2px;
-  box-shadow: 0 calc(6px * var(--k)) calc(18px * var(--k)) rgb(0 0 0 / 0.55);
-  cursor: pointer; text-decoration: none; text-align: center;
-  transition: background-color 180ms ease, transform 160ms var(--ease-out);
-  -webkit-tap-highlight-color: transparent;
+/* The nearer it gets, the redder the edges of your vision. */
+.dream__near {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse at 50% 55%, transparent 42%, rgb(255 92 97 / 0.22) 78%, rgb(18 9 12 / 0.7) 100%);
 }
-.plaque__number { font: 600 calc(30px * var(--k)) / 1 var(--serif); color: var(--red-ink); font-variant-numeric: lining-nums; }
-.plaque__label { font: 700 max(12px, calc(13px * var(--k))) / 1.1 var(--sans); max-width: 11ch; overflow-wrap: anywhere; }
-.plaque:active { transform: translate(-50%, -50%) perspective(600px) rotateY(var(--turn)) scale(0.96); }
-.plaque:disabled { cursor: default; }
-@media (hover: hover) and (pointer: fine) {
-  .plaque:hover { background: #fff7ea; }
+
+/* ---------- letters in the dark ---------- */
+.letters {
+  --tx: -999px; --ty: -999px; --r: 0px;
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  -webkit-mask-image: radial-gradient(circle var(--r) at var(--tx) var(--ty), #000 55%, transparent 100%);
+  mask-image: radial-gradient(circle var(--r) at var(--tx) var(--ty), #000 55%, transparent 100%);
 }
-.plaque--405 .plaque__number { color: #2f6b1f; }
-.plaque--real { background: var(--ink); color: var(--bone); box-shadow: inset 0 0 0 1.5px var(--green), 0 8px 22px rgb(0 0 0 / 0.55); }
-.plaque--real .plaque__number { font-size: calc(22px * var(--k)); color: var(--green); }
-.plaque--real .plaque__label { font-weight: 400; color: var(--bone-2); }
+.is-intro .letters, .is-found .letters, .is-waking .letters { visibility: hidden; }
+.is-lights .letters { -webkit-mask-image: none; mask-image: none; }
+.letter {
+  position: absolute; transform: translate(-50%, -50%) rotate(var(--tilt));
+  min-width: 48px; min-height: 48px; padding: 0 0.2em;
+  background: none; border: 0; color: var(--bone);
+  font: 600 clamp(2rem, 4.2vw, 3.4rem) / 1 var(--serif); text-transform: uppercase;
+  pointer-events: auto; -webkit-tap-highlight-color: transparent;
+  transition: opacity 300ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.letter:active { transform: translate(-50%, -50%) rotate(var(--tilt)) scale(0.94); }
+.letter.is-found { opacity: 0; pointer-events: none; }
+.is-lights .letter { color: var(--green); }
 
 /* The photo's own exit sign, made into the always-there way home. */
 .exit {
-  --k: 1;
-  position: absolute; z-index: 2;
+  position: absolute; z-index: 3;
   transform: translate(-50%, -50%);
-  display: grid; place-items: center;
-  min-width: 52px; min-height: 46px;
-  padding: calc(4px * var(--k)) calc(14px * var(--k));
+  display: grid; place-items: center; min-width: 52px; min-height: 46px; padding: 4px 14px;
   background: var(--green); color: var(--ink);
-  font: 800 calc(17px * var(--k)) / 1 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none;
+  font: 800 17px / 1 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none;
   border-radius: 2px;
   box-shadow: 0 14px 40px rgb(157 255 122 / 0.28);
   transition: transform 160ms var(--ease-out);
@@ -73,7 +64,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .exit:active { transform: translate(-50%, -50%) scale(0.96); }
 .exit:focus-visible { outline-color: var(--bone); }
 
-/* ---------- the card (always) and the reality check (after two loops) ---------- */
+/* ---------- panels ---------- */
 .hud {
   position: absolute; z-index: 4;
   left: clamp(12px, 3vw, 48px); right: clamp(12px, 3vw, 48px); bottom: clamp(12px, 4vh, 48px);
@@ -84,45 +75,56 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .hud:focus { outline: none; }
 .panel {
   pointer-events: auto;
-  display: grid; gap: 0.95rem; align-content: start;
+  display: grid; gap: 0.9rem; align-content: start;
   padding: clamp(18px, 2.2vw, 28px);
   background: rgb(18 9 12 / 0.94);
   border: 1px solid var(--line); border-radius: 4px;
 }
-.card { width: min(28rem, 100%); transition: opacity 500ms var(--ease-out) 700ms; }
-.check { width: min(24rem, 100%); animation: panel-in 240ms var(--ease-out) both; }
-@keyframes panel-in { from { opacity: 0; transform: translateY(12px); } }
-.check .btn { justify-self: start; }
-.card:focus { outline: none; }
+.card { width: min(30rem, 100%); transition: opacity 500ms var(--ease-out) 700ms; }
 .card__title { position: relative; }
 .card h1 { font-size: clamp(2.4rem, 4.4vw, 4.2rem); font-weight: 600; letter-spacing: -0.025em; }
 .card h1.is-crumbling { opacity: 0; }
 .card__particles { position: absolute !important; inset: -16px -24px; min-height: 0 !important; width: auto !important; height: auto !important; font-size: clamp(2.4rem, 4.4vw, 4.2rem); }
-.card__why { font-size: 1.0625rem; }
 .card__address { color: var(--red); font-weight: 700; overflow-wrap: anywhere; }
 .card__hint { color: var(--bone-2); }
 .card__hint a { color: var(--green); font-weight: 700; }
-.card__actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-.card__tip, .card__told { color: var(--bone-2); font-size: 0.95rem; }
-.card__told:empty { display: none; }
+.card__goal strong { color: var(--bone); overflow-wrap: anywhere; }
+.card__rule { color: var(--bone); font-weight: 700; }
+.card__word { color: var(--green); letter-spacing: 0.08em; text-transform: uppercase; overflow-wrap: anywhere; }
 .card__lucid { font-size: 1.125rem; }
-.card__secret { color: var(--green); font-weight: 700; }
+.card__actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.card__actions--quiet .btn { min-height: 44px; font-weight: 400; border-color: var(--control-line); }
+.card__gentle { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; color: var(--bone-2); cursor: pointer; }
+.card__gentle input { width: 22px; height: 22px; accent-color: var(--green); margin: 0; flex: none; }
 
-/* Reality check */
-.check h2 { font-size: 1.5rem; }
-.check p { color: var(--bone-2); }
-.check__plaque {
-  justify-self: start; padding: 0.35em 0.6em; border-radius: 2px;
-  background: var(--bone); color: var(--ink) !important;
-  font: 600 clamp(1.4rem, 2.2vw, 1.9rem) / 1.1 var(--serif); overflow-wrap: anywhere;
-  box-shadow: 0 8px 22px rgb(0 0 0 / 0.5);
+/* During the hunt: a small goal panel that keeps the way home in the same place. */
+.goal { width: min(22rem, 100%); gap: 0.7rem; }
+.goal:focus { outline: none; }
+.goal__why { color: var(--bone-2); font-size: 0.95rem; }
+.goal h2 { font-size: 1.5rem; }
+.goal__slots { display: flex; flex-wrap: wrap; gap: 6px; }
+.goal__slots span {
+  display: grid; place-items: center; width: 34px; height: 42px;
+  border-bottom: 2px solid var(--control-line);
+  font: 600 1.6rem / 1 var(--serif); text-transform: uppercase; color: var(--green);
 }
-.check__done { display: grid; gap: 0.7rem; }
-.check__done > p { color: var(--bone) !important; font-weight: 700; }
+.goal__slots span.is-found { border-color: var(--green); animation: slot-in 260ms var(--ease-out); }
+@keyframes slot-in { from { opacity: 0; transform: translateY(-6px); } }
+.goal__rule { font-weight: 700; }
+.goal .btn { min-height: 44px; padding: 0.55em 0.9em; font-size: 0.95rem; }
 
-/* ---------- lucid: the cord drops from the ceiling and becomes the loudest thing ---------- */
+/* ---------- caught: black, a line of text, then the corridor again ---------- */
+.jolt {
+  position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; gap: 0.5rem; text-align: center; padding: 24px;
+  background: #000; color: var(--bone); opacity: 0; pointer-events: none;
+  transition: opacity 260ms var(--ease-out);
+}
+.jolt.is-on { opacity: 1; }
+.jolt p { font: 600 clamp(1.6rem, 3.5vw, 2.6rem) / 1.15 var(--serif); max-width: 22ch; margin: 0 auto; }
+.jolt .jolt__sub { font: 400 1.0625rem / 1.5 var(--sans); color: var(--bone-2); }
+
+/* ---------- found: the lights come up and a cord drops ---------- */
 .dream__cord { position: absolute; z-index: 3; top: 64px; left: 50%; transform: translateX(-50%); }
-.is-lucid .plaque { visibility: hidden; }
 
 /* ---------- tools ---------- */
 .dream__tools { position: absolute; z-index: 5; top: 12px; right: 12px; display: flex; gap: 8px; }
@@ -130,13 +132,13 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .tool[aria-pressed='true'] { border-color: var(--green); color: var(--green); }
 .tool[aria-expanded='true'] { background: var(--bone); color: var(--ink); border-color: var(--bone); }
 .dream__notes {
-  position: absolute; z-index: 5; top: 68px; right: 12px;
+  position: absolute; z-index: 6; top: 68px; right: 12px;
   width: min(25rem, calc(100% - 24px)); max-height: calc(100% - 92px); overflow-y: auto; touch-action: pan-y;
   padding: 22px; background: rgb(18 9 12 / 0.97); border: 1px solid var(--line); border-radius: 4px;
 }
 
-/* ---------- waking: alarm, the veil burns away, you fall, your eyes open ---------- */
-.is-waking .dream__doors, .is-waking .dream__tools, .is-waking .dream__cord { opacity: 0; transition: opacity 300ms ease; pointer-events: none; }
+/* ---------- waking: alarm, the words crumble, you fall, your eyes close ---------- */
+.is-waking .dream__tools, .is-waking .dream__cord, .is-waking .exit { opacity: 0; transition: opacity 300ms ease; pointer-events: none; }
 .is-waking .card { opacity: 0; }
 .is-waking .dream__veil { opacity: 0.3; transition: opacity 900ms var(--ease-out) 250ms; }
 .dream__lids { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
@@ -148,25 +150,24 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 
 @media (max-width: 640px) {
   .hud { left: 10px; right: 10px; bottom: 10px; flex-direction: column-reverse; flex-wrap: nowrap; align-items: stretch; gap: 8px;
-    max-height: 64%; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; pointer-events: auto; }
-  .panel { padding: 18px; gap: 0.8rem; }
-  .card, .check { width: auto; }
-  .hud:has(.check) { max-height: 76%; }
-  .hud:has(.check) .card h1 { font-size: 1.9rem; }
-  .hud:has(.check) .card__told { display: none; }
-  .check { gap: 0.6rem; }
-  .check h2 { font-size: 1.5rem; }
+    max-height: 70%; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; pointer-events: auto; }
+  .is-hunt .hud, .is-caught .hud { pointer-events: none; }
+  .panel { padding: 16px; gap: 0.75rem; }
+  .card, .goal { width: auto; }
   .card h1 { font-size: 2.4rem; }
   .card__particles { font-size: 2.4rem; }
+  .goal h2 { display: none; }
+  .goal__rule { display: none; }
+  .goal__slots span { width: 28px; height: 36px; font-size: 1.35rem; }
   .dream__tools { top: 10px; right: 10px; left: 10px; justify-content: flex-end; }
   .dream__notes { top: 64px; right: 10px; }
   .dream__cord { top: 60px; transform: translateX(-50%) scale(0.82); transform-origin: top center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* Gentler, not zero: keep the fades that explain a change, drop every movement. */
-  .check { animation-name: fade-in; }
-  .btn, .plaque, .exit { transition-property: background-color, color, border-color; }
+  /* Gentler, not zero: fades stay, movement goes. The figure steps instead of walking (JS). */
+  .btn, .exit, .letter { transition-property: background-color, color, border-color, opacity; }
+  .goal__slots span.is-found { animation-name: fade-in; }
   .is-waking .dream__lids::before, .is-waking .dream__lids::after { display: none; }
   .is-waking .dream__lids { background: #000; animation: fade-in 300ms ease both; }
 }

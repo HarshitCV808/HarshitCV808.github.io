@@ -79,3 +79,13 @@ export function shown(pathname, max = 40) {
   const s = '/' + segments(pathname).join('/');
   return s.length > max ? s.slice(0, max - 1) + '…' : s;
 }
+
+// The letters hidden in the dark: the address the visitor typed (a-z, 0-9), 4 to 8 of them.
+// "/ghost" -> g h o s t; "/deep/lost/page" -> d e e p l o s t; nothing usable -> "nowhere".
+export function huntLetters(pathname) {
+  let chars = segments(pathname).join('').normalize('NFD').replace(/[^a-z0-9]/g, '');
+  if (!chars) chars = 'nowhere';
+  chars = chars.slice(0, 8);
+  while (chars.length < 4) chars += '404'[chars.length % 3];
+  return [...chars];
+}

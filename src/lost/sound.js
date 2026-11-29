@@ -65,6 +65,66 @@ function envelope(node, peak, attack, release) {
 }
 
 export const sfx = {
+  // A footstep on carpet, louder the nearer it is (near: 0..1).
+  step(near = 0) {
+    if (!on) return;
+    const n = noise(0.18);
+    const f = ctx.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = 140 + near * 260;
+    envelope(n.connect(f), 0.12 + near * 0.55, 0.005, 0.16);
+    n.start();
+  },
+  // A held breath when your light lands on it.
+  breath() {
+    if (!on) return;
+    const n = noise(1.2);
+    const f = ctx.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = 900;
+    f.Q.value = 0.7;
+    envelope(n.connect(f), 0.07, 0.35, 0.8);
+    n.start();
+  },
+  // A soft chime when you pick up a letter.
+  pickup() {
+    if (!on) return;
+    [880, 1320].forEach((hz, i) => {
+      const t = ctx.currentTime + i * 0.07;
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = hz;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.06, t + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+      o.connect(g).connect(master);
+      o.start(t);
+      o.stop(t + 0.55);
+    });
+  },
+  // The catch: a short dissonant sting with a thump. Sharp, not loud, never a scream.
+  sting() {
+    if (!on) return;
+    [233, 247, 311].forEach((hz) => {
+      const o = ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(hz, ctx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(hz * 0.5, ctx.currentTime + 0.6);
+      const f = ctx.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.value = 1800;
+      envelope(o.connect(f), 0.09, 0.01, 0.7);
+      o.start();
+      o.stop(ctx.currentTime + 0.8);
+    });
+    const n = noise(0.4);
+    const f = ctx.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = 120;
+    envelope(n.connect(f), 0.5, 0.005, 0.35);
+    n.start();
+  },
   // A heavy door: a filtered thump and a latch click.
   door() {
     if (!on) return;

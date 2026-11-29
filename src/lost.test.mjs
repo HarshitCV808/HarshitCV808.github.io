@@ -1,6 +1,6 @@
 // node src/lost.test.mjs
 import assert from 'node:assert/strict';
-import { guess, segments, seedOf, rng, shown } from './lost.js';
+import { guess, segments, seedOf, rng, shown, huntLetters } from './lost.js';
 
 assert.deepEqual(segments('/Deep//lost/page.html?x=1'), ['deep', 'lost', 'page']);
 assert.deepEqual(segments('/%E0%A4%B8%E0%A4%AA%E0%A4%A8%E0%A4%BE'), ['सपना']);
@@ -21,4 +21,10 @@ assert.ok(r1() >= 0 && r1() < 1);
 
 assert.equal(shown('/a/b/'), '/a/b');
 assert.equal(shown('/' + 'x'.repeat(60)).length, 40);
+assert.deepEqual(huntLetters('/ghost'), ['g', 'h', 'o', 's', 't']);
+assert.equal(huntLetters('/deep/lost/page').join(''), 'deeplost'); // capped at 8
+assert.equal(huntLetters('/').join(''), 'nowhere'); // nothing typed
+assert.equal(huntLetters('/%E0%A4%B8%E0%A4%AA%E0%A4%A8%E0%A4%BE').join(''), 'nowhere'); // no latin letters
+assert.equal(huntLetters('/a').length, 4); // padded to 4
+assert.equal(huntLetters('/Café').join(''), 'cafe'); // accents folded
 console.log('lost.js ok');

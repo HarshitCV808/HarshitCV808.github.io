@@ -792,6 +792,14 @@ const DitherVeil = ({
           bursts.push({ x, y, start: performance.now() });
           if (bursts.length > MAX_BURSTS) bursts.shift();
           wake();
+        },
+        // Move the light without a pointer (keyboard play); on=false puts it out.
+        point: (x, y, on = true) => {
+          pointer.x = x;
+          pointer.y = y;
+          if (on && !pointer.inside) pointer.fresh = true;
+          pointer.inside = on;
+          wake();
         }
       };
     }
