@@ -11,14 +11,19 @@ export const LOCATIONS = {
   3: { title: 'Checkout', place: 'The lobby, at the front desk', src: '/img/lobby.webp', vanish: { x: 0.5, y: 0.6 }, floor: 0.71, bright: -0.34 },
 };
 
+// A line whose text carries the visitor's own address; `say` is what the recorded voice says.
+const v = (text, say) => ({ text, say });
+export const lineText = (l) => (typeof l === 'string' ? l : l.text);
+export const lineSay = (l) => (typeof l === 'string' ? l : l.say);
+
 // The full-screen card that opens each chapter: the porter's monologue, typed large.
 export function chapterCard(n, visits, address) {
   if (n === 1) {
-    if (visits >= 3) return ['Third time on this floor. You know the way by now. So does he.', `Same as before: find the letters of ${address} in the dark.`];
-    if (visits === 2) return ['Back again? He remembers you too.', `Find the letters of ${address}. They have moved since last time.`];
+    if (visits >= 3) return ['Third time on this floor. You know the way by now. So does he.', v(`Same as before: find the letters of ${address} in the dark.`, 'Same as before. Find the letters, in the dark.')];
+    if (visits === 2) return ['Back again? He remembers you too.', v(`Find the letters of ${address}. They have moved since last time.`, 'Find the letters again. They have moved since last time.')];
     return [
       '…is this thing on? This is the night porter, Room 404. Still on air.',
-      `You followed a link to ${address}. That page was never written. You fell asleep looking for it.`,
+      v(`You followed a link to ${address}. That page was never written. You fell asleep looking for it.`, 'You followed a link to a page that was never written. You fell asleep looking for it.'),
       'There is someone else on this floor. Find the letters of where you were going, and keep your light on him.',
     ];
   }
@@ -79,3 +84,18 @@ export const CAUGHT = [
 ];
 
 export const LIGHTS_ON = 'The lights are on. Nothing will chase you. Take your time.';
+
+// Each spoken line has a recording at /voice/<key>.m4a (made by scripts/voice.mjs).
+export function voiceKey(text) {
+  let h = 5381;
+  for (const c of text) h = ((h * 33) ^ c.codePointAt(0)) >>> 0;
+  return h.toString(36);
+}
+
+// Every line the porter can say, for the recording script.
+export function allSpoken() {
+  const out = [];
+  for (const n of [1, 2, 3]) for (const visits of [1, 2, 3]) out.push(...chapterCard(n, visits, '/x').map(lineSay));
+  out.push(...LETTER_LINES, ...CH2.battery, CH2.fakeout, CH2.back, CH2.done, CH3.halfway, CH3.near, ...CH3.twist, CH3.end, ...CAUGHT, LIGHTS_ON);
+  return [...new Set(out)];
+}

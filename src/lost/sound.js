@@ -1,5 +1,7 @@
-// Every sound is synthesised, so there are no audio files to load. Silent until the
+// Every effect is synthesised; only the porter's voice is recorded. Silent until the
 // visitor turns sound on (the browser only allows audio after a tap or key anyway).
+import { voiceKey } from './script';
+
 let ctx = null;
 let master = null;
 let hum = null;
@@ -47,7 +49,7 @@ export function isOn() { return on; }
 
 export function setOn(next) {
   on = next;
-  if (!on) window.speechSynthesis?.cancel();
+  if (!on) hush();
   if (on) start();
   if (!ctx) return;
   if (on) ctx.resume();
@@ -236,27 +238,103 @@ export const sfx = {
   },
 };
 
-// The porter's voice: the browser's own speech synthesis, only while sound is on.
-let voice = null;
-function pickVoice() {
-  const vs = window.speechSynthesis?.getVoices?.() || [];
-  const en = vs.filter((v) => /^en/i.test(v.lang));
-  voice = en.find((v) => /daniel|arthur|george|male|uk|gb/i.test(`${v.name} ${v.lang}`)) || en[0] || null;
+// The porter's voice: each line was recorded ahead of time (scripts/voice.mjs) and is
+// played back lower and slower through a radio: band-limited, a little overdriven, a
+// warble like old tape, static underneath and an echo down the stairwell.
+const voiceCache = new Map();
+let radioIn = null;
+let current = null;
+
+function radioChain() {
+  if (radioIn) return radioIn;
+  radioIn = ctx.createGain();
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 320;
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 3000;
+  const drive = ctx.createWaveShaper();
+  const curve = new Float32Array(1024);
+  for (let i = 0; i < curve.length; i++) { const x = (i / 511.5) - 1; curve[i] = Math.tanh(x * 2.6); }
+  drive.curve = curve;
+  const dry = ctx.createGain();
+  dry.gain.value = 1.1;
+  const delay = ctx.createDelay(1);
+  delay.delayTime.value = 0.23;
+  const feedback = ctx.createGain();
+  feedback.gain.value = 0.3;
+  const wet = ctx.createGain();
+  wet.gain.value = 0.32;
+  radioIn.connect(hp).connect(lp).connect(drive);
+  drive.connect(dry).connect(master);
+  drive.connect(delay).connect(wet).connect(master);
+  delay.connect(feedback).connect(delay);
+  return radioIn;
 }
-if (typeof window !== 'undefined' && window.speechSynthesis) {
-  pickVoice();
-  window.speechSynthesis.onvoiceschanged = pickVoice;
+
+function staticBed(seconds) {
+  const n = noise(seconds);
+  const f = ctx.createBiquadFilter();
+  f.type = 'bandpass';
+  f.frequency.value = 2600;
+  f.Q.value = 0.6;
+  const g = ctx.createGain();
+  g.gain.value = 0.025;
+  n.connect(f).connect(g).connect(master);
+  n.start();
+  return n;
 }
-export function speak(text) {
+
+function fallback(text, resolve) {
   const s = window.speechSynthesis;
-  if (!s) return;
-  s.cancel();
-  if (!on || !text) return;
+  if (!s) return resolve();
   const u = new SpeechSynthesisUtterance(text.replace(/…/g, '...'));
+  const en = (s.getVoices?.() || []).filter((x) => /^en/i.test(x.lang));
+  const voice = en.find((x) => /daniel|arthur|george|male|uk|gb/i.test(`${x.name} ${x.lang}`)) || en[0];
   if (voice) u.voice = voice;
-  u.rate = 0.9;
-  u.pitch = 0.55;
-  u.volume = 0.85;
+  u.rate = 0.85;
+  u.pitch = 0.4;
+  u.onend = resolve;
+  u.onerror = resolve;
   s.speak(u);
 }
-export function hush() { window.speechSynthesis?.cancel(); }
+
+// Resolves when the line has finished (at once while sound is off).
+export function speak(text) {
+  hush();
+  if (!on || !text || !ctx) return Promise.resolve();
+  return new Promise((resolve) => {
+    const me = { resolve, stop: null };
+    current = me;
+    (async () => {
+      let buf = voiceCache.get(text);
+      if (!buf) {
+        const res = await fetch(`/voice/${voiceKey(text)}.m4a`);
+        if (!res.ok) throw new Error('no recording');
+        buf = await ctx.decodeAudioData(await res.arrayBuffer());
+        voiceCache.set(text, buf);
+      }
+      if (current !== me) return resolve();
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.playbackRate.value = 0.84;
+      const wobble = ctx.createOscillator();
+      wobble.frequency.value = 0.35;
+      const depth = ctx.createGain();
+      depth.gain.value = 22; // cents
+      wobble.connect(depth).connect(src.detune);
+      src.connect(radioChain());
+      const bed = staticBed(buf.duration / 0.84 + 0.4);
+      me.stop = () => { try { src.stop(); bed.stop(); wobble.stop(); } catch { /* already stopped */ } };
+      src.onended = () => { me.stop(); if (current === me) current = null; resolve(); };
+      wobble.start();
+      src.start();
+    })().catch(() => { if (current === me) fallback(text, resolve); else resolve(); });
+  });
+}
+
+export function hush() {
+  window.speechSynthesis?.cancel();
+  if (current) { current.stop?.(); current.resolve(); current = null; }
+}

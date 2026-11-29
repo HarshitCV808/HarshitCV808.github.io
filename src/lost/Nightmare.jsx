@@ -33,6 +33,7 @@ function scatter(count, seed, portrait, avoid = []) {
     const x = 0.05 + rand() * 0.9;
     const y = portrait ? 0.32 + rand() * 0.34 : 0.22 + rand() * 0.56;
     if (Math.abs(x - 0.5) < 0.07) continue;
+    if (!portrait && y > 0.6 && Math.abs(x - 0.5) > 0.14) continue; // the bottom corners sit under the goal panel and the radio
     const near = (s) => Math.hypot(s.x - x, (s.y - y) * (portrait ? 0.6 : 1.4)) < 0.14;
     if (spots.some(near) || avoid.some(near)) continue;
     spots.push({ x, y, tilt: Math.round((rand() - 0.5) * 30) });
@@ -110,6 +111,8 @@ export default function Nightmare() {
   const [charged, setCharged] = useState(() => new Set());
   const [relics, setRelics] = useState(() => new Set());
   const [memo, setMemo] = useState(null);
+  const [goalOpen, setGoalOpen] = useState(true);
+  const [radioOpen, setRadioOpen] = useState(true);
   const [walked, setWalked] = useState(0);
   const [zoomShown, setZoomShown] = useState(LOOK_ZOOM);
   const [batch, setBatch] = useState({ lines: [] });
@@ -223,7 +226,7 @@ export default function Nightmare() {
     g.shown = g.d;
     live.current.stage = 'play';
     setStage('play');
-    setTimeout(() => goalEl.current?.focus(), 50);
+    setTimeout(() => goalEl.current?.focus({ preventScroll: true }), 50);
   }, [visits]);
 
   const twist = useCallback(() => {
@@ -399,7 +402,7 @@ export default function Nightmare() {
         itemsEl.current.style.setProperty('--ty', `${room.y}px`);
         itemsEl.current.style.setProperty('--r', `${lightOn ? reach / c.z : 0}px`);
       }
-      if (st !== 'intro' && !l) veil.current?.point(room.x, room.y, lightOn);
+      if (!l) veil.current?.point(room.x, room.y, lightOn); // the start screen too: the torch is the first thing you try
 
       // The figure, in room space.
       if (ch === 3 && now > g.sideAt) { g.sideAt = now + 2200 + Math.random() * 1800; g.side = (Math.random() - 0.5) * 0.22; }
@@ -650,7 +653,7 @@ export default function Nightmare() {
         <ChapterCard key={chapter} n={chapter} title={loc.title} place={loc.place} lines={cardLines} onDone={playChapter} />
       )}
 
-      {(stage === 'play' || stage === 'twist' || stage === 'end') && <Radio batch={batch} />}
+      {(stage === 'play' || stage === 'twist' || stage === 'end') && <Radio batch={batch} open={radioOpen} onToggle={() => setRadioOpen((o) => !o)} />}
 
       <main id="way-out" className="hud" tabIndex={-1}>
         {stage === 'intro' && (
@@ -681,9 +684,14 @@ export default function Nightmare() {
         )}
 
         {(stage === 'play' || stage === 'twist') && (
-          <section className="panel goal" aria-labelledby="goal-title" ref={goalEl} tabIndex={-1}>
+          <section className={`panel goal ${goalOpen ? '' : 'is-mini'}`} aria-labelledby="goal-title" ref={goalEl} tabIndex={-1}>
+            <div className="goal__head">
+              <h2 id="goal-title"><span className="goal__ch">{chapter}/3</span> {stage === 'twist' ? 'Take the key' : loc.title}</h2>
+              <button type="button" className="btn tool goal__toggle" aria-expanded={goalOpen} onClick={() => setGoalOpen((o) => !o)}>
+                {goalOpen ? 'Hide' : 'Show'}<span className="sr-only"> the goal panel</span>
+              </button>
+            </div>
             <p className="goal__why"><span className="card__address">{address}</span> doesn’t exist (404).</p>
-            <h2 id="goal-title"><span className="goal__ch">{chapter}/3</span> {stage === 'twist' ? 'Take the key' : loc.title}</h2>
             <p className="goal__place">{loc.place}</p>
             {chapter === 1 && (
               <p className="goal__slots" aria-label={`${found.size} of ${letters.length} letters found`}>

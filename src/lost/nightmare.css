@@ -2,7 +2,7 @@
    only exist inside its light, and a figure that walks toward you while it is dark. */
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 
-.dream { position: fixed; inset: 0; overflow: hidden; background: var(--ink); touch-action: pinch-zoom; }
+.dream { position: fixed; inset: 0; overflow: hidden; overflow: clip; background: var(--ink); touch-action: pinch-zoom; } /* clip: the zoomed camera must never make the dream scrollable */
 .is-play { cursor: none; } /* the torch is the cursor */
 .is-play .btn, .is-play a, .is-play .letter, .is-play .battery, .is-play .relic, .is-play .move, .is-play summary { cursor: pointer; }
 
@@ -209,6 +209,14 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .goal { width: min(22rem, 100%); gap: 0.7rem; }
 .goal:focus { outline: none; }
 .goal__why { color: var(--bone-2); font-size: 0.95rem; }
+/* Both boxes fold away, so nothing can hide under them for good. */
+.goal__head, .radio__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.goal__toggle, .radio__toggle { min-height: 36px; padding: 0 12px; font-size: 0.95rem; flex: none; pointer-events: auto; }
+.goal.is-mini { width: auto; gap: 0.5rem; padding: 12px 14px; }
+.goal.is-mini > :not(.goal__head, .goal__slots, .goal__cells, .goal__walk) { display: none; }
+.goal.is-mini .goal__walk { width: 12rem; }
+.radio.is-mini { width: auto; padding: 8px 10px 8px 16px; }
+.radio.is-mini .radio__who { margin: 0; }
 .goal__place { margin: -0.4rem 0 0; color: var(--bone-2); }
 .card__relics { color: var(--bone-2); }
 .goal h2 { font-size: 1.5rem; display: flex; align-items: baseline; gap: 0.5rem; }
@@ -279,7 +287,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   .card, .goal { width: auto; }
   .card h1 { font-size: 2.4rem; }
   .card__particles { font-size: 2.4rem; }
-  .goal h2 { display: none; }
+  .goal h2 { font-size: 1.1rem; }
   .goal__rule { display: none; }
   .goal__slots span { width: 28px; height: 36px; font-size: 1.5rem; }
   .dream__tools { top: 10px; right: 10px; left: 96px; justify-content: flex-end; }

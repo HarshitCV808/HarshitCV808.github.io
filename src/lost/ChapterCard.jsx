@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { PORTER } from './script';
+import { PORTER, lineText, lineSay } from './script';
 import { sfx, speak, hush } from './sound';
 
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -14,12 +14,13 @@ export default function ChapterCard({ n, title, place, lines, onDone }) {
 
   useEffect(() => {
     if (done) { go.current?.focus(); return undefined; }
-    const line = lines[shown];
+    const line = lineText(lines[shown]);
+    let alive = true;
     sfx.radio();
-    speak(line);
     const timers = [...line].map((_, i) => setTimeout(() => setTyped(line.slice(0, i + 1)), 20 + i * 24));
-    timers.push(setTimeout(() => { setShown((k) => k + 1); setTyped(''); }, 900 + line.length * 58));
-    return () => timers.forEach(clearTimeout);
+    const read = new Promise((r) => timers.push(setTimeout(r, 900 + line.length * 58)));
+    Promise.all([speak(lineSay(lines[shown])), read]).then(() => { if (alive) { setShown((k) => k + 1); setTyped(''); } });
+    return () => { alive = false; timers.forEach(clearTimeout); };
   }, [shown, lines, done]);
 
   const finish = () => { hush(); onDone(); };
@@ -36,9 +37,9 @@ export default function ChapterCard({ n, title, place, lines, onDone }) {
         <p className="chapter__place">{place}</p>
         <div className="chapter__radio">
           <p className="chapter__who"><span className="radio__rec" aria-hidden="true" />{PORTER}</p>
-          {lines.slice(0, shown).map((l) => <p key={l} className="chapter__line">{l}</p>)}
+          {lines.slice(0, shown).map((l) => <p key={lineText(l)} className="chapter__line">{lineText(l)}</p>)}
           {!done && <p className="chapter__line" aria-hidden="true">{typed}<span className="radio__caret" /></p>}
-          <p className="sr-only" aria-live="polite">{lines.slice(0, shown).join(' ')}</p>
+          <p className="sr-only" aria-live="polite">{lines.slice(0, shown).map(lineText).join(' ')}</p>
         </div>
         <button type="button" ref={go} className={`btn ${done ? 'btn--go' : ''}`} onClick={finish}>
           {done ? (n === 3 ? 'Walk to the desk' : n === 2 ? 'Go down the stairs' : 'Turn on your torch') : 'Skip'}
