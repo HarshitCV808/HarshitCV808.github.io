@@ -149,7 +149,7 @@ export default function Nightmare() {
   const [bellGlint, setBellGlint] = useState(false);
   const [gestureHint, setGestureHint] = useState(false);
   const [posters, setPosters] = useState(() => new Set()); // missing posters seen by torchlight
-  const posterEl = useRef(null);
+  const [posterOpen, setPosterOpen] = useState(null);
   const [lang, setLang] = useState(pickLang);
   const T = LANGS[lang];
   const [freq, setFreq] = useState(404); // the radio, in tenths: 404 is the porter's station
@@ -445,6 +445,16 @@ export default function Nightmare() {
     twist();
   }, [twist]);
 
+  const openPoster = useCallback((el) => {
+    const { stage: st, chapter: ch } = live.current;
+    if (st !== 'play' || !inLight(el)) return;
+    sfx.pickup();
+    const next = new Set(live.current.posters); next.add(ch);
+    live.current.posters = next;
+    setPosters(next);
+    setPosterOpen(MISSING[ch]);
+  }, []);
+
   const pickRelic = useCallback((n, el) => {
     const { stage: st, chapter: ch, relics: rs } = live.current;
     if (st !== 'play' || ch !== n || rs.has(n) || !inLight(el)) return;
@@ -537,15 +547,6 @@ export default function Nightmare() {
         itemsEl.current.style.setProperty('--r', `${lightOn ? reach / c.z : 0}px`);
       }
       if (!l) veil.current?.point(room.x, room.y, lightOn); // the start screen too: the torch is the first thing you try
-      const pe = posterEl.current;
-      if (pe && (l || (lightOn && st === 'play')) && !live.current.posters?.has(ch)) {
-        const b = pe.getBoundingClientRect();
-        if (l || Math.hypot(tr.x - (b.left + b.width / 2), tr.y - (b.top + b.height / 2)) < reach) {
-          const next = new Set(live.current.posters); next.add(ch);
-          live.current.posters = next;
-          setPosters(next);
-        }
-      }
 
       // The figure, in room space.
       if (ch === 3 && now > g.sideAt) { g.sideAt = now + 2200 + Math.random() * 1800; g.side = (Math.random() - 0.5) * 0.22; }
@@ -740,6 +741,7 @@ export default function Nightmare() {
             clickBurst={false}
             className="dream__veil"
           />
+          {lights && <img className="dream__photo" src={loc.src} alt="" draggable="false" />}
           {chapter === 3 && stage !== 'card' && stage !== 'travel' && stage !== 'tune' && (
             <>
               {/* The brass lift gate behind the front desk, morning behind it; the bell opens it. */}
@@ -780,11 +782,12 @@ export default function Nightmare() {
             </p>
           ))}
           {MISSING[chapter] && posterSpot && (
-            <figure ref={posterEl} className="poster" style={{ left: `${posterSpot.x * 100}%`, top: `${posterSpot.y * 100}%`, '--tilt': `${posterSpot.tilt / 3}deg` }}>
-              <p className="poster__head">Missing</p>
-              <img src={MISSING[chapter].src} alt="" width="360" height="480" />
-              <figcaption><span className="poster__name">{MISSING[chapter].name}</span><span className="poster__seen">Last seen looking for /404 at 23:47.</span></figcaption>
-            </figure>
+            <button type="button" className={`poster-note ${posters.has(chapter) ? 'is-read' : ''}`}
+              style={{ left: `${posterSpot.x * 100}%`, top: `${posterSpot.y * 100}%`, '--tilt': `${posterSpot.tilt / 2}deg` }}
+              tabIndex={lights && playing ? 0 : -1} aria-label={`A missing poster: ${MISSING[chapter].name}`}
+              onClick={(e) => openPoster(e.currentTarget)} disabled={!playing}>
+              <span aria-hidden="true">Missing</span>
+            </button>
           )}
           {chapter === 1 && doors.map((d, i) => doorSpots[i] && (
             <p key={`d${d.n}`} className="plaque" style={{ left: `${doorSpots[i].x * 100}%`, top: `${doorSpots[i].y * 100}%` }}>
@@ -849,6 +852,16 @@ export default function Nightmare() {
         <p className="gestures" role="status" onClick={() => setGestureHint(false)}>
           <span>One finger is your torch.</span><span>Two fingers drag to look around, pinch to step.</span>
         </p>
+      )}
+
+      {posterOpen && (
+        <section className="poster" role="dialog" aria-labelledby="poster-title">
+          <p className="poster__head" id="poster-title">Missing</p>
+          <img src={posterOpen.src} alt={`Photo of ${posterOpen.name}`} width="360" height="480" />
+          <p className="poster__name">{posterOpen.name}</p>
+          <p className="poster__seen">Last seen looking for /404 at 23:47. If found, ring the bell.</p>
+          <button type="button" className="btn" onClick={() => setPosterOpen(null)} autoFocus>Pin it back</button>
+        </section>
       )}
 
       {memo && (

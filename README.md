@@ -58,11 +58,11 @@ The way out never hides: the plain explanation, **Wake up at home**, **Go back**
 
 ### Things to find
 - **It knows the way back.** Mistype a real page (`/regsiter`, `/abuot`) and the start and end screens tell you the page you meant, with a link.
-- **Guest register,** shared through Supabase. Notes are built from two fixed word lists, so they can only ever be kind; they also drift across the home page.
+- **Guest register,** shared through Supabase. Notes are built from two fixed word lists, so they can only ever be kind; the newest also appear in the guest book on the home page.
 - **Sound, by choice.** Start with sound or silently: the porter's recorded voice through a radio, music for each place, hum, static, footsteps that quicken, a held breath when your light lands on him, the bell, a distant alarm. Always behind a visible switch.
 - **Lost in three languages.** The explanation and the way home in English, Hindi and Spanish, chosen from the browser language or the switch on the start screen; the no-JavaScript 404 has all three.
 - **Works offline.** A service worker caches every page; offline, any unknown address still gets the nightmare.
-- **Missing posters.** Each place has a faded sepia poster of a missing guest pinned to a wall, seen only by torchlight; the end screen counts how many you found.
+- **Missing posters.** Each place has a small "Missing" slip pinned to a wall, seen only by torchlight; open it for the faded sepia poster. The end screen counts how many you found.
 - **A secret.** Type a certain four-letter word during the game.
 
 ## A real HTTP 404
@@ -124,7 +124,7 @@ Notes are two small numbers, never free text, so the database can't hold anythin
 | React Bits components (adapted) | `src/rb/` |
 | Deploy | `scripts/deploy.sh` (builds, pushes `dist/` to the `gh-pages` branch) |
 
-Accessibility: WCAG AA contrast; arrow keys move the torch and Enter picks up letters; **Play with the lights on** turns the hunt into a list of letter buttons with no dark and no figure; a skip link goes straight to the way out; focus rings everywhere; `prefers-reduced-motion` gets a stepping figure, no scare and fades instead of the fall; works at 360px.
+Accessibility: WCAG AA contrast; arrow keys move the torch and Enter picks up letters; **Play with the lights on** shows each room as the real colour photo, with every letter, battery and the bell as a plain button and no figure; a skip link goes straight to the way out; focus rings everywhere; `prefers-reduced-motion` gets a stepping figure, no scare and fades instead of the fall; works at 360px.
 
 ## Credits
 

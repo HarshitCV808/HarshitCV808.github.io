@@ -51,7 +51,6 @@ export default function Home() {
   const { woke, address, visits, ending, relics, endings } = useMemo(readWake, []);
   const getLost = () => location.assign(LOST[Math.floor(Math.random() * LOST.length)]);
   const [notes, setNotes] = useState([]);
-  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     listNotes(12).then((r) => setNotes(r.notes)).catch(() => {});
@@ -65,8 +64,6 @@ export default function Home() {
     : (relics === 3 ? 'The radio on your nightstand is only static now. You read his logbook: a guest who checked in at 23:47 has finally checked out.'
       : relics > 0 ? `The radio on your nightstand is only static now. You kept ${relics} of the 3 things the hotel left behind; the rest are still down there.`
         : 'The radio on your nightstand is only static now. The hotel left 3 things behind for you. You did not stop to look.');
-  // Real notes only (never invented ones), repeated until the strip is full.
-  const strip = notes.length ? Array.from({ length: Math.max(6, notes.length) }, (_, i) => notes[i % notes.length]) : [];
 
   return (
     <Day here="/">
@@ -94,20 +91,33 @@ export default function Home() {
         </div>
       </section>
 
-      {strip.length > 0 && (
-      <section className="drift" aria-label="Notes guests left in the corridor">
-        <div className={`drift__track ${paused ? 'is-paused' : ''}`}>
-          {[0, 1].map((copy) => (
-            <p key={copy} aria-hidden={copy === 1}>
-              {strip.map((n, i) => <span key={i}>“{sentence(n)}”</span>)}
-            </p>
-          ))}
+      {/* The hotel's guest book, open on the desk: the newest notes guests left for the next one. */}
+      <section className="ledger" aria-labelledby="ledger-title">
+        <div className="ledger__book">
+          <div className="ledger__page ledger__page--left">
+            <h2 id="ledger-title">The guest book</h2>
+            <p>Every guest who finds the way out can leave one line for the next one who gets lost. These are the newest.</p>
+            <a className="btn btn--solid" href="/register/">Sign the guest book</a>
+          </div>
+          <div className="ledger__page ledger__page--right">
+            {notes.length ? (
+              <table className="ledger__table">
+                <thead><tr><th scope="col">Date</th><th scope="col">Room</th><th scope="col">Remarks</th></tr></thead>
+                <tbody>
+                  {notes.slice(0, 6).map((n) => (
+                    <tr key={n.id}>
+                      <td>{n.created_at ? new Date(n.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''}</td>
+                      <td>{n.room}</td>
+                      <td>{sentence(n)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : <p className="ledger__empty">No one has signed it yet tonight.</p>}
+          </div>
+          <span className="ledger__ribbon" aria-hidden="true" />
         </div>
-        <button type="button" className="drift__pause" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
-          {paused ? 'Play notes' : 'Pause notes'}
-        </button>
       </section>
-      )}
 
       <section className="endings" aria-labelledby="endings-title">
         <h2 id="endings-title">Endings found: {ENDINGS.filter((e) => endings.includes(e.id)).length} of 3</h2>
