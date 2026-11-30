@@ -8,6 +8,7 @@ import SoundToggle from './SoundToggle';
 import Radio from './Radio';
 import ChapterCard from './ChapterCard';
 import Tuner from './Tuner';
+import Maze from './Maze';
 import { LANGS, pickLang } from './lang';
 import Dissolve from './Dissolve';
 import Tunnel from '../shared/Tunnel';
@@ -149,6 +150,8 @@ export default function Nightmare() {
   const [bellGlint, setBellGlint] = useState(false);
   const [gestureHint, setGestureHint] = useState(false);
   const [lite, setLite] = useState(false);
+  const [took, setTook] = useState(null);
+  const [shared, setShared] = useState('');
   const liteRef = useRef(false);
   const [posters, setPosters] = useState(() => new Set()); // missing posters seen by torchlight
   const [posterOpen, setPosterOpen] = useState(null);
@@ -329,6 +332,8 @@ export default function Nightmare() {
       power.current = { level: 1, dead: false, fakeout: false };
       g.d = 0.1;
     } else {
+      // The halls down to the lobby first: a maze with him in it.
+      if (!live.current.mazeDone) { live.current.stage = 'maze'; setStage('maze'); return; }
       g.d = 0.08;
       // Still looking after a while: the bell starts to glint, and the porter says so.
       setTimeout(() => { if (live.current.stage === 'play' && live.current.chapter === 3) { setBellGlint(true); say(CH3.hint); } }, BELL_HINT_SECONDS * 1000);
@@ -361,6 +366,7 @@ export default function Nightmare() {
     setPosterOpen(null);
     setMemo(null);
     sfx.bell();
+    navigator.vibrate?.([30, 60, 30]);
     say([...CH3.twist, ...(live.current.relics.size === 3 ? CH3.secret : []), CH3.choice], true);
     setStatus('You rang the bell. He opens the gate behind the desk.');
     const quick = reduced();
@@ -382,12 +388,24 @@ export default function Nightmare() {
     if (live.current.stage !== 'twist') return;
     sfx.pickup();
     live.current.ending = how;
+    // Your time, from Start to the choice; the best one is kept in this browser.
+    const took = Math.round((performance.now() - (live.current.startedAt || performance.now())) / 1000);
+    setTook(took);
+    try { const best = Number(localStorage.getItem('room404-best')) || 0; if (!best || took < best) localStorage.setItem('room404-best', String(took)); } catch { /* fine */ }
     setEnding(how);
     live.current.stage = 'end';
     setStage('end');
     say(how === 'take' ? CH3.end : CH3.stay, true);
   };
   const walkThrough = () => endWith('take');
+  const share = async () => {
+    const text = live.current.ending === 'stay' ? 'I stayed behind the desk in Room 404 and became the night porter.' : 'I rang the bell and walked through the gate of Room 404.';
+    const url = `${window.location.origin}/ghost`;
+    try {
+      if (navigator.share) await navigator.share({ title: 'Room 404', text, url });
+      else { await navigator.clipboard.writeText(`${text} ${url}`); setShared('Copied. Paste it anywhere.'); }
+    } catch { /* the share sheet was closed */ }
+  };
   const stay = () => endWith('stay');
 
   // You can only take what your light shows.
@@ -486,6 +504,7 @@ export default function Nightmare() {
     const scare = !live.current.gentle && !reduced();
     const el = figureEl.current;
     const v = live.current.view;
+    navigator.vibrate?.(scare ? [80, 40, 160] : 60);
     if (scare && el) {
       const room = toRoom(v.w / 2, -v.h * 0.4);
       const s = (v.h * 2.4) / BASE_H / cam.current.z;
@@ -627,6 +646,7 @@ export default function Nightmare() {
   }, [caught, twist, coarse]);
 
   const start = (withSound) => {
+    live.current.startedAt = performance.now();
     setOn(withSound);
     try {
       localStorage.setItem('room404-visits', String(visits + 1));
@@ -896,6 +916,7 @@ export default function Nightmare() {
         </div>
       )}
 
+      {stage === 'maze' && <Maze seed={seed} gentle={gentle} onDone={() => { live.current.mazeDone = true; playChapter(); }} />}
       {stage === 'tune' && <Tuner key={chapter} station={STATIONS[chapter]} whisper={WHISPERS[chapter]} onDone={() => openCard(chapter)} />}
       {stage === 'card' && (
         <ChapterCard key={chapter} n={chapter} title={loc.title} place={loc.place} lines={cardLines} onDone={playChapter} />
@@ -990,7 +1011,11 @@ export default function Nightmare() {
               </p>
             )}
             {hint && <p className="card__hint">You were looking for the <a href={hint.path}>{hint.title}</a>.</p>}
-            <p className="card__relics">You found {relics.size} of 3 things the hotel left behind, and {posters.size} of 3 missing posters.</p>
+            <p className="card__relics">You found {relics.size} of 3 things the hotel left behind, and {posters.size} of 3 missing posters.{took ? ` Your time: ${Math.floor(took / 60)}:${String(took % 60).padStart(2, '0')}.` : ''}</p>
+            <div className="card__actions">
+              <button type="button" className="btn" onClick={share}>Share your ending</button>
+              <p className="card__shared" role="status">{shared}</p>
+            </div>
             <details className="card__leave">
               <summary>Leave a note on the wall for the next guest</summary>
               <Notes compact room={400 + (seed % 100)} limit={2} />

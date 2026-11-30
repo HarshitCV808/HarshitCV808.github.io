@@ -17,17 +17,19 @@ function readWake() {
   let ending = 'take';
   let relics = 0;
   let endings = [];
+  let best = 0;
   try {
     address = sessionStorage.getItem('room404-woke') || '';
     sessionStorage.removeItem('room404-woke');
     visits = Number(localStorage.getItem('room404-visits')) || 0;
     ending = localStorage.getItem('room404-ending') || 'take';
     relics = Number(localStorage.getItem('room404-relics')) || 0;
+    best = Number(localStorage.getItem('room404-best')) || 0;
     const e = JSON.parse(localStorage.getItem('room404-endings') || '[]');
     endings = Array.isArray(e) ? e : [];
   } catch { /* storage blocked: the page works without it */ }
   if (woke) history.replaceState(null, '', '/'); // keep the address bar clean
-  return { woke, address: woke ? address : '', visits, ending, relics, endings };
+  return { woke, address: woke ? address : '', visits, ending, relics, endings, best };
 }
 
 // The three ways out of Room 404. Locked ones say how to find them.
@@ -49,7 +51,7 @@ function Rising({ text }) {
 }
 
 export default function Home() {
-  const { woke, address, visits, ending, relics, endings } = useMemo(readWake, []);
+  const { woke, address, visits, ending, relics, endings, best } = useMemo(readWake, []);
   const getLost = () => location.assign(LOST[Math.floor(Math.random() * LOST.length)]);
   const [notes, setNotes] = useState([]);
 
@@ -89,6 +91,7 @@ export default function Home() {
             <a className="btn" href="/register/">Read the guest register</a>
           </div>
           {visits > 0 && !woke && <p className="morning__key">You have been to Room 404 {visits === 1 ? 'once' : `${visits} times`}. It remembers.</p>}
+          {best > 0 && <p className="morning__key">Fastest checkout: {Math.floor(best / 60)}:{String(best % 60).padStart(2, '0')}.</p>}
         </div>
       </section>
 
