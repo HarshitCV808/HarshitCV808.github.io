@@ -1,0 +1,42 @@
+/* The guest book: an old ledger open on the desk. Ink page around it (60%), cream ruled
+   pages (30%), a brass ribbon (10%); entries in italic ink, dates typed. */
+.ledger { padding: clamp(56px, 10vh, 104px) var(--edge) 0; perspective: 1400px; }
+.ledger__book {
+  position: relative; display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  max-width: 64rem; margin: 0 auto; transform: rotateX(7deg); transform-origin: 50% 100%;
+  border-radius: 6px; box-shadow: 0 40px 70px -30px rgb(0 0 0 / 0.8), 0 0 0 6px #3a1a14, 0 0 0 8px #24100c;
+}
+.ledger__page {
+  --rule: rgb(90 60 30 / 0.22);
+  position: relative; padding: clamp(24px, 3.5vw, 44px); color: #2c1a10;
+  background:
+    repeating-linear-gradient(transparent 0 31px, var(--rule) 31px 32px),
+    linear-gradient(90deg, #efe2c6, #e8d6b2);
+}
+.ledger__page--left { display: grid; align-content: start; gap: 1rem; border-radius: 4px 0 0 4px; box-shadow: inset -26px 0 30px -20px rgb(60 30 10 / 0.45); }
+.ledger__page--right { border-radius: 0 4px 4px 0; box-shadow: inset 26px 0 30px -20px rgb(60 30 10 / 0.45); }
+.ledger__page--left h2 { font-size: clamp(2rem, 3.4vw, 2.8rem); color: #2c1a10; }
+.ledger__page--left p { color: #4d3a33; max-width: 32ch; }
+.ledger__page--left .btn { justify-self: start; }
+.ledger__table { width: 100%; border-collapse: collapse; }
+.ledger__table th { text-align: left; padding: 0 10px 8px 0; border-bottom: 2px solid rgb(120 40 30 / 0.55); font: 700 0.85rem var(--sans); color: #7a2a20; }
+.ledger__table td { padding: 6px 10px 6px 0; height: 32px; vertical-align: bottom; border-bottom: 1px solid var(--rule); }
+.ledger__table td:nth-child(1) { font: 400 0.95rem var(--type); color: #5a4030; white-space: nowrap; }
+.ledger__table td:nth-child(2) { font: 400 1.05rem var(--serif); color: #7a2a20; }
+.ledger__table td:nth-child(3) { font: italic 400 1.3rem / 1.2 var(--serif); color: #1c1008; }
+.ledger__empty { font: italic 400 1.3rem var(--serif); color: #5a4030; }
+.ledger__ribbon { position: absolute; top: -8px; left: calc(var(--spine, 40%) - 9px); /* hangs from the spine, clear of the writing */ width: 18px; height: calc(100% + 40px); background: linear-gradient(90deg, #a07a3e, #d4a85c 50%, #a07a3e); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 12px), 0 100%); box-shadow: 0 6px 10px rgb(0 0 0 / 0.4); }
+@media (max-width: 760px) {
+  .ledger__book { grid-template-columns: 1fr; transform: none; }
+  .ledger__page--left, .ledger__page--right { border-radius: 4px; box-shadow: none; }
+  .ledger__page--right { padding-top: 8px; }
+  .ledger__table td:nth-child(3) { font-size: 1.12rem; }
+  .ledger__ribbon { display: none; } /* it would cross the text on a narrow page */
+}
+
+
+/* Page turns and the signing line, used by the full guest book on the register page. */
+.ledger__turns { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; color: #5a4030; font: 400 0.95rem var(--type); }
+.ledger__turn { min-height: 44px; padding: 0 12px; border: 1px solid rgb(90 60 30 / 0.45); border-radius: 3px; background: transparent; color: #2c1a10; font: 700 0.95rem var(--sans); cursor: pointer; }
+.ledger__turn:disabled { opacity: 0.35; cursor: default; }
+.ledger__turn:focus-visible, .ledger select:focus-visible, .ledger .btn:focus-visible { outline: 2px solid #7a5520; outline-offset: 2px; }

@@ -127,7 +127,6 @@ export const CAUGHT = [
   'Do not take your light off him for so long.',
 ];
 
-export const LIGHTS_ON = 'The lights are on. Nothing will chase you. Take your time.';
 
 // Each spoken line has a recording at /voice/<key>.m4a (made by scripts/voice.mjs).
 export function voiceKey(text) {
@@ -142,6 +141,6 @@ export function allSpoken() {
   for (const n of [1, 2, 3]) for (const visits of [1, 2, 3]) out.push(...chapterCard(n, visits, '/x').map(lineSay));
   out.push(...Object.values(WHISPERS));
   for (const n of [1, 2, 3]) for (const x of [0.2, 0.8]) for (const y of [0.2, 0.8]) out.push(relicHint(n, x, y));
-  out.push(...LETTER_LINES, ...CH2.battery, CH2.fakeout, CH2.back, CH2.done, CH3.hint, ...CH3.twist, ...CH3.secret, CH3.choice, CH3.end, ...CH3.stay, ...CAUGHT, LIGHTS_ON);
+  out.push(...LETTER_LINES, ...CH2.battery, CH2.fakeout, CH2.back, CH2.done, CH3.hint, ...CH3.twist, ...CH3.secret, CH3.choice, CH3.end, ...CH3.stay, ...CAUGHT);
   return [...new Set(out)];
 }

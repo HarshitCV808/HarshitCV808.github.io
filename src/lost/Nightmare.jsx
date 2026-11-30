@@ -12,7 +12,7 @@ import { LANGS, pickLang } from './lang';
 import Dissolve from './Dissolve';
 import Tunnel from '../shared/Tunnel';
 import { guess, seedOf, rng, shown, huntLetters } from '../lost';
-import { LOCATIONS, LOBBY, STATIONS, WHISPERS, MISSING, chapterCard, LETTER_LINES, CH2, CH3, RELICS, relicHint, OTHER_DOORS, CAUGHT, LIGHTS_ON } from './script';
+import { LOCATIONS, LOBBY, STATIONS, WHISPERS, MISSING, chapterCard, LETTER_LINES, CH2, CH3, RELICS, relicHint, OTHER_DOORS, CAUGHT } from './script';
 import { sfx, setOn, hush, playMusic, setStatic } from './sound';
 import './nightmare.css';
 
@@ -293,7 +293,7 @@ export default function Nightmare() {
     setStatus(`Chapter ${n} of 3: ${LOCATIONS[n].title}. ${LOCATIONS[n].place}.`);
   }, []);
 
-  // Before each chapter you tune the radio to his frequency (the lights-on mode skips it).
+  // Before each chapter you tune the radio to his frequency.
   const openTune = useCallback((n) => {
     if (live.current.lights) { openCard(n); return; }
     live.current.chapter = n;
@@ -379,7 +379,7 @@ export default function Nightmare() {
   const walkThrough = () => endWith('take');
   const stay = () => endWith('stay');
 
-  // You can only take what your light shows (or anything, with the lights on).
+  // You can only take what your light shows.
   const inLight = (el) => {
     const { lights: l, radius: r, chapter: ch } = live.current;
     if (l) return true;
@@ -608,14 +608,12 @@ export default function Nightmare() {
     return () => cancelAnimationFrame(raf);
   }, [caught, twist, coarse]);
 
-  const start = (withSound, lightsOn = false) => {
+  const start = (withSound) => {
     setOn(withSound);
-    setLights(lightsOn);
     try {
       localStorage.setItem('room404-visits', String(visits + 1));
       localStorage.setItem('room404-lost', JSON.stringify([address, ...readLost().filter((a) => a !== address)].slice(0, 6)));
     } catch { /* fine */ }
-    if (lightsOn) { live.current.lights = true; openCard(1); say(LIGHTS_ON); return; }
     openTune(1);
   };
 
@@ -741,7 +739,6 @@ export default function Nightmare() {
             clickBurst={false}
             className="dream__veil"
           />
-          {lights && <img className="dream__photo" src={loc.src} alt="" draggable="false" />}
           {chapter === 3 && stage !== 'card' && stage !== 'travel' && stage !== 'tune' && (
             <>
               {/* The brass lift gate behind the front desk, morning behind it; the bell opens it. */}
@@ -914,7 +911,6 @@ export default function Nightmare() {
               <span>Gentle mode: no scares. Without it, it lunges when it reaches you.</span>
             </label>
             <div className="card__actions card__actions--quiet">
-              <button type="button" className="btn" onClick={() => start(false, true)}>Play with the lights on</button>
               <a className="btn" href="/" lang={lang}>{T.home}</a>
               <button type="button" className="btn" onClick={goBack} lang={lang}>{T.back}</button>
             </div>

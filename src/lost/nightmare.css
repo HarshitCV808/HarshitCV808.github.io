@@ -141,8 +141,6 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .poster__name { margin: 0; font: 400 1.6rem / 1.1 var(--serif); }
 .poster__seen { margin: 0; font: 400 0.9rem / 1.4 var(--type); }
 .poster .btn { color: #3a2412; border-color: #3a2412; }
-/* Lights on: the room as it really is, in colour, instead of the dither. */
-.dream__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 /* Notes other guests left in the register, scratched onto the wall. */
 .scrawl {
   position: absolute; transform: translate(-50%, -50%) rotate(var(--tilt)); margin: 0;
@@ -442,7 +440,12 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   .radio__who { font-size: 0.85rem; }
   .radio__name { display: none; }
   .plaque { display: none; } /* room numbers with addresses: too crowded on a phone */ /* the dot and the frequency say it; the row needs the room */
-  .radio__line { font-size: 0.98rem; line-height: 1.35; }
+  .radio__line { font-size: 0.86rem; line-height: 1.35; min-height: 0; }
+  .radio__drift { font-size: 0.8rem; }
+  .tuner__whisper { font-size: 1.15rem; }
+  .tuner__how { font-size: 0.95rem; }
+  .chapter__line { font-size: 1.02rem; }
+  .scrawl { font-size: 0.8rem; max-width: 12ch; }
   .radio__nudge { width: 40px; height: 40px; }
   .tuner { padding: 72px 18px 24px; place-items: start; }
   .tuner__title { font-size: 2.3rem; }

@@ -15,7 +15,7 @@
 ## The experience
 
 0. Home page: a CSS 3D door to Room 404 that creaks open on hover or scroll; opening it walks you into `/ghost`.
-1. Start screen: what broke (the address, error 404), the goal, "Start with sound" / "Start silently", Gentle mode (no scare), "Play with the lights on" (no dark, no figure), Wake up at home, Go back.
+1. Start screen: what broke (the address, error 404), the goal, "Start with sound" / "Start silently", Gentle mode (no scare), Wake up at home, Go back.
 2. Each chapter opens on a title card where the porter speaks (pre-recorded lines played through a live Web Audio radio effect, only with sound on). Both the goal panel and the radio can be hidden so nothing stays covered. Chapter 1, Lights out (the corridor): find the letters of the address the visitor typed, hidden in the dark and visible only inside the torch (the pointer, a finger, or the arrow keys). A figure walks toward you only while your light is off it.
 3. Chapter 2, Low battery (the stairwell): the torch drains and flickers; find three spare batteries, which blink green in the dark. One scripted fake-out.
 4. Chapter 3, Checkout (the lobby): he stands still behind the front desk; find the reception bell on the desk in the dark and ring it, and the brass lift gate behind the desk folds open onto morning. In front of the open gate he comes apart into embers. With all three story objects found, the porter confesses he and the figure are the same guest. Two endings: walk through the gate and wake up, or stay behind the desk and become the next night porter.
@@ -34,4 +34,4 @@
 
 ## Accessibility
 
-WCAG AA contrast; full keyboard play (arrows move the torch, Enter picks up, A/D look, W/S step); a lights-on mode as a plain list of buttons; screen-reader status messages for every pickup and every radio line; prefers-reduced-motion gets a stepping figure, no scare and fades instead of motion; works at 360px.
+WCAG AA contrast; full keyboard play (arrows move the torch, Enter picks up, A/D look, W/S step); screen-reader status messages for every pickup and every radio line; prefers-reduced-motion gets a stepping figure, no scare and fades instead of motion; works at 360px.

@@ -42,7 +42,7 @@ export async function listNotes(limit = 30) {
 
 export async function addNote({ a, b, room }) {
   const note = { a, b, room };
-  if (!(Number.isInteger(a) && a >= 0 && a < STARTS.length && Number.isInteger(b) && b >= 0 && b < THINGS.length)) throw new Error('bad note');
+  if (!(Number.isInteger(a) && a >= 0 && a < STARTS.length && Number.isInteger(b) && b >= 0 && b < THINGS.length && Number.isInteger(room) && room >= 400 && room <= 499)) throw new Error('bad note');
   if (!shared) return saveLocal(note);
   try {
     const res = await fetch(`${URL_}/rest/v1/notes`, { method: 'POST', headers: { ...headers(), Prefer: 'return=representation' }, body: JSON.stringify(note), signal: soon() });

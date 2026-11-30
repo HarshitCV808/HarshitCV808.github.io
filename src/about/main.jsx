@@ -40,7 +40,7 @@ function About() {
         <ul>
           <li>Sound starts off and has a visible switch.</li>
           <li>With reduced motion on, the figure steps instead of walking, there is no scare, and waking up fades instead of falling.</li>
-          <li>Keyboard players move the torch with the arrow keys and pick up letters with Enter. Play with the lights on turns it into a plain list of letter buttons, no dark and no figure.</li>
+          <li>Keyboard players move the torch with the arrow keys and pick up letters with Enter.</li>
           <li>Guest-register notes are built from fixed word lists, so nobody can leave anything unkind.</li>
         </ul>
 

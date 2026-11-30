@@ -3,6 +3,7 @@ import Day from '../shared/Day';
 import Corridor3D from './Corridor3D';
 import MusicToggle from './MusicToggle';
 import { listNotes, sentence } from '../shared/registerStore';
+import '../shared/ledger.css';
 import './home.css';
 
 // Addresses that don't exist, for getting lost on purpose: shallow, nested, and a typo.

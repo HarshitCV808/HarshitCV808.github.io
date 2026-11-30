@@ -14,7 +14,7 @@ An entry for the haX.baby 404 Hackathon, **Haunted** world. Every address that d
 | Way home from a fresh tab | "Wake up at home", "Go back" (falls back to `/` with no history) and the green EXIT sign, on screen from the first frame |
 | Without JavaScript | the 404 HTML explains the miss, links home, and describes the game |
 | Typo guess | `/regsiter` → "Were you looking for the Guest register?" |
-| Keyboard | arrows move the torch, Enter picks up; "Play with the lights on" is a plain button list |
+| Keyboard | arrows move the torch, Enter picks up, A/D look, W/S step, Tab reaches every control |
 | Phones | a layout of their own: one finger is the torch, two fingers drag to look around and pinch to step, a small direction pad as a fallback, the goal folds into a bar |
 | Three languages | the way home in English, हिंदी and Español (picked from the browser language, switchable on the start screen, and in the no-JS 404) |
 | Agents | [`/llms.txt`](https://harshitcv808.github.io/llms.txt) summarises all of this |
@@ -27,7 +27,7 @@ An entry for the haX.baby 404 Hackathon, **Haunted** world. Every address that d
 | Helpfulness while lost (20) | Real 404 status; the missing address explained in plain words (in three languages); Wake up at home, Go back and the EXIT sign on screen from the first frame; a guess at the page you meant (`/regsiter`) |
 | Craft & code quality (20) | Multi-page Vite build with no catch-all; tests (`npm test`); no console errors; works at 360px and on laptops; this README |
 | Delight & interaction (15) | Tuning the dial to 40.4, the torch, the spoken porter on a live radio effect, the hyperspace tunnel, ringing the reception bell, the gate opening onto morning, embers, the 3D corridor home page, the light cord |
-| Accessibility & performance (15) | Keyboard play end to end, lights-on mode, gentle mode, reduced motion, screen-reader status lines, sound off until chosen, offline, heavy parts (three.js, voice, music) loaded only when needed |
+| Accessibility & performance (15) | Keyboard play end to end, gentle mode, reduced motion, screen-reader status lines, sound off until chosen, offline, heavy parts (three.js, voice, music) loaded only when needed |
 
 ### A 60-second demo (to record)
 
@@ -124,7 +124,7 @@ Notes are two small numbers, never free text, so the database can't hold anythin
 | React Bits components (adapted) | `src/rb/` |
 | Deploy | `scripts/deploy.sh` (builds, pushes `dist/` to the `gh-pages` branch) |
 
-Accessibility: WCAG AA contrast; arrow keys move the torch and Enter picks up letters; **Play with the lights on** shows each room as the real colour photo, with every letter, battery and the bell as a plain button and no figure; a skip link goes straight to the way out; focus rings everywhere; `prefers-reduced-motion` gets a stepping figure, no scare and fades instead of the fall; works at 360px.
+Accessibility: WCAG AA contrast; arrow keys move the torch and Enter picks up letters; a skip link goes straight to the way out; focus rings everywhere; `prefers-reduced-motion` gets a stepping figure, no scare and fades instead of the fall; works at 360px.
 
 ## Credits
 

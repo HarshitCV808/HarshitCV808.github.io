@@ -1,0 +1,36 @@
+/* The register page: the whole guest book, open on the night. */
+.ledger--full { padding: clamp(32px, 6vh, 64px) var(--edge) clamp(56px, 10vh, 96px); }
+.ledger--full .ledger__book { --spine: 44.4%; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); transform: rotateX(4deg); }
+.book-head { max-width: 64rem; margin: 0 auto clamp(28px, 5vh, 48px); display: grid; gap: 0.8rem; }
+.book-head h1 { font-size: clamp(2.8rem, 6vw, 4.8rem); }
+.book-head p { color: var(--fg-2); max-width: 52ch; }
+
+/* Signing: the sentence is written with its blanks as dropdowns in ink. */
+.sign { display: grid; align-content: start; gap: 1.1rem; }
+.sign h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); color: #2c1a10; }
+.sign__line { margin: 0; font: italic 400 clamp(1.4rem, 2.2vw, 1.8rem) / 1.6 var(--serif); color: #1c1008; }
+.sign select {
+  font: inherit; color: #1c1008; background: rgb(255 248 230 / 0.55);
+  border: 0; border-bottom: 2px solid #7a5520; border-radius: 2px 2px 0 0; padding: 0 4px; min-height: 44px; max-width: 100%; cursor: pointer;
+}
+.sign__room { display: flex; align-items: center; gap: 0.6rem; font: 700 0.95rem var(--sans); color: #4d3a33; }
+.sign__room select { font: 400 1.1rem var(--type); min-height: 40px; }
+.sign__preview {
+  display: grid; grid-template-columns: auto auto 1fr; gap: 12px; align-items: baseline;
+  padding: 8px 0; border-top: 2px solid rgb(120 40 30 / 0.55); border-bottom: 1px solid rgb(90 60 30 / 0.22);
+}
+.sign__preview span:nth-child(1) { font: 400 0.95rem var(--type); color: #5a4030; }
+.sign__preview span:nth-child(2) { font: 400 1.05rem var(--serif); color: #7a2a20; }
+.sign__preview span:nth-child(3) { font: italic 400 1.3rem / 1.2 var(--serif); color: #1c1008; }
+.sign .btn { justify-self: start; }
+.sign .btn:disabled { opacity: 0.6; cursor: default; transform: none; }
+.sign__status:empty { display: none; }
+.sign__status { margin: 0; font-weight: 700; color: #2c1a10; }
+.sign__local { margin: 0; font-size: 0.95rem; color: #4d3a33; }
+
+@media (max-width: 760px) {
+  .ledger--full .ledger__book { grid-template-columns: 1fr; transform: none; }
+  .ledger--full .ledger__page--right { padding-top: 24px; border-top: 1px dashed rgb(90 60 30 / 0.4); }
+  .sign__preview { grid-template-columns: auto 1fr; }
+  .sign__preview span:nth-child(3) { grid-column: 1 / -1; }
+}
