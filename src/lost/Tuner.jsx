@@ -11,6 +11,7 @@ export default function Tuner({ station: STATION = 404, whisper = '', onDone }) 
   const [heard, setHeard] = useState(false);
   const [locked, setLocked] = useState(false);
   const input = useRef(null);
+  const go = useRef(null);
   const done = useRef(onDone);
   done.current = onDone;
   const left = useRef(false);
@@ -29,6 +30,7 @@ export default function Tuner({ station: STATION = 404, whisper = '', onDone }) 
   // Locked on: he whispers, then the chapter begins.
   useEffect(() => {
     if (!locked) return undefined;
+    go.current?.focus({ preventScroll: true }); // the dial just got disabled under the focus
     let alive = true;
     const t = setTimeout(() => {
       setHeard(true);
@@ -73,7 +75,7 @@ export default function Tuner({ station: STATION = 404, whisper = '', onDone }) 
         </div>
         <p className="tuner__status" role="status">{locked ? `${(STATION / 10).toFixed(1)}. Someone is breathing.` : off <= 2 ? 'Almost. A voice under the static…' : ''}</p>
         {heard && <p className="tuner__whisper">“{whisper}”</p>}
-        <button type="button" className="btn" onClick={finish}>{locked ? 'Continue' : 'Skip tuning'}</button>
+        <button type="button" className="btn" ref={go} onClick={finish}>{locked ? 'Continue' : 'Skip tuning'}</button>
       </div>
     </section>
   );

@@ -140,7 +140,7 @@ export default function Home() {
         <ol>
           <li><h3>Lights out</h3><p>Your cursor, or your finger, is the only light. The letters of the address you typed are hidden in the dark, along with notes other guests left on the walls.</p></li>
           <li><h3>Low battery</h3><p>Your torch starts to die. Find spare batteries while something walks toward you, but only while your light is off it.</p></li>
-          <li><h3>Checkout</h3><p>Down in the lobby, walk to the front desk with your light on him. The night porter on the radio tells you why he never stops following guests.</p></li>
+          <li><h3>Checkout</h3><p>Down in the lobby he stands still behind the front desk. Find the bell on the desk in the dark and ring it, and the gate behind him opens onto morning.</p></li>
         </ol>
         <div className="steps__try">
           <h3>Addresses to get lost at</h3>

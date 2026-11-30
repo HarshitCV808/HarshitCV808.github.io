@@ -113,7 +113,7 @@ export default function Nightmare() {
   const relicSpots = useMemo(() => ({
     1: scatter(1, seed + 13, portrait, letterSpots)[0],
     2: scatter(1, seed + 17, portrait, batterySpots)[0],
-    3: scatter(1, seed + 19, portrait)[0],
+    3: scatter(1, seed + 19, portrait, [{ x: 0.14, y: 0.42 }])[0], // clear of the lobby poster
   }), [seed, portrait, letterSpots, batterySpots]);
   // The lobby photo is cover-fitted and centred; place the desk props in its own pixels.
   const lobby = useMemo(() => {
@@ -247,7 +247,7 @@ export default function Nightmare() {
     const move = (e) => {
       if (e.pointerType === 'touch' && touches.has(e.pointerId)) {
         touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (pan && touches.size >= 2) { const m = span(); look(m.x - pan.x, m.d - pan.d); pan = m; return; }
+        if (pan && touches.size >= 2) { const m = span(); if (live.current.stage === 'play') look(m.x - pan.x, m.d - pan.d); pan = m; return; }
         if (pan?.edge) { look(e.clientX - pan.x); pan.x = e.clientX; return; }
       }
       setTorch(e.clientX, e.clientY, e.pointerType === 'mouse' || e.buttons > 0);
@@ -255,14 +255,15 @@ export default function Nightmare() {
     const down = (e) => {
       if (e.pointerType === 'touch') {
         touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (touches.size === 2) { pan = span(); setTorch(torch.current.x, torch.current.y, false); return; }
+        if (touches.size >= 2) { if (touches.size === 2) pan = span(); setTorch(torch.current.x, torch.current.y, false); return; }
         if (live.current.stage === 'play' && (e.clientX < 24 || e.clientX > window.innerWidth - 24)) { pan = { x: e.clientX, edge: true }; return; }
       }
       setTorch(e.clientX, e.clientY, true);
     };
     const up = (e) => {
       touches.delete(e.pointerId);
-      if (touches.size < 2 && !pan?.edge) pan = null;
+      if (touches.size >= 2) pan = span(); // a finger lifted from three: re-pair without a jump
+      else if (!pan?.edge) pan = null;
       if (!touches.size) pan = null;
       if (e.pointerType !== 'mouse') { setTorch(e.clientX, e.clientY, false); torch.current.offAt = performance.now(); }
     };
@@ -290,6 +291,9 @@ export default function Nightmare() {
     const c = cam.current;
     c.tx = 0; c.ty = 0; c.step = 0;
     c.left = c.right = c.fwd = c.back = false; // a held button may have unmounted mid-press
+    setFreq(404); // each place starts on the station
+    setPosterOpen(null);
+    setMemo(null);
     setStatus(`Chapter ${n} of 3: ${LOCATIONS[n].title}. ${LOCATIONS[n].place}.`);
   }, []);
 
@@ -301,6 +305,8 @@ export default function Nightmare() {
     setChapter(n);
     setStage('tune');
     setBatch({ lines: [] });
+    setPosterOpen(null);
+    setMemo(null);
   }, [openCard]);
 
   // Between places you fall through a tunnel; the next tuning opens underneath it.
@@ -349,6 +355,9 @@ export default function Nightmare() {
     live.current.stage = 'twist';
     setStage('twist');
     Object.assign(cam.current, { left: false, right: false, fwd: false, back: false });
+    setFreq(404);
+    setPosterOpen(null);
+    setMemo(null);
     sfx.bell();
     say([...CH3.twist, ...(live.current.relics.size === 3 ? CH3.secret : []), CH3.choice], true);
     setStatus('You rang the bell. He opens the gate behind the desk.');
@@ -513,7 +522,7 @@ export default function Nightmare() {
       const tr = torch.current;
 
       // Camera: look left/right (screen edges, A/D, buttons), step in/out (W/S, buttons).
-      if (playing || st === 'twist') {
+      if (playing) {
         const edge = !coarse && tr.on ? (tr.x < v.w * 0.08 ? 1 : tr.x > v.w * 0.92 ? -1 : 0) : 0;
         const dir = (c.left ? 1 : 0) - (c.right ? 1 : 0) + edge;
         c.tx += dir * LOOK_SPEED * v.w * dt;
@@ -621,6 +630,7 @@ export default function Nightmare() {
   useEffect(() => {
     const moveKeys = { a: 'left', d: 'right', w: 'fwd', s: 'back' };
     const onKey = (e) => {
+      if (e.key === 'Escape') { setPosterOpen(null); setMemo(null); }
       if (e.target.closest?.('input, select, textarea, summary')) return;
       const { stage: st, lights: l, view: v, radius: r } = live.current;
       const k = e.key.toLowerCase();
@@ -644,7 +654,7 @@ export default function Nightmare() {
         setTorch(Math.max(0, Math.min(v.w, t.x + dx * stepPx)), Math.max(0, Math.min(v.h, t.y + dy * stepPx)), true);
         if ([...document.querySelectorAll('.items button:not(:disabled)')].some(inReach)) setStatus('Something is in your light. Press Enter to pick it up.');
       } else if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest?.('a, button, input, select, textarea, summary')) {
-        const b = [...document.querySelectorAll('.items button:not(:disabled)')].find(inReach);
+        const b = [...document.querySelectorAll('.items button:not(:disabled):not(.is-read)')].find(inReach);
         if (b && t.on) { e.preventDefault(); b.click(); }
       }
     };
@@ -852,7 +862,7 @@ export default function Nightmare() {
       )}
 
       {posterOpen && (
-        <section className="poster" role="dialog" aria-labelledby="poster-title">
+        <section className="poster" role="dialog" aria-modal="true" aria-labelledby="poster-title">
           <p className="poster__head" id="poster-title">Missing</p>
           <img src={posterOpen.src} alt={`Photo of ${posterOpen.name}`} width="360" height="480" />
           <p className="poster__name">{posterOpen.name}</p>
@@ -862,7 +872,7 @@ export default function Nightmare() {
       )}
 
       {memo && (
-        <section className="memo" role="dialog" aria-labelledby="memo-title">
+        <section className="memo" role="dialog" aria-modal="true" aria-labelledby="memo-title">
           <p className="memo__found">Found</p>
           <h2 id="memo-title">{memo.name}</h2>
           <p>{memo.text}</p>

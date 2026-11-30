@@ -26,7 +26,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .is-end .figure, .is-waking .figure { opacity: 0; filter: blur(12px); }
 .is-gone .figure, .is-end .figure { opacity: 0; transition: none; } /* he came apart (the embers are drawn by Dissolve) */
 .is-twist .figure { opacity: 0.95; }
-.is-card .figure { opacity: 0; }
+.is-card .figure, .is-tune .figure, .is-travel .figure { opacity: 0; }
 
 /* The nearer it gets, the redder the edges of your vision. */
 .dream__near {
@@ -214,7 +214,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .radio__nudge:active { transform: scale(0.92); }
 .radio__drift { margin: 0 0 0.3rem; color: var(--red); font-size: 0.95rem; font-weight: 700; }
 /* The tuning dial: the first thing you touch. A worn scale, a red needle, a phosphor signal meter. */
-.tuner { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; padding: 80px 24px 24px; background: rgb(18 9 12 / 0.88); animation: fade-in 500ms var(--ease-out); }
+.tuner { position: absolute; inset: 0; z-index: 9; overflow-y: auto; display: grid; place-items: center; padding: 80px 24px 24px; background: rgb(18 9 12 / 0.88); animation: fade-in 500ms var(--ease-out); }
 .tuner__inner { width: min(40rem, 100%); display: grid; gap: 1.1rem; }
 .tuner__title { font-size: clamp(2.4rem, 5vw, 4rem); }
 .tuner__how { color: var(--bone-2); max-width: 46ch; }
@@ -426,17 +426,19 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 @keyframes fade-in { from { opacity: 0; } }
 
 /* ---------- phones: a design of their own (laptops are unchanged) ---------- */
-@media (pointer: coarse) and (max-width: 760px) {
-  /* The room takes the fingers: one is the torch, two look around. Panels still scroll. */
+/* Every touch screen: the room takes the fingers (one is the torch, two look around). Panels still scroll. */
+@media (pointer: coarse) {
   .dream.is-play, .dream.is-twist { touch-action: none; }
   .hud .panel, .dream__notes { touch-action: pan-y; }
+}
+@media (pointer: coarse) and (max-width: 760px) {
   /* The goal is a slim bar at the bottom; Show opens the rest. */
   .hud { bottom: max(10px, env(safe-area-inset-bottom)); }
   .goal.is-mini { padding: 10px 12px; gap: 6px; }
   .goal.is-mini .goal__slots span { width: 24px; height: 30px; font-size: 1.25rem; }
   .goal.is-mini h2 { font-size: 1.05rem; }
   /* A tighter radio under the top row. */
-  .radio { top: 62px; padding: 8px 12px; }
+  .radio { top: 62px; bottom: auto; padding: 8px 12px; }
   .radio__who { font-size: 0.85rem; }
   .radio__name { display: none; }
   .plaque { display: none; } /* room numbers with addresses: too crowded on a phone */ /* the dot and the frequency say it; the row needs the room */
