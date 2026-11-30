@@ -34,7 +34,9 @@ export async function listNotes(limit = 30) {
   try {
     const res = await fetch(`${URL_}/rest/v1/notes?select=id,created_at,a,b,room&order=created_at.desc&limit=${limit}`, { headers: headers(), signal: soon() });
     if (!res.ok) throw new Error(`register ${res.status}`);
-    return { notes: await res.json(), local: false };
+    // Notes kept in this browser during an outage still show next to the shared ones, newest first.
+    const all = [...readLocal(), ...(await res.json())].sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)));
+    return { notes: all.slice(0, limit), local: false };
   } catch {
     return { notes: readLocal().slice(0, limit), local: true };
   }
