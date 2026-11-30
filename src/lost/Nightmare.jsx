@@ -768,7 +768,13 @@ export default function Nightmare() {
   }, [address]);
 
 
-  const goBack = () => (window.history.length > 1 ? window.history.back() : window.location.assign('/'));
+  // Back only goes back to a page on this site; from a fresh tab or another site it goes home.
+  const goBack = () => {
+    let fromHere = false;
+    try { fromHere = new URL(document.referrer).origin === window.location.origin; } catch { /* no referrer */ }
+    if (fromHere && window.history.length > 1) window.history.back();
+    else window.location.assign('/');
+  };
   const playing = stage === 'play';
   const brightness = lights || stage === 'end' || stage === 'waking' ? 0.22 : stage === 'intro' ? 0.02 : loc.bright;
   const endTitle = ending === 'stay' ? 'On air.' : 'Wake up.';
