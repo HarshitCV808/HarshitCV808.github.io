@@ -124,30 +124,48 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   font: 700 clamp(0.95rem, 1.4vw, 1.2rem) / 1.2 var(--sans); text-align: center; letter-spacing: 0.02em;
 }
 
-/* The gate behind the front desk: iron bars with morning behind them. The bell opens it. */
-.gate { position: absolute; transform: translate(-50%, -100%); perspective: 600px; pointer-events: none; }
+/* The brass lift gate behind the front desk, morning behind it. The bell folds it aside:
+   the lattice concertinas to the left with a clatter and the light pours over the desk. */
+.gate { position: absolute; overflow: hidden; pointer-events: none; }
 .gate__light {
-  position: absolute; inset: 0; border-radius: 3px 3px 0 0;
-  background: radial-gradient(ellipse at 50% 70%, #fff8e6, #f1e6d6 35%, #e9c27a 70%, #6b4a20);
-  opacity: 0.35; transition: opacity 1400ms var(--ease-out), box-shadow 1400ms var(--ease-out);
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 85%, #fff6e0, #f3dfb6 40%, #c99a55 75%, #4a2c12);
+  opacity: 0.22; transition: opacity 1600ms var(--ease-out) 300ms;
 }
-.gate__leaf {
-  position: absolute; top: 0; bottom: 0; width: 50%;
-  background: repeating-linear-gradient(90deg, #1b0d10 0 3px, transparent 3px 11px), linear-gradient(#1b0d10 0 6%, transparent 6% 94%, #1b0d10 94%);
-  border: 2px solid #1b0d10; transition: transform 1600ms var(--ease-in-out);
+.gate__lattice {
+  position: absolute; inset: 0; transform-origin: 0 50%;
+  background:
+    linear-gradient(#a07a3e, #a07a3e) top / 100% 5px no-repeat,
+    linear-gradient(#a07a3e, #a07a3e) bottom / 100% 5px no-repeat,
+    repeating-linear-gradient(90deg, #b48a4a 0 3px, transparent 3px 34px),
+    repeating-linear-gradient(56deg, rgb(160 122 62 / 0.95) 0 2px, transparent 2px 24px),
+    repeating-linear-gradient(-56deg, rgb(160 122 62 / 0.95) 0 2px, transparent 2px 24px),
+    rgb(18 9 12 / 0.55);
+  filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.6));
+  transition: transform 1700ms cubic-bezier(0.55, 0.05, 0.3, 1);
 }
-.gate__leaf--l { left: 0; transform-origin: 0 50%; }
-.gate__leaf--r { right: 0; transform-origin: 100% 50%; }
-.gate.is-open .gate__light { opacity: 1; box-shadow: 0 0 60px 20px rgb(255 240 210 / 0.45); }
-.gate.is-open .gate__leaf--l { transform: rotateY(-100deg); }
-.gate.is-open .gate__leaf--r { transform: rotateY(100deg); }
+.gate.is-open .gate__lattice { transform: scaleX(0.09); }
+.gate.is-open .gate__light { opacity: 1; }
+/* Morning spilling forward over the desk and the floor once the gate is open. */
+.gate-spill {
+  position: absolute; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(closest-side at 50% 0%, rgb(255 236 200 / 0.7), rgb(255 210 150 / 0.22) 50%, transparent 100%);
+  transition: opacity 1800ms var(--ease-out) 600ms;
+}
+.gate-spill.is-open { opacity: 1; }
+/* He stands still behind the desk in the lobby. The desk hides him below the waist. */
+.desk-shadow { position: absolute; overflow: hidden; pointer-events: none; transition: opacity 400ms ease; }
+.desk-shadow img { display: block; width: auto; max-width: none; margin: 0 auto; }
+.is-gone .desk-shadow { opacity: 0; transition: none; }
+.is-ch3 .figure { display: none; }
 /* The reception bell, found only by torchlight (or glinting, after a while). */
 .bell {
-  position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; min-width: 72px; min-height: 60px;
-  background: none; border: 0; color: #d4a85c; pointer-events: auto; -webkit-tap-highlight-color: transparent;
+  position: absolute; transform: translate(-50%, -100%); display: grid; place-items: end center; min-width: 48px; min-height: 44px; padding: 0;
+  background: none; border: 0; color: #d4a85c; pointer-events: auto; -webkit-tap-highlight-color: transparent; /* sits on the desk */
   filter: drop-shadow(0 0 10px rgb(255 212 138 / 0.5)); transition: transform 160ms var(--ease-out);
 }
-.bell:active { transform: translate(-50%, -50%) scale(0.92); }
+.bell:active { transform: translate(-50%, -100%) scale(0.92); }
+.bell svg { width: var(--size, 52px); height: auto; }
 .glint--bell { background: #ffe2a8; }
 .dream__flash { position: fixed; inset: 0; z-index: 8; background: var(--bone); opacity: 0; pointer-events: none; transition: opacity 260ms ease; }
 .dream__flash.is-on { opacity: 0.9; transition-duration: 40ms; }
@@ -187,6 +205,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .tuner__status { min-height: 1.5em; color: var(--green); font-weight: 700; }
 .tuner .btn { justify-self: start; }
 .tuner.is-locked .tuner__freq { color: var(--bone); }
+.tuner__whisper { margin: 0; font: italic 400 clamp(1.3rem, 2.4vw, 1.8rem) / 1.35 var(--serif); color: var(--red); animation: fade-in 1200ms ease both; }
 .radio__rec { width: 9px; height: 9px; border-radius: 50%; background: var(--red); animation: rec 1.6s ease-in-out infinite; }
 @keyframes rec { 50% { opacity: 0.25; } }
 .radio__line { margin: 0; font: 400 clamp(1.1rem, 1.5vw, 1.35rem) / 1.45 var(--type); color: var(--bone); min-height: 2.7em; }
@@ -387,7 +406,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   .radio__rec, .radio__caret { animation: none; }
   .dream__flash { display: none; }
   .beacons span, .glint { animation: none; opacity: 0.6; }
-  .gate__leaf { transition: none; }
+  .gate__lattice, .gate__light, .gate-spill { transition: none; }
   .memo { animation-name: fade-in; }
 }
 @keyframes fade-in { from { opacity: 0; } }

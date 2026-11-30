@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 // glowing as they go. Draws over the scene on a 2D canvas, then calls onDone.
 const SECONDS = 2.8;
 
-export default function Dissolve({ img, rect, onDone }) {
+export default function Dissolve({ img, rect, clip = Infinity, onDone }) {
   const canvas = useRef(null);
   const done = useRef(onDone);
   done.current = onDone;
@@ -31,7 +31,7 @@ export default function Dissolve({ img, rect, onDone }) {
     for (let y = 0; y < H; y += step) {
       for (let x = 0; x < W; x += step) {
         const i = (y * W + x) * 4;
-        if (data[i + 3] < 90) continue;
+        if (data[i + 3] < 90 || rect.top + y > clip) continue; // nothing below the desk
         const ember = Math.random();
         parts.push({
           x0: rect.left + x, y0: rect.top + y,

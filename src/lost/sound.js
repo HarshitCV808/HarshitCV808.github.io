@@ -355,6 +355,31 @@ function radioChain() {
   return radioIn;
 }
 
+// The shadow's own voice: thin and breathy (no low end, no overdrive), close, with a long tail.
+let whisperIn = null;
+function whisperChain() {
+  if (whisperIn) return whisperIn;
+  whisperIn = ctx.createGain();
+  whisperIn.gain.value = 0.9;
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 900;
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 5200;
+  const delay = ctx.createDelay(1);
+  delay.delayTime.value = 0.37;
+  const feedback = ctx.createGain();
+  feedback.gain.value = 0.45;
+  const wet = ctx.createGain();
+  wet.gain.value = 0.5;
+  whisperIn.connect(hp).connect(lp);
+  lp.connect(master);
+  lp.connect(delay).connect(wet).connect(master);
+  delay.connect(feedback).connect(delay);
+  return whisperIn;
+}
+
 function staticBed(seconds) {
   const n = noise(seconds);
   const f = ctx.createBiquadFilter();
@@ -389,7 +414,7 @@ export function idle(cap = 9000) {
 }
 
 // Resolves when the line has finished (at once while sound is off).
-export function speak(text) {
+export function speak(text, { whisper = false } = {}) {
   hush();
   if (!on || !text || !ctx) return Promise.resolve();
   const p = new Promise((resolve) => {
@@ -406,14 +431,15 @@ export function speak(text) {
       if (current !== me) return resolve();
       const src = ctx.createBufferSource();
       src.buffer = buf;
-      src.playbackRate.value = 0.84;
+      const rate = whisper ? 0.72 : 0.84;
+      src.playbackRate.value = rate;
       const wobble = ctx.createOscillator();
       wobble.frequency.value = 0.35;
       const depth = ctx.createGain();
       depth.gain.value = 22; // cents
       wobble.connect(depth).connect(src.detune);
-      src.connect(radioChain());
-      const bed = staticBed(buf.duration / 0.84 + 0.4);
+      src.connect(whisper ? whisperChain() : radioChain());
+      const bed = staticBed(buf.duration / rate + 0.4);
       me.stop = () => { try { src.stop(); bed.stop(); wobble.stop(); } catch { /* already stopped */ } };
       src.onended = () => { me.stop(); if (current === me) { current = null; duck(false); } resolve(); };
       duck(true);

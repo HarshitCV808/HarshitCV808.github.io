@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { sfx, setStatic } from './sound';
+import { sfx, setStatic, speak } from './sound';
 
-// Tune in: before the porter can speak you have to find his station. Drag the dial (or use
-// the arrow keys) through the static until the needle sits on 40.4, worn smooth from use.
+// Before each chapter: find his frequency. Drag the dial (or use the arrow keys) through the
+// static until the needle sits on the worn mark, and he whispers something about what's next.
 const MIN = 380;
 const MAX = 420;
-const STATION = 404;
 
-export default function Tuner({ onDone }) {
-  const [f, setF] = useState(() => (Math.random() < 0.5 ? 384 + Math.floor(Math.random() * 8) : 410 + Math.floor(Math.random() * 8)));
+export default function Tuner({ station: STATION = 404, whisper = '', onDone }) {
+  const [f, setF] = useState(() => (STATION < 400 ? 410 + Math.floor(Math.random() * 8) : 382 + Math.floor(Math.random() * 8)));
+  const [heard, setHeard] = useState(false);
   const [locked, setLocked] = useState(false);
   const input = useRef(null);
   const done = useRef(onDone);
@@ -23,19 +23,25 @@ export default function Tuner({ onDone }) {
     const t = setTimeout(() => { setLocked(true); sfx.radio(); }, 600);
     return () => clearTimeout(t);
   }, [off, locked]);
+  // Locked on: he whispers, then the chapter begins.
   useEffect(() => {
     if (!locked) return undefined;
-    const t = setTimeout(() => done.current(), 900);
-    return () => clearTimeout(t);
-  }, [locked]);
+    let alive = true;
+    const t = setTimeout(() => {
+      setHeard(true);
+      const read = new Promise((r) => setTimeout(r, 1400 + whisper.length * 45));
+      Promise.all([speak(whisper, { whisper: true }), read]).then(() => { if (alive) done.current(); });
+    }, 500);
+    return () => { alive = false; clearTimeout(t); };
+  }, [locked, whisper]);
 
   const pct = ((f - MIN) / (MAX - MIN)) * 100;
   const strength = Math.max(0, 1 - off / 8);
   return (
     <section className={`tuner ${locked ? 'is-locked' : ''}`} role="dialog" aria-modal="true" aria-labelledby="tuner-title">
       <div className="tuner__inner">
-        <h2 id="tuner-title" className="tuner__title">Tune in to 40.4</h2>
-        <p className="tuner__how">Somewhere in the static, the night porter is still on air. Drag the dial, or use the arrow keys.</p>
+        <h2 id="tuner-title" className="tuner__title">Find his frequency</h2>
+        <p className="tuner__how">He is somewhere in the static. Look for the worn mark, then drag the dial or use the arrow keys.</p>
         <div className="tuner__face">
           <p className="tuner__freq" aria-hidden="true">{(f / 10).toFixed(1)}</p>
           <div className="tuner__scale" aria-hidden="true">
@@ -62,7 +68,8 @@ export default function Tuner({ onDone }) {
             {Array.from({ length: 8 }, (_, i) => <span key={i} className={i < Math.round(strength * 8) ? 'is-on' : ''} />)}
           </p>
         </div>
-        <p className="tuner__status" role="status">{locked ? 'Signal found. 40.4.' : off <= 2 ? 'Almost. A voice under the static…' : ''}</p>
+        <p className="tuner__status" role="status">{locked ? `${(STATION / 10).toFixed(1)}. Someone is breathing.` : off <= 2 ? 'Almost. A voice under the static…' : ''}</p>
+        {heard && <p className="tuner__whisper">“{whisper}”</p>}
         <button type="button" className="btn" disabled={locked} onClick={() => { setStatic(0); done.current(); }}>Skip tuning</button>
       </div>
     </section>

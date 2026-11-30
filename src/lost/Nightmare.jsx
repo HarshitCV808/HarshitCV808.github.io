@@ -12,7 +12,7 @@ import { LANGS, pickLang } from './lang';
 import Dissolve from './Dissolve';
 import Tunnel from '../shared/Tunnel';
 import { guess, seedOf, rng, shown, huntLetters } from '../lost';
-import { LOCATIONS, chapterCard, LETTER_LINES, CH2, CH3, RELICS, relicHint, OTHER_DOORS, CAUGHT, LIGHTS_ON } from './script';
+import { LOCATIONS, LOBBY, STATIONS, WHISPERS, chapterCard, LETTER_LINES, CH2, CH3, RELICS, relicHint, OTHER_DOORS, CAUGHT, LIGHTS_ON } from './script';
 import { sfx, setOn, hush, playMusic, setStatic } from './sound';
 import './nightmare.css';
 
@@ -115,7 +115,21 @@ export default function Nightmare() {
     2: scatter(1, seed + 17, portrait, batterySpots)[0],
     3: scatter(1, seed + 19, portrait)[0],
   }), [seed, portrait, letterSpots, batterySpots]);
-  const bellSpot = useMemo(() => scatter(1, seed + 23, portrait, [relicSpots[3]])[0], [seed, portrait, relicSpots]);
+  // The lobby photo is cover-fitted and centred; place the desk props in its own pixels.
+  const lobby = useMemo(() => {
+    const k = Math.max(view.w / LOBBY.w, view.h / LOBBY.h);
+    const ox = (view.w - LOBBY.w * k) / 2;
+    const oy = (view.h - LOBBY.h * k) / 2;
+    const X = (x) => ox + x * k;
+    const Y = (y) => oy + y * k;
+    const H = LOBBY.shadow.h * k;
+    return {
+      gate: { left: X(LOBBY.deskL), top: Y(LOBBY.gateTop), width: (LOBBY.deskR - LOBBY.deskL) * k, height: (LOBBY.deskTop - LOBBY.gateTop) * k },
+      desk: Y(LOBBY.deskTop),
+      bell: { x: X(LOBBY.bell.x), y: Y(LOBBY.bell.y), size: Math.max(34, 44 * k) },
+      shadow: { left: X(LOBBY.shadow.x) - (H * FIGURE.w) / FIGURE.h / 2, top: Y(LOBBY.deskTop) - H * 0.6, width: (H * FIGURE.w) / FIGURE.h, height: H * 0.6, H },
+    };
+  }, [view]);
   const radius = Math.round(Math.min(150, Math.max(84, Math.min(view.w, view.h) * 0.16)));
 
   const [stage, setStage] = useState('intro'); // intro | card | play | twist | end | waking
@@ -152,6 +166,7 @@ export default function Nightmare() {
   const cameraEl = useRef(null);
   const itemsEl = useRef(null);
   const figureEl = useRef(null);
+  const shadowEl = useRef(null); // the still figure behind the lobby desk
   const nearEl = useRef(null);
   const goalEl = useRef(null);
   const wakeBtn = useRef(null);
@@ -242,14 +257,24 @@ export default function Nightmare() {
     setStatus(`Chapter ${n} of 3: ${LOCATIONS[n].title}. ${LOCATIONS[n].place}.`);
   }, []);
 
-  // Between places you fall through a tunnel; the next chapter card opens underneath it.
+  // Before each chapter you tune the radio to his frequency (the lights-on mode skips it).
+  const openTune = useCallback((n) => {
+    if (live.current.lights) { openCard(n); return; }
+    live.current.chapter = n;
+    live.current.stage = 'tune';
+    setChapter(n);
+    setStage('tune');
+    setBatch({ lines: [] });
+  }, [openCard]);
+
+  // Between places you fall through a tunnel; the next tuning opens underneath it.
   const travel = useCallback((n) => {
-    if (reduced()) { openCard(n); return; }
+    if (reduced()) { openTune(n); return; }
     live.current.stage = 'travel';
     setStage('travel');
     setTravelTo(n);
-    setTimeout(() => { if (live.current.stage === 'travel') openCard(n); }, 1900);
-  }, [openCard]);
+    setTimeout(() => { if (live.current.stage === 'travel') openTune(n); }, 1900);
+  }, [openTune]);
 
   const playChapter = useCallback(() => {
     const n = live.current.chapter;
@@ -273,8 +298,8 @@ export default function Nightmare() {
     setTimeout(() => goalEl.current?.focus({ preventScroll: true }), 50);
   }, [visits]);
 
-  // The bell rings: he stops, walks back behind the desk, opens the gate to the morning,
-  // comes apart into embers in front of it, and you choose.
+  // The bell rings: he opens the gate behind the desk, comes apart into embers in front of
+  // it, and you choose.
   const twist = useCallback(() => {
     if (live.current.stage !== 'play') return;
     live.current.stage = 'twist';
@@ -282,18 +307,20 @@ export default function Nightmare() {
     Object.assign(cam.current, { left: false, right: false, fwd: false, back: false });
     sfx.bell();
     say([...CH3.twist, ...(live.current.relics.size === 3 ? CH3.secret : []), CH3.choice], true);
-    setStatus('You rang the bell. He goes back to the desk and opens the gate.');
+    setStatus('You rang the bell. He opens the gate behind the desk.');
     const quick = reduced();
-    setTimeout(() => { setGateOpen(true); sfx.door(); }, quick ? 0 : 2600);
+    setTimeout(() => { setGateOpen(true); sfx.door(); }, quick ? 0 : 1200);
     setTimeout(() => {
-      const r = figureEl.current?.getBoundingClientRect();
-      if (!quick && r && r.width > 0) setDissolve({ left: r.left, top: r.top, width: r.width, height: r.height });
+      const el = live.current.chapter === 3 ? shadowEl.current : figureEl.current;
+      const r = el?.getBoundingClientRect();
+      const clip = live.current.chapter === 3 ? shadowEl.current?.parentElement?.getBoundingClientRect().bottom : undefined;
+      if (!quick && r && r.width > 0) setDissolve({ left: r.left, top: r.top, width: r.width, height: r.height, el, clip });
       setGone(true);
-    }, quick ? 0 : 4000);
+    }, quick ? 0 : 3200);
     setTimeout(() => {
       setChoiceShown(true);
       setStatus('The gate is open. Walk through the gate and wake up, or stay behind the desk.');
-    }, quick ? 0 : 6900); // after he has fully come apart
+    }, quick ? 0 : 6100); // after he has fully come apart
   }, []);
 
   const endWith = (how) => {
@@ -476,7 +503,7 @@ export default function Nightmare() {
       const feet = L.floor * v.h + (v.h * 1.25 - L.floor * v.h) * t;
       const cx = ox + g.x;
       const chest = toScreen(cx, feet - H * 0.62);
-      const visible = !l && st !== 'intro' && st !== 'card';
+      const visible = !l && st !== 'intro' && st !== 'card' && ch !== 3; // in the lobby he stands still behind the desk
       const lit = playing && visible && lightOn && Math.hypot(tr.x - chest.x, tr.y - chest.y) < reach + W * 0.22 * c.z;
       if (lit && !g.lit) sfx.breath();
       g.lit = lit;
@@ -534,9 +561,8 @@ export default function Nightmare() {
       localStorage.setItem('room404-visits', String(visits + 1));
       localStorage.setItem('room404-lost', JSON.stringify([address, ...readLost().filter((a) => a !== address)].slice(0, 6)));
     } catch { /* fine */ }
-    if (lightsOn) { openCard(1); say(LIGHTS_ON); return; }
-    live.current.stage = 'tune';
-    setStage('tune');
+    if (lightsOn) { live.current.lights = true; openCard(1); say(LIGHTS_ON); return; }
+    openTune(1);
   };
 
   // Keyboard: arrows move the torch, Enter picks up; A/D look, W/S step. Typing "wake" is a secret.
@@ -593,7 +619,7 @@ export default function Nightmare() {
     }, 22000);
     return () => { clearInterval(wander); if (drift) clearInterval(drift); };
   }, [stage, lights]);
-  useEffect(() => { setStatic(stage === 'play' || stage === 'twist' ? Math.min(1, Math.abs(freq - 404) / 4) : 0); }, [freq, stage]);
+  useEffect(() => { if (stage !== 'tune') setStatic(stage === 'play' || stage === 'twist' ? Math.min(1, Math.abs(freq - 404) / 4) : 0); }, [freq, stage]);
 
   // Each place has its own music; it fades away as you wake.
   useEffect(() => {
@@ -667,15 +693,23 @@ export default function Nightmare() {
             clickBurst={false}
             className="dream__veil"
           />
-          {chapter === 3 && stage !== 'card' && stage !== 'travel' && (
-            // The gate behind the front desk. Morning shows through the bars; the bell opens it.
-            <div className={`gate ${gateOpen ? 'is-open' : ''}`} style={{ left: loc.vanish.x * view.w, top: loc.floor * view.h, height: view.h * 0.22, width: view.h * 0.19 }}>
-              <span className="gate__light" />
-              <span className="gate__leaf gate__leaf--l" />
-              <span className="gate__leaf gate__leaf--r" />
-            </div>
+          {chapter === 3 && stage !== 'card' && stage !== 'travel' && stage !== 'tune' && (
+            <>
+              {/* The brass lift gate behind the front desk, morning behind it; the bell opens it. */}
+              <div className={`gate ${gateOpen ? 'is-open' : ''}`} style={lobby.gate}>
+                <span className="gate__light" />
+                <span className="gate__lattice" />
+              </div>
+              {/* He stands still between the gate and the desk; the desk hides him below the waist. */}
+              {!lights && (
+                <div className="desk-shadow" style={{ left: lobby.shadow.left, top: lobby.shadow.top, width: lobby.shadow.width, height: lobby.shadow.height }}>
+                  <img ref={shadowEl} src="/img/figure.png" alt="" draggable="false" style={{ height: lobby.shadow.H }} />
+                </div>
+              )}
+              <div className={`gate-spill ${gateOpen ? 'is-open' : ''}`} style={{ left: lobby.gate.left - lobby.gate.width * 0.2, top: lobby.desk, width: lobby.gate.width * 1.4, height: view.h - lobby.desk }} />
+            </>
           )}
-          {chapter === 3 && playing && bellGlint && !lights && <span className="glint glint--bell" style={{ left: `${bellSpot.x * 100}%`, top: `${bellSpot.y * 100}%` }} />}
+          {chapter === 3 && playing && bellGlint && !lights && <span className="glint glint--bell" style={{ left: lobby.bell.x, top: lobby.bell.y - 10 }} />}
           <img ref={figureEl} className="figure" src="/img/figure.png" alt="" draggable="false" style={{ height: BASE_H }} />
           {playing && !lights && relicSpots[chapter] && !relics.has(chapter) && (
             <span className="glint" style={{ left: `${relicSpots[chapter].x * 100}%`, top: `${relicSpots[chapter].y * 100}%` }} />
@@ -717,7 +751,7 @@ export default function Nightmare() {
             </button>
           ))}
           {chapter === 3 && (
-            <button type="button" className="bell" style={{ left: `${bellSpot.x * 100}%`, top: `${bellSpot.y * 100}%` }}
+            <button type="button" className="bell" style={{ left: lobby.bell.x, top: lobby.bell.y, '--size': `${lobby.bell.size}px` }}
               tabIndex={lights && playing ? 0 : -1} aria-label="Reception bell: ring it" onClick={(e) => ringBell(e.currentTarget)} disabled={!playing}>
               <BellIcon />
             </button>
@@ -736,7 +770,7 @@ export default function Nightmare() {
       <div ref={nearEl} className="dream__near" aria-hidden="true" />
       <div className={`dream__flash ${flash ? 'is-on' : ''}`} aria-hidden="true" />
 
-      {dissolve && figureEl.current && <Dissolve img={figureEl.current} rect={dissolve} onDone={() => setDissolve(null)} />}
+      {dissolve && <Dissolve img={dissolve.el} rect={dissolve} clip={dissolve.clip} onDone={() => setDissolve(null)} />}
       {stage === 'twist' && choiceShown && (
         <section className="choice" aria-labelledby="choice-title">
           <h2 id="choice-title" className="sr-only">Choose an ending</h2>
@@ -777,7 +811,7 @@ export default function Nightmare() {
         </div>
       )}
 
-      {stage === 'tune' && <Tuner onDone={() => openCard(1)} />}
+      {stage === 'tune' && <Tuner key={chapter} station={STATIONS[chapter]} whisper={WHISPERS[chapter]} onDone={() => openCard(chapter)} />}
       {stage === 'card' && (
         <ChapterCard key={chapter} n={chapter} title={loc.title} place={loc.place} lines={cardLines} onDone={playChapter} />
       )}
@@ -842,7 +876,7 @@ export default function Nightmare() {
             {stage === 'play' && <p className="goal__relics">Story objects: {relics.size} of 3{relics.size === 3 ? '. He will tell you the truth at the desk.' : ''}</p>}
             {!lights && stage === 'play' && (
               <p className="goal__rule">
-                {chapter === 3 ? 'Find the reception bell and ring it. He only moves while your light is off him.' : chapter === 2 ? 'Batteries blink green in the dark. Look around.' : 'It only moves while your light is off it.'}
+                {chapter === 3 ? 'He stands still behind the desk. Find the bell on the desk and ring it.' : chapter === 2 ? 'Batteries blink green in the dark. Look around.' : 'It only moves while your light is off it.'}
               </p>
             )}
             <div className="card__actions">

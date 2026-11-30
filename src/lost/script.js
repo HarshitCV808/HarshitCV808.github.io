@@ -16,6 +16,19 @@ const v = (text, say) => ({ text, say });
 export const lineText = (l) => (typeof l === 'string' ? l : l.text);
 export const lineSay = (l) => (typeof l === 'string' ? l : l.say);
 
+// The lobby, in the photo's own pixels (1600 x 1065): the front desk, the bell on it, the
+// lift gate behind it, and where he stands, still, between the two.
+export const LOBBY = { w: 1600, h: 1065, deskTop: 598, deskL: 600, deskR: 985, gateTop: 432, bell: { x: 812, y: 597 }, shadow: { x: 700, h: 190 } };
+
+// Before each chapter you find his frequency (tenths of a unit) and hear him whisper. In the
+// lobby it is 40.4: the porter's own station.
+export const STATIONS = { 1: 392, 2: 417, 3: 404 };
+export const WHISPERS = {
+  1: 'Find the letters. I only move in the dark.',
+  2: 'The batteries blink green. I am right behind you.',
+  3: 'Ring the bell on the desk. I will open the gate.',
+};
+
 // The full-screen card that opens each chapter: the porter's monologue, typed large.
 export function chapterCard(n, visits, address) {
   if (n === 1) {
@@ -35,9 +48,9 @@ export function chapterCard(n, visits, address) {
     ];
   }
   return [
-    'The lobby. The front desk is still lit, and behind it there is a gate. Behind the gate, it is morning.',
-    'The gate only opens for the reception bell, and someone hid the bell in the dark.',
-    'Find it and ring it. He will hear. Keep your light on him while you look.',
+    'The lobby. Behind the front desk there is a gate, and behind the gate it is morning.',
+    'He is standing behind the desk. He will not move now. He is waiting.',
+    'The bell is on the desk, somewhere in the dark. Find it, and ring it.',
   ];
 }
 
@@ -64,8 +77,8 @@ export const CH3 = {
   hint: 'Still looking? The bell is brass. It catches the light.',
   // The bell rings: he goes back behind the desk and opens the gate.
   twist: [
-    'That is the bell. He heard it. Look, he is going back to the desk.',
-    'He is opening the gate. He has been waiting all this time for somebody to ring.',
+    'That is the bell. He heard it. Look, he is opening the gate.',
+    'He has been waiting all this time for somebody to ring.',
   ],
   // Only if you found all three story objects: the porter admits who he is.
   secret: [
@@ -120,6 +133,7 @@ export function voiceKey(text) {
 export function allSpoken() {
   const out = [];
   for (const n of [1, 2, 3]) for (const visits of [1, 2, 3]) out.push(...chapterCard(n, visits, '/x').map(lineSay));
+  out.push(...Object.values(WHISPERS));
   for (const n of [1, 2, 3]) for (const x of [0.2, 0.8]) for (const y of [0.2, 0.8]) out.push(relicHint(n, x, y));
   out.push(...LETTER_LINES, ...CH2.battery, CH2.fakeout, CH2.back, CH2.done, CH3.hint, ...CH3.twist, ...CH3.secret, CH3.choice, CH3.end, ...CH3.stay, ...CAUGHT, LIGHTS_ON);
   return [...new Set(out)];
