@@ -41,7 +41,7 @@ export default function Tuner({ station: STATION = 404, whisper = '', onDone }) 
     <section className={`tuner ${locked ? 'is-locked' : ''}`} role="dialog" aria-modal="true" aria-labelledby="tuner-title">
       <div className="tuner__inner">
         <h2 id="tuner-title" className="tuner__title">Find his frequency</h2>
-        <p className="tuner__how">He is somewhere in the static. Look for the worn mark, then drag the dial or use the arrow keys.</p>
+        <p className="tuner__how">He is somewhere in the static. Look for the worn mark, then drag the dial{window.matchMedia('(pointer: coarse)').matches ? '' : ' or use the arrow keys'}.</p>
         <div className="tuner__face">
           <p className="tuner__freq" aria-hidden="true">{(f / 10).toFixed(1)}</p>
           <div className="tuner__scale" aria-hidden="true">

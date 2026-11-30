@@ -5,7 +5,8 @@
   position: relative; display: grid; align-items: center; overflow: hidden;
   min-height: calc(100svh - 80px); background: #0e0709; color: var(--fg); isolation: isolate;
 }
-.morning__text { position: relative; z-index: 2; display: grid; align-content: center; gap: 1.15rem; max-width: 40rem; padding: 48px clamp(24px, 4vw, 64px) 56px var(--edge); }
+.morning__text > * { pointer-events: auto; }
+.morning__text { pointer-events: none; /* its padding must not swallow clicks meant for the corridor */ position: relative; z-index: 2; display: grid; align-content: center; gap: 1.15rem; max-width: 40rem; padding: 48px clamp(24px, 4vw, 64px) 56px var(--edge); }
 .morning h1 { font-size: clamp(2.8rem, 6.4vw, 5.2rem); font-weight: 400; letter-spacing: -0.015em; max-width: 12ch; line-height: 0.98; }
 .morning__lead { font-size: clamp(1.1rem, 1.4vw, 1.3rem); max-width: 40ch; }
 .morning__lead strong { color: var(--red); overflow-wrap: anywhere; }

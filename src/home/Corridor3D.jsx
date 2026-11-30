@@ -229,7 +229,7 @@ export default function Corridor3D({ href = '/ghost', woke = false }) {
       }
 
       // Dust drifting through the light.
-      const COUNT = reduced ? 0 : 700;
+      const COUNT = reduced ? 0 : window.matchMedia('(pointer: coarse)').matches ? 350 : 700;
       const dustPos = new Float32Array(COUNT * 3);
       for (let i = 0; i < COUNT; i++) {
         dustPos[i * 3] = (Math.random() - 0.5) * W;

@@ -15,6 +15,7 @@ An entry for the haX.baby 404 Hackathon, **Haunted** world. Every address that d
 | Without JavaScript | the 404 HTML explains the miss, links home, and describes the game |
 | Typo guess | `/regsiter` → "Were you looking for the Guest register?" |
 | Keyboard | arrows move the torch, Enter picks up; "Play with the lights on" is a plain button list |
+| Phones | a layout of their own: one finger is the torch, two fingers drag to look around and pinch to step, a small direction pad as a fallback, the goal folds into a bar |
 | Three languages | the way home in English, हिंदी and Español (picked from the browser language, switchable on the start screen, and in the no-JS 404) |
 | Agents | [`/llms.txt`](https://harshitcv808.github.io/llms.txt) summarises all of this |
 

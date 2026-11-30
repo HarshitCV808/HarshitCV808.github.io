@@ -130,7 +130,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .gate__light {
   position: absolute; inset: 0;
   background: radial-gradient(ellipse at 50% 85%, #fff6e0, #f3dfb6 40%, #c99a55 75%, #4a2c12);
-  opacity: 0.22; transition: opacity 1600ms var(--ease-out) 300ms;
+  opacity: 0; transition: opacity 1600ms var(--ease-out) 300ms; /* no morning until the bell */
 }
 .gate__lattice {
   position: absolute; inset: 0; transform-origin: 0 50%;
@@ -141,9 +141,12 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
     repeating-linear-gradient(56deg, rgb(160 122 62 / 0.95) 0 2px, transparent 2px 24px),
     repeating-linear-gradient(-56deg, rgb(160 122 62 / 0.95) 0 2px, transparent 2px 24px),
     rgb(18 9 12 / 0.55);
-  filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.6));
-  transition: transform 1700ms cubic-bezier(0.55, 0.05, 0.3, 1);
+  filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.6)) brightness(0.28) saturate(0.4); /* dark iron in the background */
+  opacity: 0.55;
+  transition: transform 1700ms cubic-bezier(0.55, 0.05, 0.3, 1) 500ms, filter 500ms ease, opacity 500ms ease;
 }
+/* The bell rings: the brass catches the light first, then the gate folds aside. */
+.gate.is-open .gate__lattice { filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.6)); opacity: 1; }
 .gate.is-open .gate__lattice { transform: scaleX(0.09); }
 .gate.is-open .gate__light { opacity: 1; }
 /* Morning spilling forward over the desk and the floor once the gate is open. */
@@ -410,3 +413,38 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   .memo { animation-name: fade-in; }
 }
 @keyframes fade-in { from { opacity: 0; } }
+
+/* ---------- phones: a design of their own (laptops are unchanged) ---------- */
+@media (pointer: coarse) and (max-width: 760px) {
+  /* The room takes the fingers: one is the torch, two look around. Panels still scroll. */
+  .dream.is-play, .dream.is-twist { touch-action: none; }
+  .hud .panel, .dream__notes { touch-action: pan-y; }
+  /* A small direction pad above the goal bar, as a fallback for the gestures. */
+  .moves { inset: auto 10px calc(96px + env(safe-area-inset-bottom)) auto; width: 124px; height: 124px; }
+  .move, .move--left, .move--right, .move--fwd, .move--back { top: auto; margin: 0; width: 40px; height: 40px; opacity: 0.75; font-size: 12px; }
+  .move--fwd { left: 42px; top: 0; right: auto; }
+  .move--back { left: 42px; top: 84px; right: auto; }
+  .move--left { left: 0; top: 42px; }
+  .move--right { left: 84px; top: 42px; right: auto; }
+  /* The goal is a slim bar at the bottom; Show opens the rest. */
+  .hud { bottom: max(10px, env(safe-area-inset-bottom)); }
+  .goal.is-mini { padding: 10px 12px; gap: 6px; }
+  .goal.is-mini .goal__slots span { width: 24px; height: 30px; font-size: 1.25rem; }
+  .goal.is-mini h2 { font-size: 1.05rem; }
+  /* A tighter radio under the top row. */
+  .radio { top: 62px; padding: 8px 12px; }
+  .radio__who { font-size: 0.85rem; }
+  .radio__line { font-size: 0.98rem; line-height: 1.35; }
+  .radio__nudge { width: 40px; height: 40px; }
+  .tuner { padding: 72px 18px 24px; place-items: start; }
+  .tuner__title { font-size: 2.3rem; }
+  .tuner__dial { height: 56px; margin-top: -70px; }
+  /* The end card and the cord need the room: the radio folds to its header (the voice still plays). */
+  .is-end .radio__line, .is-end .radio__drift { display: none; }
+}
+.gestures {
+  position: absolute; z-index: 8; left: 50%; top: 42%; transform: translateX(-50%);
+  display: grid; gap: 2px; width: min(20rem, calc(100% - 32px)); margin: 0; padding: 12px 16px; text-align: center;
+  background: rgb(18 9 12 / 0.92); border: 1px solid var(--green); border-radius: 4px; color: var(--bone); font-weight: 700;
+  animation: fade-in 400ms var(--ease-out) both;
+}

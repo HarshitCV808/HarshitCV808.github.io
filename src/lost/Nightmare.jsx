@@ -140,13 +140,14 @@ export default function Nightmare() {
   const [charged, setCharged] = useState(() => new Set());
   const [relics, setRelics] = useState(() => new Set());
   const [memo, setMemo] = useState(null);
-  const [goalOpen, setGoalOpen] = useState(true);
+  const [goalOpen, setGoalOpen] = useState(() => !window.matchMedia('(pointer: coarse) and (max-width: 760px)').matches); // phones: a slim bar
   const [ending, setEnding] = useState(null); // take | stay
   const [dissolve, setDissolve] = useState(null);
   const [choiceShown, setChoiceShown] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
   const [gone, setGone] = useState(false); // he has come apart
   const [bellGlint, setBellGlint] = useState(false);
+  const [gestureHint, setGestureHint] = useState(false);
   const [lang, setLang] = useState(pickLang);
   const T = LANGS[lang];
   const [freq, setFreq] = useState(404); // the radio, in tenths: 404 is the porter's station
@@ -227,9 +228,38 @@ export default function Nightmare() {
   }, []);
 
   useEffect(() => {
-    const move = (e) => setTorch(e.clientX, e.clientY, e.pointerType === 'mouse' || e.buttons > 0);
-    const down = (e) => setTorch(e.clientX, e.clientY, true);
-    const up = (e) => { if (e.pointerType !== 'mouse') { setTorch(e.clientX, e.clientY, false); torch.current.offAt = performance.now(); } };
+    // Phones: one finger is the torch; two fingers drag to look around and pinch to step;
+    // a drag that starts at the very edge of the screen looks around too.
+    const touches = new Map();
+    let pan = null; // { x, d } for two fingers, or { x, edge: true } for an edge swipe
+    const span = () => { const [a, b] = [...touches.values()]; return { x: (a.x + b.x) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) }; };
+    const look = (dx, dd = 0) => {
+      const c = cam.current;
+      c.tx += dx;
+      c.step = Math.max(0, Math.min(1, c.step + dd / 260));
+    };
+    const move = (e) => {
+      if (e.pointerType === 'touch' && touches.has(e.pointerId)) {
+        touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pan && touches.size >= 2) { const m = span(); look(m.x - pan.x, m.d - pan.d); pan = m; return; }
+        if (pan?.edge) { look(e.clientX - pan.x); pan.x = e.clientX; return; }
+      }
+      setTorch(e.clientX, e.clientY, e.pointerType === 'mouse' || e.buttons > 0);
+    };
+    const down = (e) => {
+      if (e.pointerType === 'touch') {
+        touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (touches.size === 2) { pan = span(); setTorch(torch.current.x, torch.current.y, false); return; }
+        if (live.current.stage === 'play' && (e.clientX < 24 || e.clientX > window.innerWidth - 24)) { pan = { x: e.clientX, edge: true }; return; }
+      }
+      setTorch(e.clientX, e.clientY, true);
+    };
+    const up = (e) => {
+      touches.delete(e.pointerId);
+      if (touches.size < 2 && !pan?.edge) pan = null;
+      if (!touches.size) pan = null;
+      if (e.pointerType !== 'mouse') { setTorch(e.clientX, e.clientY, false); torch.current.offAt = performance.now(); }
+    };
     const out = (e) => { if (!e.relatedTarget) setTorch(torch.current.x, torch.current.y, false); };
     window.addEventListener('pointermove', move, { passive: true });
     window.addEventListener('pointerdown', down, { passive: true });
@@ -296,7 +326,15 @@ export default function Nightmare() {
     const spot = live.current.relicSpots?.[n];
     if (spot && !live.current.relics.has(n) && !live.current.lights) setTimeout(() => { if (live.current.stage === 'play') say(relicHint(n, spot.x, spot.y)); }, 2500);
     setTimeout(() => goalEl.current?.focus({ preventScroll: true }), 50);
-  }, [visits]);
+    // Phones, first time only: how the fingers work.
+    try {
+      if (coarse && !localStorage.getItem('room404-gestures')) {
+        localStorage.setItem('room404-gestures', '1');
+        setGestureHint(true);
+        setTimeout(() => setGestureHint(false), 6000);
+      }
+    } catch { /* fine */ }
+  }, [visits, coarse]);
 
   // The bell rings: he opens the gate behind the desk, comes apart into embers in front of
   // it, and you choose.
@@ -787,6 +825,11 @@ export default function Nightmare() {
 
       <a className="exit" href="/" aria-label={T.exitLabel} lang={lang}>{T.exit}</a>
 
+      {gestureHint && playing && (
+        <p className="gestures" role="status" onClick={() => setGestureHint(false)}>
+          <span>One finger is your torch.</span><span>Two fingers drag to look around, pinch to step.</span>
+        </p>
+      )}
       {playing && (
         <div className="moves" role="group" aria-label="Move">
           <button type="button" className="move move--left" aria-label="Look left" {...holdProps('left')}>◀</button>
