@@ -18,6 +18,7 @@ function readWake() {
   let relics = 0;
   let endings = [];
   let best = 0;
+  let dates = {};
   try {
     address = sessionStorage.getItem('room404-woke') || '';
     sessionStorage.removeItem('room404-woke');
@@ -27,9 +28,11 @@ function readWake() {
     best = Number(localStorage.getItem('room404-best')) || 0;
     const e = JSON.parse(localStorage.getItem('room404-endings') || '[]');
     endings = Array.isArray(e) ? e : [];
+    const d = JSON.parse(localStorage.getItem('room404-ending-dates') || '{}');
+    dates = d && typeof d === 'object' ? d : {};
   } catch { /* storage blocked: the page works without it */ }
   if (woke) history.replaceState(null, '', '/'); // keep the address bar clean
-  return { woke, address: woke ? address : '', visits, ending, relics, endings, best };
+  return { woke, address: woke ? address : '', visits, ending, relics, endings, best, dates };
 }
 
 // The three ways out of Room 404. Locked ones say how to find them.
@@ -39,19 +42,31 @@ const ENDINGS = [
   { id: 'confession', name: 'The confession', how: 'Find all three things the hotel left behind (they glint), then ring the bell.', done: 'You heard who the porter really is.' },
 ];
 
-// The headline rises word by word out of a blur, once.
-function Rising({ text }) {
+// The headline tunes in letter by letter like the radio, over the space of its final text
+// (so nothing around it moves). Reduced motion gets it at once.
+function Tuned({ text, delay = 0 }) {
+  const [shown, setShown] = useState(() => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? text : text.replace(/\S/g, '·')));
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const glyphs = 'abcdefghijklmnopqrstuvwxyz';
+    let frame = -Math.round(delay / 40);
+    const id = setInterval(() => {
+      frame++;
+      setShown([...text].map((c, i) => (c === ' ' || frame > 4 + i * 0.9 ? c : glyphs[Math.floor(Math.random() * 26)])).join(''));
+      if (frame > 4 + text.length * 0.9) clearInterval(id);
+    }, 40);
+    return () => clearInterval(id);
+  }, [text, delay]);
   return (
-    <h1 className="rise" aria-label={text}>
-      {text.split(' ').map((w, i) => (
-        <span key={i}><span className="rise__w" aria-hidden="true" style={{ '--i': i }}>{w}</span>{' '}</span>
-      ))}
+    <h1 className="tuned" aria-label={text}>
+      <span className="tuned__space" aria-hidden="true">{text}</span>
+      <span className="tuned__live" aria-hidden="true">{shown}</span>
     </h1>
   );
 }
 
 export default function Home() {
-  const { woke, address, visits, ending, relics, endings, best } = useMemo(readWake, []);
+  const { woke, address, visits, ending, relics, endings, best, dates } = useMemo(readWake, []);
   const getLost = () => location.assign(LOST[Math.floor(Math.random() * LOST.length)]);
   const [notes, setNotes] = useState([]);
 
@@ -76,7 +91,7 @@ export default function Home() {
         <Corridor3D woke={woke} />
         <MusicToggle />
         <div className="morning__text">
-          <Rising text={title} />
+          <Tuned text={title} delay={woke ? 1100 : 150} />
           {stayed ? (
             <p className="morning__lead">You stayed on in Room 404{address ? <>, the night you looked for <strong>{address}</strong></> : ''}. Every missing page on this site now crackles on your radio, 40.4.</p>
           ) : woke && address ? (
@@ -130,6 +145,9 @@ export default function Home() {
             const got = endings.includes(e.id);
             return (
               <li key={e.id} className={got ? 'is-found' : ''}>
+                {got
+                  ? <span className="endings__stamp" aria-hidden="true">Found{dates[e.id] ? ` ${new Date(dates[e.id]).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ''}</span>
+                  : <svg className="endings__lock" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>}
                 <h3>{got ? e.name : 'Locked'}</h3>
                 <p>{got ? e.done : e.how}</p>
               </li>
@@ -139,11 +157,20 @@ export default function Home() {
       </section>
 
       <section className="steps" aria-labelledby="steps-title">
-        <h2 id="steps-title">How to wake up from Room 404</h2>
+        <h2 id="steps-title">How it plays</h2>
         <ol>
-          <li><h3>Lights out</h3><p>Your cursor, or your finger, is the only light. The letters of the address you typed are hidden in the dark, along with notes other guests left on the walls.</p></li>
-          <li><h3>Low battery</h3><p>Your torch starts to die. Find spare batteries while something walks toward you, but only while your light is off it.</p></li>
-          <li><h3>Checkout</h3><p>Down in the lobby he stands still behind the front desk. Find the bell on the desk in the dark and ring it, and the gate behind him opens onto morning.</p></li>
+          <li>
+            <img className="steps__still" src="/img/corridor.webp" alt="The dark fourth-floor corridor" loading="lazy" width="1600" height="1067" />
+            <h3>Lights out</h3><p>Your cursor, or your finger, is the only light. Find the letters of the address you typed, hidden in the dark, while he walks toward you whenever your light is off him.</p>
+          </li>
+          <li>
+            <img className="steps__still" src="/img/stairwell.webp" alt="The service stairwell going down" loading="lazy" width="1600" height="1065" />
+            <h3>Low battery</h3><p>Your torch is dying. Find the three spare batteries that blink green on the stairs before the light goes out.</p>
+          </li>
+          <li>
+            <img className="steps__still" src="/img/lobby.webp" alt="The hotel lobby and its front desk" loading="lazy" width="1600" height="1065" />
+            <h3>Checkout</h3><p>Run the maze of dark halls with him hunting you, then ring the bell on the front desk. The gate opens onto morning, and you choose how to leave.</p>
+          </li>
         </ol>
         <div className="steps__try">
           <h3>Addresses to get lost at</h3>

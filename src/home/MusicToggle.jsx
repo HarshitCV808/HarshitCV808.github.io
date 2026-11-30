@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { isOn, setOn, playMusic } from '../lost/sound';
+import { isOn, setOn, playMusic, quietHum } from '../lost/sound';
 
 // Home page music: off until pressed (browsers and the hackathon rules both ask for that).
 export default function MusicToggle() {
@@ -7,6 +7,7 @@ export default function MusicToggle() {
   const toggle = () => {
     playMusic('/music/home.m4a');
     setOn(!on);
+    quietHum();
     setState(!on);
   };
   return (

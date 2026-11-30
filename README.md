@@ -1,6 +1,6 @@
 # Room 404
 
-**Live:** https://harshitcv808.github.io/ · **Get lost:** https://harshitcv808.github.io/ghost
+**Live:** https://harshitcv808.github.io/ · **Get lost:** https://harshitcv808.github.io/ghost · **The story:** [STORY.md](STORY.md)
 
 An entry for the haX.baby 404 Hackathon, **Haunted** world. Every address that doesn't exist on this site drops you into the same nightmare: **Room 404: The Last Broadcast**, a pitch-black hotel in three places you can look around (a corridor, a service stairwell, the lobby), a torch, a night porter on the radio, and something at the far end that only moves while your light is off it.
 

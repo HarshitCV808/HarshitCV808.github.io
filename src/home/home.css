@@ -47,10 +47,10 @@
 /* The CSS door, when there is no WebGL: it keeps the right side of the hero. */
 .corridor > .doorway { left: 50%; }
 
-/* The headline rises word by word out of a blur, once. */
-.rise__w { display: inline-block; animation: rise 900ms var(--ease-out) both; animation-delay: calc(120ms + var(--i) * 70ms); }
-.morning--woke .rise__w { animation-delay: calc(1100ms + var(--i) * 90ms); }
-@keyframes rise { from { opacity: 0; transform: translateY(0.45em); filter: blur(8px); } }
+/* The headline tunes in over the space of its final text, so nothing around it moves. */
+.tuned { position: relative; }
+.tuned__space { visibility: hidden; }
+.tuned__live { position: absolute; inset: 0; }
 
 /* Room 404's door in CSS 3D: ajar on a morning-pale wall, the dithered night corridor
    behind it. Hover or scroll creaks it open; darkness spills onto the floor. */
@@ -111,7 +111,19 @@
 .endings { padding: clamp(48px, 8vh, 88px) var(--edge) 0; display: grid; gap: 1.5rem; }
 .endings h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
 .endings ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.endings li { display: grid; gap: 0.4rem; align-content: start; padding: 20px; border: 1.5px dashed var(--control-line); border-radius: 4px; color: var(--fg-2); }
+.endings li {
+  position: relative; display: grid; gap: 0.4rem; align-content: start; padding: 20px; overflow: hidden;
+  border: 1.5px dashed var(--control-line); border-radius: 4px; color: var(--fg-2);
+  background: url('/img/figure.webp') right -14px bottom -40px / auto 150px no-repeat; /* his faint shape, waiting */
+}
+.endings li:not(.is-found) { background-blend-mode: normal; }
+.endings li:not(.is-found)::before { content: ''; position: absolute; inset: 0; background: rgb(18 9 12 / 0.86); pointer-events: none; }
+.endings li > * { position: relative; }
+.endings__lock { color: var(--fg-2); }
+.endings__stamp {
+  justify-self: start; padding: 3px 10px; border: 2px solid var(--brass); border-radius: 3px; color: var(--brass);
+  font: 400 0.85rem / 1.2 var(--type); text-transform: uppercase; letter-spacing: 0.1em; transform: rotate(-4deg);
+}
 .endings li h3 { font-size: 1.5rem; color: var(--fg-2); }
 .endings li.is-found { border: 1.5px solid var(--brass); background: rgb(212 168 92 / 0.08); color: var(--bone); }
 .endings li.is-found h3 { color: var(--brass); }
@@ -119,7 +131,14 @@
 .steps h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); max-width: 18ch; }
 .steps ol { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; }
 .steps ol > li { counter-increment: step; display: grid; gap: 0.5rem; align-content: start; }
-.steps ol > li::before { content: counter(step); font: 400 3.4rem/1 var(--serif); color: var(--brass); }
+.steps ol > li::before { content: counter(step); font: 400 2.4rem/1 var(--serif); color: var(--brass); order: 2; }
+.steps__still {
+  order: 1; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 3px;
+  border: 1px solid rgb(212 168 92 / 0.45); box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.8);
+  filter: grayscale(1) sepia(0.25) contrast(1.25) brightness(0.62);
+}
+.steps ol > li > h3 { order: 3; }
+.steps ol > li > p { order: 4; }
 .steps h3 { font-size: 1.5rem; }
 .steps ol > li p { color: var(--fg-2); max-width: 34ch; }
 .steps__try { display: grid; gap: 0.6rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
@@ -157,7 +176,6 @@
   .lids { background: #000; animation: lift 300ms ease 100ms both; }
   .lids::before, .lids::after { display: none; }
   .corridor__grade::after { animation: none; }
-  .rise__w { animation: lift-in 300ms ease both; }
   .doorway__leaf, .doorway__spill, .doorway__room { transition: none; }
   .steps__try a { transition-property: border-color; }
 }

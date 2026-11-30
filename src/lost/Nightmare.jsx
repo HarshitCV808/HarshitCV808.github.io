@@ -753,6 +753,10 @@ export default function Nightmare() {
       got.add(live.current.ending === 'stay' ? 'stayed' : 'woke');
       if (live.current.relics.size === 3) got.add('confession');
       localStorage.setItem('room404-endings', JSON.stringify([...got]));
+      // When each ending was first found, for the stamps on the home page.
+      const when = JSON.parse(localStorage.getItem('room404-ending-dates') || '{}') || {};
+      for (const id of got) if (!when[id]) when[id] = new Date().toISOString();
+      localStorage.setItem('room404-ending-dates', JSON.stringify(when));
     } catch { /* fine */ }
     const home = '/?woke=1';
     if (reduced()) { setTimeout(() => window.location.assign(home), 350); return; }

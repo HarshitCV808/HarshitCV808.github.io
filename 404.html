@@ -19,7 +19,7 @@
     <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/img/corridor.webp" as="image" type="image/webp" crossorigin />
     <!-- If this browser can run the game, don't paint the no-JavaScript text first (it would jump when the game replaces it). -->
-    <script>if ('noModule' in HTMLScriptElement.prototype) document.documentElement.classList.add('js');</script>
+    <script>if ('noModule' in HTMLScriptElement.prototype) { var d = document.documentElement; d.classList.add('js'); setTimeout(function () { if (document.querySelector('#root > .static')) d.classList.remove('js'); }, 4000); }</script>
     <style>
       /* Shown before (and without) JavaScript: what broke, the way home, and what the game is. */
       body { margin: 0; background: #12090c; color: #f1e6d6; font: 400 17px/1.55 system-ui, sans-serif; }

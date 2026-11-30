@@ -46,6 +46,8 @@ function noise(seconds) {
 }
 
 export function isOn() { return on; }
+// The home page plays only its music: the hotel's hum belongs to the game.
+export function quietHum() { if (hum && ctx) { hum.buzzGain.gain.value = 0; hum.toneGain.gain.value = 0; } }
 
 // A locked phone suspends audio; the next touch wakes it.
 if (typeof window !== 'undefined') window.addEventListener('pointerdown', () => { if (on && ctx?.state === 'suspended') ctx.resume(); }, { passive: true });
