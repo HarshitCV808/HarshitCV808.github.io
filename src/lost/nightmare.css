@@ -281,6 +281,16 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .maze__skip { position: absolute; z-index: 1; left: 50%; bottom: 16px; transform: translateX(-50%); min-height: 40px; font-size: 0.95rem; }
 .card__shared { margin: 0; align-self: center; color: var(--green); font-weight: 700; }
 .card__shared:empty { display: none; }
+/* Off-screen pointers: something you still need is that way. */
+.edge {
+  position: absolute; z-index: 4; top: 50%; width: 34px; height: 64px; margin-top: -32px; display: grid; place-items: center;
+  color: var(--green); font: 700 2rem / 1 var(--sans); pointer-events: none; opacity: 0;
+  text-shadow: 0 0 12px rgb(157 255 122 / 0.8); transition: opacity 300ms ease;
+}
+.edge--left { left: 2px; background: linear-gradient(90deg, rgb(157 255 122 / 0.22), transparent); }
+.edge--right { right: 2px; background: linear-gradient(270deg, rgb(157 255 122 / 0.22), transparent); }
+.edge.is-on { opacity: 0.9; animation: edge-pulse 1.6s ease-in-out infinite; }
+@keyframes edge-pulse { 50% { opacity: 0.35; } }
 /* A story object, read in the torchlight. */
 .memo {
   position: absolute; z-index: 7; top: 50%; left: 50%; transform: translate(-50%, -50%);
@@ -446,7 +456,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   .is-waking .dream__lids { background: #000; animation: fade-in 300ms ease both; }
   .radio__rec, .radio__caret { animation: none; }
   .dream__flash { display: none; }
-  .beacons span, .glint { animation: none; opacity: 0.6; }
+  .beacons span, .glint, .edge.is-on { animation: none; opacity: 0.6; }
   .glint--letter { animation: letter-glow 10s steps(1) var(--d) infinite; }
   .gate__lattice, .gate__light, .gate-spill { transition: none; }
   .memo { animation-name: fade-in; }

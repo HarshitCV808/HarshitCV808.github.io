@@ -52,7 +52,7 @@ function About() {
           <li>Fonts: IM Fell English (headings) and Atkinson Hyperlegible Next (text), SIL Open Font License; Special Elite (the porter's typewriter), Apache License 2.0. All self-hosted.</li>
           <li>Music: home, <a href="https://commons.wikimedia.org/wiki/File:Three_O%27clock_In_The_Morning.ogg">“Three O’Clock in the Morning”</a> by Paul Whiteman &amp; His Orchestra (1922, public domain in the US). Game, CC0 from OpenGameArt: <a href="https://opengameart.org/content/abandoned-passages-horror-ambience-loop">Abandoned Passages</a> and <a href="https://opengameart.org/content/a-lurking-evil-horror-ambience">A Lurking Evil</a> by congusbongus, <a href="https://opengameart.org/content/sadness">Sadness</a> by Kistol.</li>
           <li>Missing posters: photos of the team, Mufaddal, Anant and Harshit, used with their consent.</li>
-          <li><a href="https://threejs.org">three.js</a> (MIT): the 3D hotel corridor on the home page and the 3D key.</li>
+          <li><a href="https://threejs.org">three.js</a> (MIT): the 3D hotel corridor on the home page.</li>
           <li>Built with React and Vite. Sound effects are synthesised in the browser. The porter's voice is the macOS system voice Daniel, recorded line by line and played through a live radio effect.</li>
         </ul>
 

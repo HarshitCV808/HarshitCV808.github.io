@@ -67,7 +67,8 @@ export default function Tuner({ station: STATION = 404, whisper = '', onDone }) 
       if (steps) { drag.acc -= steps * DEG_PER_STEP; turnRef.current(steps); }
     };
     const up = () => { drag = null; };
-    const wheel = (e) => { e.preventDefault(); turnRef.current(e.deltaY > 0 ? -1 : 1); };
+    let acc = 0;
+    const wheel = (e) => { e.preventDefault(); acc += e.deltaY; while (Math.abs(acc) >= 40) { turnRef.current(acc > 0 ? -1 : 1); acc -= Math.sign(acc) * 40; } }; // trackpads send many small deltas
     el.addEventListener('pointerdown', down);
     el.addEventListener('pointermove', move);
     el.addEventListener('pointerup', up);

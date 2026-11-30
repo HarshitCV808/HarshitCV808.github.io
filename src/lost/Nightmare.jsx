@@ -176,6 +176,8 @@ export default function Nightmare() {
   const figureEl = useRef(null);
   const shadowEl = useRef(null); // the still figure behind the lobby desk
   const nearEl = useRef(null);
+  const edgeL = useRef(null);
+  const edgeR = useRef(null);
   const goalEl = useRef(null);
   const wakeBtn = useRef(null);
   const torch = useRef({ x: window.innerWidth / 2, y: window.innerHeight * 0.55, on: false });
@@ -184,7 +186,7 @@ export default function Nightmare() {
   const cam = useRef({ tx: 0, ty: 0, z: LOOK_ZOOM, step: 0, left: false, right: false, fwd: false, back: false });
   const caughtN = useRef(0);
   const live = useRef({});
-  live.current = { ...live.current, stage, chapter, found, charged, relics, lights, gentle, view, radius, ending, relicSpots, posters };
+  live.current = { ...live.current, stage, chapter, found, charged, relics, lights, gentle, view, radius, ending, relicSpots, posters, letterSpots, batterySpots };
   const typed = useRef('');
 
   // cut: drop lines still waiting (the current one still finishes), for moments that change the story.
@@ -391,7 +393,7 @@ export default function Nightmare() {
     // Your time, from Start to the choice; the best one is kept in this browser.
     const took = Math.round((performance.now() - (live.current.startedAt || performance.now())) / 1000);
     setTook(took);
-    try { const best = Number(localStorage.getItem('room404-best')) || 0; if (!best || took < best) localStorage.setItem('room404-best', String(took)); } catch { /* fine */ }
+    try { const best = Number(localStorage.getItem('room404-best')) || 0; if (!live.current.skipped && (!best || took < best)) localStorage.setItem('room404-best', String(took)); } catch { /* fine */ }
     setEnding(how);
     live.current.stage = 'end';
     setStage('end');
@@ -404,7 +406,7 @@ export default function Nightmare() {
     try {
       if (navigator.share) await navigator.share({ title: 'Room 404', text, url });
       else { await navigator.clipboard.writeText(`${text} ${url}`); setShared('Copied. Paste it anywhere.'); }
-    } catch { /* the share sheet was closed */ }
+    } catch (err) { if (err?.name !== 'AbortError') setShared(`${text} ${url}`); } // no share sheet or clipboard: show it to copy by hand
   };
   const stay = () => endWith('stay');
 
@@ -638,6 +640,23 @@ export default function Nightmare() {
         el.style.transform = `translate(${cx - W / 2 + tremble}px, ${feet - H - bob}px) rotate(${sway}deg) scale(${H / BASE_H})`;
         el.classList.toggle('is-lit', lit);
       }
+      // Something you still need is off-screen: a green arrow glows at that edge.
+      if (edgeL.current && edgeR.current) {
+        let left = false;
+        let right = false;
+        if (playing && (ch === 1 || ch === 2)) {
+          const spots = ch === 1 ? live.current.letterSpots : live.current.batterySpots;
+          const got = ch === 1 ? f : live.current.charged;
+          spots?.forEach((sp, i) => {
+            if (got.has(i)) return;
+            const x = toScreen(sp.x * v.w, sp.y * v.h).x;
+            if (x < 8) left = true;
+            if (x > v.w - 8) right = true;
+          });
+        }
+        edgeL.current.classList.toggle('is-on', left);
+        edgeR.current.classList.toggle('is-on', right);
+      }
       if (nearEl.current) nearEl.current.style.opacity = playing && !l ? Math.max(0, (g.d - 0.35) * 1.5).toFixed(3) : '0';
       raf = requestAnimationFrame(tick);
     };
@@ -866,6 +885,8 @@ export default function Nightmare() {
       </div>
 
       <div ref={nearEl} className="dream__near" aria-hidden="true" />
+      <span ref={edgeL} className="edge edge--left" aria-hidden="true">‹</span>
+      <span ref={edgeR} className="edge edge--right" aria-hidden="true">›</span>
       <div className={`dream__flash ${flash ? 'is-on' : ''}`} aria-hidden="true" />
 
       {dissolve && <Dissolve img={dissolve.el} rect={dissolve} clip={dissolve.clip} onDone={() => setDissolve(null)} />}
@@ -916,7 +937,7 @@ export default function Nightmare() {
         </div>
       )}
 
-      {stage === 'maze' && <Maze seed={seed} gentle={gentle} onDone={() => { live.current.mazeDone = true; playChapter(); }} />}
+      {stage === 'maze' && <Maze seed={seed} gentle={gentle} onSkip={() => { live.current.skipped = true; }} onDone={() => { if (live.current.mazeDone) return; live.current.mazeDone = true; playChapter(); }} />}
       {stage === 'tune' && <Tuner key={chapter} station={STATIONS[chapter]} whisper={WHISPERS[chapter]} onDone={() => openCard(chapter)} />}
       {stage === 'card' && (
         <ChapterCard key={chapter} n={chapter} title={loc.title} place={loc.place} lines={cardLines} onDone={playChapter} />

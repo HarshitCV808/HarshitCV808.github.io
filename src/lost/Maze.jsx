@@ -62,7 +62,7 @@ function stepToward(walls, sx, sy, tx, ty) {
   return prev.get(key(sx, sy)) || [sx, sy];
 }
 
-export default function Maze({ seed, gentle, onCaught, onDone }) {
+export default function Maze({ seed, gentle, onCaught, onSkip, onDone }) {
   const canvas = useRef(null);
   const [hint, setHint] = useState(true);
   const done = useRef(onDone);
@@ -99,7 +99,7 @@ export default function Maze({ seed, gentle, onCaught, onDone }) {
       el.width = Math.round(w * dpr);
       el.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      cell = Math.floor(Math.min((w - 24) / cols, (h - 150) / rows));
+      cell = Math.max(8, Math.floor(Math.min((w - 24) / cols, (h - 150) / rows)));
       ox = Math.round((w - cell * cols) / 2);
       oy = Math.round((h - cell * rows) / 2 + 30);
     };
@@ -193,7 +193,7 @@ export default function Maze({ seed, gentle, onCaught, onDone }) {
         ctx.fillStyle = v;
         ctx.fillRect(0, 0, W, H);
       }
-      if (now - lunge < 260) { ctx.fillStyle = `rgba(241, 230, 214, ${0.8 * (1 - (now - lunge) / 260)})`; ctx.fillRect(0, 0, W, H); }
+      if (!gentle && !reduced() && now - lunge < 260) { ctx.fillStyle = `rgba(241, 230, 214, ${0.8 * (1 - (now - lunge) / 260)})`; ctx.fillRect(0, 0, W, H); }
       // The joystick under the finger.
       if (stick.on) {
         ctx.strokeStyle = 'rgba(241, 230, 214, 0.35)';
@@ -224,7 +224,7 @@ export default function Maze({ seed, gentle, onCaught, onDone }) {
       }
       const cx = Math.floor(me.x);
       const cy = Math.floor(me.y);
-      if (junction(cx, cy)) me.check = { x: cx + 0.5, y: cy + 0.5 };
+      if (junction(cx, cy) && Math.hypot(cx + 0.5 - (cols - 1.5), cy) > 3) me.check = { x: cx + 0.5, y: cy + 0.5 }; // never respawn next to him
       if (cx === goal.x && cy === goal.y && !finished) {
         finished = true;
         sfx.pickup();
@@ -267,16 +267,17 @@ export default function Maze({ seed, gentle, onCaught, onDone }) {
     raf = requestAnimationFrame(tick);
 
     const KEY = { ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down', ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right' };
-    const kd = (e) => { const k = KEY[e.key]; if (k) { e.preventDefault(); keys.add(k); setHint(false); } };
+    const kd = (e) => { if (e.target.closest?.('input, select, textarea')) return; const k = KEY[e.key]; if (k) { e.preventDefault(); keys.add(k); setHint(false); } };
     const ku = (e) => { const k = KEY[e.key]; if (k) keys.delete(k); };
     const pd = (e) => {
-      if (e.target !== el) return;
+      if (e.target !== el || stick.on) return; // one finger drives the stick
+      stick.id = e.pointerId;
       el.setPointerCapture(e.pointerId);
       Object.assign(stick, { on: true, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0 });
       setHint(false);
     };
     const pm = (e) => {
-      if (!stick.on) return;
+      if (!stick.on || e.pointerId !== stick.id) return;
       const dx = e.clientX - stick.x0;
       const dy = e.clientY - stick.y0;
       const d = Math.hypot(dx, dy);
@@ -284,9 +285,11 @@ export default function Maze({ seed, gentle, onCaught, onDone }) {
       stick.dx = dx * k;
       stick.dy = dy * k;
     };
-    const pu = () => Object.assign(stick, { on: false, dx: 0, dy: 0 });
+    const pu = (e) => { if (e.pointerId === stick.id) Object.assign(stick, { on: false, dx: 0, dy: 0 }); };
+    const blur = () => keys.clear(); // a key held while switching apps never gets its keyup
     window.addEventListener('keydown', kd);
     window.addEventListener('keyup', ku);
+    window.addEventListener('blur', blur);
     el.addEventListener('pointerdown', pd);
     el.addEventListener('pointermove', pm);
     el.addEventListener('pointerup', pu);
@@ -296,6 +299,7 @@ export default function Maze({ seed, gentle, onCaught, onDone }) {
       window.removeEventListener('resize', size);
       window.removeEventListener('keydown', kd);
       window.removeEventListener('keyup', ku);
+      window.removeEventListener('blur', blur);
       el.removeEventListener('pointerdown', pd);
       el.removeEventListener('pointermove', pm);
       el.removeEventListener('pointerup', pu);
@@ -308,7 +312,7 @@ export default function Maze({ seed, gentle, onCaught, onDone }) {
       <h2 id="maze-title" className="maze__title">Find the front desk</h2>
       <canvas ref={canvas} className="maze__map" role="img" aria-label="A dark maze of hotel corridors. You are the green light, top left; the front desk glows at the bottom right. He is hunting you." />
       {hint && <p className="maze__hint">{window.matchMedia('(pointer: coarse)').matches ? 'Touch and drag anywhere to move.' : 'Arrow keys or WASD to move.'} The desk glows at the far end.</p>}
-      <button type="button" className="btn maze__skip" onClick={() => done.current()}>Skip the maze</button>
+      <button type="button" className="btn maze__skip" onClick={() => { onSkip?.(); done.current(); }}>Skip the maze</button>
     </section>
   );
 }
