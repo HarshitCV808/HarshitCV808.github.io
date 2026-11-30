@@ -48,7 +48,7 @@ export default function Door({ href = '/ghost' }) {
             linger={0.8}
             clickBurst={false}
           />
-          <img className="doorway__him" src="/img/figure.png" alt="" />
+          <img className="doorway__him" src="/img/figure.webp" alt="" />
         </div>
         <span className="doorway__leaf" aria-hidden="true">
           <span className="doorway__panel" />

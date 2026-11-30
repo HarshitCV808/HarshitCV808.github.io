@@ -17,7 +17,7 @@ import { LOCATIONS, LOBBY, STATIONS, WHISPERS, MISSING, chapterCard, LETTER_LINE
 import { sfx, setOn, hush, playMusic, setStatic } from './sound';
 import './nightmare.css';
 
-const FIGURE = { w: 700, h: 1050 }; // figure.png
+const FIGURE = { w: 700, h: 1050 }; // figure.webp
 const BASE_H = 1000; // the figure's drawn height before scaling
 const REACH_SECONDS = 46; // seconds of darkness for it to walk the whole way in chapter 1
 const SPEEDUP = 0.94; // each letter found makes it 6% quicker
@@ -808,14 +808,14 @@ export default function Nightmare() {
               {/* He stands still between the gate and the desk; the desk hides him below the waist. */}
               {!lights && (
                 <div className="desk-shadow" style={{ left: lobby.shadow.left, top: lobby.shadow.top, width: lobby.shadow.width, height: lobby.shadow.height }}>
-                  <img ref={shadowEl} src="/img/figure.png" alt="" draggable="false" style={{ height: lobby.shadow.H }} />
+                  <img ref={shadowEl} src="/img/figure.webp" alt="" draggable="false" style={{ height: lobby.shadow.H }} />
                 </div>
               )}
               <div className={`gate-spill ${gateOpen ? 'is-open' : ''}`} style={{ left: lobby.gate.left - lobby.gate.width * 0.2, top: lobby.desk, width: lobby.gate.width * 1.4, height: view.h - lobby.desk }} />
             </>
           )}
           {chapter === 3 && playing && bellGlint && !lights && <span className="glint glint--bell" style={{ left: lobby.bell.x, top: lobby.bell.y - 10 }} />}
-          <img ref={figureEl} className="figure" src="/img/figure.png" alt="" draggable="false" style={{ height: BASE_H }} />
+          <img ref={figureEl} className="figure" src="/img/figure.webp" alt="" draggable="false" style={{ height: BASE_H }} />
           {playing && !lights && relicSpots[chapter] && !relics.has(chapter) && (
             <span className="glint" style={{ left: `${relicSpots[chapter].x * 100}%`, top: `${relicSpots[chapter].y * 100}%` }} />
           )}
