@@ -81,6 +81,7 @@ export default function Maze({ seed, gentle, onCaught, onSkip, onDone }) {
     const me = { x: 0.5, y: 0.5, check: { x: 0.5, y: 0.5 } };
     const him = { x: cols - 1.5, y: 0.5, path: null };
     const keys = new Set();
+    window.__room404Maze = { walls, me, goal }; // read-only view of the maze, used to record the demo video
     const stick = { on: false, x0: 0, y0: 0, dx: 0, dy: 0 };
     let cell = 40;
     let ox = 0;

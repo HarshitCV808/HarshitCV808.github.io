@@ -4,6 +4,38 @@
 
 An entry for the haX.baby 404 Hackathon, **Haunted** world. Every address that doesn't exist on this site drops you into the same nightmare: **Room 404: The Last Broadcast**, a pitch-black hotel in three places you can look around (a corridor, a service stairwell, the lobby), a torch, a night porter on the radio, and something at the far end that only moves while your light is off it.
 
+## How to play
+
+Open any page that doesn't exist, for example **https://harshitcv808.github.io/ghost**. About four minutes, three floors.
+
+**The goal of each floor**
+
+| Floor | What you do |
+|---|---|
+| Before each floor | Tune the radio. Turn the knob until the green signal meter fills and his whisper comes through. Nothing marks the right frequency. |
+| 1. The corridor | Find the letters of the address you typed. They only show inside your torchlight, and each one glows faintly every 10 seconds. |
+| 2. The stairwell | Your torch is dying. Find the three spare batteries; they blink green in the dark. |
+| 3. The lobby | Run the maze of dark halls to the front desk (it glows at the far end). Then ring the bell on the desk and the gate opens. Choose: walk through it, or stay behind the desk. |
+
+**The one rule:** the shadow only moves while your light is off him. Keep him in your torch and he freezes. If he reaches you, there's a short scare and you're straight back in (tick **Gentle mode** on the start screen for no scares).
+
+**Controls**
+
+| | Laptop | Phone |
+|---|---|---|
+| Torch | Move the mouse (or the arrow keys) | Touch and drag one finger |
+| Pick something up | Click it while it's in your light (or Enter) | Tap it while it's in your light |
+| Look left and right | Push the cursor to the screen edge, or A / D | Drag with two fingers |
+| Step forward and back | W / S | Pinch with two fingers |
+| Tune the radio | Drag round the knob, scroll, arrow keys, or − and + | Drag round the knob, or − and + |
+| Run the maze | Arrow keys or W A S D | Touch and drag anywhere (a joystick appears under your finger) |
+| Retune when the signal drifts | The radio's ◂ ▸ buttons, or [ and ] | The radio's ◂ ▸ buttons |
+| Hide a panel | Hide on the goal panel or the radio | Same |
+
+A green arrow at the edge of the screen means something you still need is that way. **Exit** (top left), **Wake up at home** and **Go back** leave the game at any moment. Sound is off until you choose **Start with sound** or the speaker button.
+
+**Things to find:** three story objects (one per floor, they glint amber; find all three and the porter tells you who he really is), three missing posters pinned to the walls, the guest book notes scrawled on the corridor walls, and one secret word.
+
 ## For judges
 
 | Check | How |
@@ -29,14 +61,9 @@ An entry for the haX.baby 404 Hackathon, **Haunted** world. Every address that d
 | Delight & interaction (15) | Tuning the dial to 40.4, the torch, the spoken porter on a live radio effect, the hyperspace tunnel, ringing the reception bell, the gate opening onto morning, embers, the 3D corridor home page, the light cord |
 | Accessibility & performance (15) | Keyboard play end to end, gentle mode, reduced motion, screen-reader status lines, sound off until chosen, offline, heavy parts (three.js, voice, music) loaded only when needed |
 
-### A 60-second demo (to record)
+### The demo video
 
-1. 0–8 s: home page, the 3D corridor; move the cursor, press **Music off** to hear the 1922 waltz.
-2. 8–14 s: open DevTools → Network → Doc, type `/deep/lost/page`: status **404**.
-3. 14–22 s: on the start screen show the language switch (हिंदी, Español), then **Start with sound** and tune the dial to 40.4.
-4. 22–38 s: torch the corridor, pick up two letters, let him get close, light him up; show **Tab** reaching Wake up at home.
-5. 38–50 s: skip ahead (type `wake` in chapter 3 or play through): ring the reception bell, the gate opens, he comes apart into embers.
-6. 50–60 s: choose **Walk through the gate**, the tunnel, and the home page epilogue with **Endings found**.
+A 75-second play-through (recorded from the site with its music under it) is linked from our haX.baby submission: home page, a real 404, tuning the radio, all three floors including the maze, the bell and the gate, and waking up.
 
 ## The story
 
