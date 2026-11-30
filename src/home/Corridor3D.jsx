@@ -90,14 +90,15 @@ export default function Corridor3D({ href = '/ghost', woke = false }) {
       try {
         THREE = await import('three');
         const probe = document.createElement('canvas');
-        if (!probe.getContext('webgl2') && !probe.getContext('webgl')) throw new Error('no webgl');
+        if (!probe.getContext('webgl2')) throw new Error('no webgl2'); // three.js needs WebGL2
       } catch { if (!disposed) setFailed(true); return; }
       if (disposed || !host.current) return;
       const el = host.current;
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       await document.fonts?.ready;
 
-      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      let renderer;
+      try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch { if (!disposed) setFailed(true); return; }
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = woke ? 1.35 : 1.05;
@@ -360,7 +361,7 @@ export default function Corridor3D({ href = '/ghost', woke = false }) {
   if (failed) return <Door href={href} />;
   return (
     <div className="corridor">
-      <div ref={host} className="corridor__gl" aria-hidden="true" onClick={(e) => enter(e)} />
+      <div ref={host} className="corridor__gl" aria-hidden="true" onClick={(e) => { enter(e); if (!e.defaultPrevented && !walking) window.location.assign(href); }} />
       <div className="corridor__grade" aria-hidden="true" />
       <a className="corridor__go" href={href} onClick={enter}>Walk to Room 404</a>
       {walking && createPortal(<Tunnel tint="red" duration={2200} delay={1500} className="tunnel--page" onDone={() => window.location.assign(href)} />, document.body)}

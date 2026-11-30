@@ -47,6 +47,9 @@ function noise(seconds) {
 
 export function isOn() { return on; }
 
+// A locked phone suspends audio; the next touch wakes it.
+if (typeof window !== 'undefined') window.addEventListener('pointerdown', () => { if (on && ctx?.state === 'suspended') ctx.resume(); }, { passive: true });
+
 export function setOn(next) {
   on = next;
   if (!on) hush();
@@ -57,6 +60,25 @@ export function setOn(next) {
   master.gain.setTargetAtTime(on ? 0.9 : 0, ctx.currentTime, 0.15);
   if (on) playMusic(wanted);
   else if (music) { const m = music; music = null; setTimeout(() => m.stop(), 400); }
+}
+
+// Radio static between stations (the tuning dial, and the carrier drifting off 40.4). 0..1.
+let hiss = null;
+export function setStatic(level) {
+  if (!ctx) return;
+  if (!hiss) {
+    const n = noise(2);
+    n.loop = true;
+    const f = ctx.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = 1900;
+    f.Q.value = 0.5;
+    hiss = ctx.createGain();
+    hiss.gain.value = 0;
+    n.connect(f).connect(hiss).connect(master);
+    n.start();
+  }
+  hiss.gain.setTargetAtTime(Math.max(0, Math.min(1, level)) * 0.2, ctx.currentTime, 0.08);
 }
 
 // Background music: one recorded, looping track per place (CC0 / public domain, see README), quiet under
@@ -137,6 +159,23 @@ export const sfx = {
       o.connect(g).connect(master);
       o.start(t);
       o.stop(t + 0.06);
+    });
+  },
+  // The reception bell: a bright brass ding with a long ring.
+  bell() {
+    if (!on) return;
+    [[1568, 0.12], [3136, 0.05], [4704, 0.03], [2350, 0.04]].forEach(([hz, peak]) => {
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = hz;
+      const g = ctx.createGain();
+      const t = ctx.currentTime;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(peak, t + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
+      o.connect(g).connect(master);
+      o.start(t);
+      o.stop(t + 2.7);
     });
   },
   // The key: a low, warm two-note chime.
@@ -382,9 +421,11 @@ export function speak(text) {
       src.start();
     })().catch(() => { if (current === me) fallback(text, resolve); else resolve(); });
   });
-  speaking = p;
-  p.then(() => { if (speaking === p) speaking = null; });
-  return p;
+  // Never wait forever: a phone lock or the fallback voice can swallow the 'ended' event.
+  const capped = Promise.race([p, new Promise((r) => setTimeout(r, 4000 + text.length * 95))]);
+  speaking = capped;
+  capped.then(() => { if (speaking === capped) speaking = null; });
+  return capped;
 }
 
 export function hush() {

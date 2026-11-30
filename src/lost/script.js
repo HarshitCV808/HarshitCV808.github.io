@@ -35,9 +35,9 @@ export function chapterCard(n, visits, address) {
     ];
   }
   return [
-    'The lobby. The front desk is still lit. The way out is right behind it.',
-    'He is standing in front of the desk. He has been standing there for a long time.',
-    'Walk to him. Keep your light on him and you move forward. Lose him, and he comes to you.',
+    'The lobby. The front desk is still lit, and behind it there is a gate. Behind the gate, it is morning.',
+    'The gate only opens for the reception bell, and someone hid the bell in the dark.',
+    'Find it and ring it. He will hear. Keep your light on him while you look.',
   ];
 }
 
@@ -61,22 +61,22 @@ export const CH2 = {
 };
 
 export const CH3 = {
-  halfway: 'He is not reaching for you. Look. He is holding something.',
-  near: 'Nearly there. Do not drop the light.',
+  hint: 'Still looking? The bell is brass. It catches the light.',
+  // The bell rings: he goes back behind the desk and opens the gate.
   twist: [
-    'It is the key to Room 404. He has been trying to give it to every guest.',
-    'Nobody ever stayed long enough to take it. You did.',
+    'That is the bell. He heard it. Look, he is going back to the desk.',
+    'He is opening the gate. He has been waiting all this time for somebody to ring.',
   ],
   // Only if you found all three story objects: the porter admits who he is.
   secret: [
     'You read my logbook. So you know.',
     'The man at the desk and the voice on this radio are the same guest. Me. I could not speak down there, so I learned to talk people out from up here.',
   ],
-  choice: 'Now you choose. Take the key, and wake up. Or stay, and keep this radio on for the next one who gets lost.',
+  choice: 'Now you choose. Walk through the gate, and wake up. Or stay behind the desk, and keep this radio on for the next one who gets lost.',
   end: 'Leave something on the wall for the next one who gets lost. Then wake up. This is the night porter, signing off from 40.4.',
   stay: [
-    'You would stay? Then the radio is yours. 40.4. Keep it on.',
-    'When the next one comes, tell them what I told you. Light him up. Find the letters. Take the key.',
+    'You would stay? Then the desk and the radio are yours. 40.4. Keep it on.',
+    'When the next one comes, tell them what I told you. Light him up. Find the letters. Ring the bell.',
     'Thank you. I think I can check out now.',
   ],
 };
@@ -85,7 +85,7 @@ export const CH3 = {
 export const RELICS = {
   1: { name: 'A key card', text: 'A key card for Room 404. Checked in: 23:47. Checked out: left blank. On the back, in pencil: “still looking”. The handwriting is neat, like a porter’s.' },
   2: { name: 'A torn slip', text: 'Half a checkout slip from the front desk: “Guest asked for a page that is not on any floor. Sent him down the service stairs. He did not come back up.” The signature is torn away. The room number is 404.' },
-  3: { name: 'The logbook', text: 'The night porter’s logbook, last page: “Checked in 23:47, looking for a page. Never found it. I cannot speak down there, so I talk to them up here. If anyone gets this far, let me give them the key.”' },
+  3: { name: 'The logbook', text: 'The night porter’s logbook, last page: “Checked in 23:47, looking for a page. Never found it. I cannot speak down there, so I talk to them up here. If anyone rings the bell, I will open the gate for them.”' },
 };
 
 // When you arrive somewhere, the porter tells you roughly where its story object is.
@@ -121,6 +121,6 @@ export function allSpoken() {
   const out = [];
   for (const n of [1, 2, 3]) for (const visits of [1, 2, 3]) out.push(...chapterCard(n, visits, '/x').map(lineSay));
   for (const n of [1, 2, 3]) for (const x of [0.2, 0.8]) for (const y of [0.2, 0.8]) out.push(relicHint(n, x, y));
-  out.push(...LETTER_LINES, ...CH2.battery, CH2.fakeout, CH2.back, CH2.done, CH3.halfway, CH3.near, ...CH3.twist, ...CH3.secret, CH3.choice, CH3.end, ...CH3.stay, ...CAUGHT, LIGHTS_ON);
+  out.push(...LETTER_LINES, ...CH2.battery, CH2.fakeout, CH2.back, CH2.done, CH3.hint, ...CH3.twist, ...CH3.secret, CH3.choice, CH3.end, ...CH3.stay, ...CAUGHT, LIGHTS_ON);
   return [...new Set(out)];
 }

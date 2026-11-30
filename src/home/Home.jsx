@@ -12,7 +12,6 @@ function readWake() {
   const params = new URLSearchParams(location.search);
   const woke = params.get('woke') === '1';
   let address = '';
-  let key = false;
   let visits = 0;
   let ending = 'take';
   let relics = 0;
@@ -20,21 +19,21 @@ function readWake() {
   try {
     address = sessionStorage.getItem('room404-woke') || '';
     sessionStorage.removeItem('room404-woke');
-    key = localStorage.getItem('room404-key') === '404';
     visits = Number(localStorage.getItem('room404-visits')) || 0;
     ending = localStorage.getItem('room404-ending') || 'take';
     relics = Number(localStorage.getItem('room404-relics')) || 0;
-    endings = JSON.parse(localStorage.getItem('room404-endings') || '[]');
+    const e = JSON.parse(localStorage.getItem('room404-endings') || '[]');
+    endings = Array.isArray(e) ? e : [];
   } catch { /* storage blocked: the page works without it */ }
   if (woke) history.replaceState(null, '', '/'); // keep the address bar clean
-  return { woke, address: woke ? address : '', key, visits, ending, relics, endings };
+  return { woke, address: woke ? address : '', visits, ending, relics, endings };
 }
 
 // The three ways out of Room 404. Locked ones say how to find them.
 const ENDINGS = [
-  { id: 'woke', name: 'Good morning', how: 'Take the key at the front desk.', done: 'You took the key and woke up.' },
-  { id: 'stayed', name: 'On air', how: 'At the front desk, choose to stay.', done: 'You stayed on the radio, 40.4.' },
-  { id: 'confession', name: 'The confession', how: 'Find all three things the hotel left behind (they glint), then reach the desk.', done: 'You heard who the porter really is.' },
+  { id: 'woke', name: 'Good morning', how: 'Ring the reception bell, then walk through the gate.', done: 'You walked through the gate and woke up.' },
+  { id: 'stayed', name: 'On air', how: 'Ring the reception bell, then stay behind the desk.', done: 'You stayed on the radio, 40.4.' },
+  { id: 'confession', name: 'The confession', how: 'Find all three things the hotel left behind (they glint), then ring the bell.', done: 'You heard who the porter really is.' },
 ];
 
 // The headline rises word by word out of a blur, once.
@@ -49,7 +48,7 @@ function Rising({ text }) {
 }
 
 export default function Home() {
-  const { woke, address, key, visits, ending, relics, endings } = useMemo(readWake, []);
+  const { woke, address, visits, ending, relics, endings } = useMemo(readWake, []);
   const getLost = () => location.assign(LOST[Math.floor(Math.random() * LOST.length)]);
   const [notes, setNotes] = useState([]);
   const [paused, setPaused] = useState(false);
@@ -81,7 +80,7 @@ export default function Home() {
           {stayed ? (
             <p className="morning__lead">You stayed on in Room 404{address ? <>, the night you looked for <strong>{address}</strong></> : ''}. Every missing page on this site now crackles on your radio, 40.4.</p>
           ) : woke && address ? (
-            <p className="morning__lead">You were looking for <strong>{address}</strong>. It still doesn’t exist, but you found your way out{key ? ', and you kept the key' : ''}.</p>
+            <p className="morning__lead">You were looking for <strong>{address}</strong>. It still doesn’t exist, but the gate opened and you found your way out.</p>
           ) : (
             <p className="morning__lead">Type an address that doesn’t exist and you wake up in a pitch-black hotel with a torch, a night porter on the radio, and something at the far end that only moves when your light is off it.</p>
           )}

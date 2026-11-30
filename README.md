@@ -15,16 +15,36 @@ An entry for the haX.baby 404 Hackathon, **Haunted** world. Every address that d
 | Without JavaScript | the 404 HTML explains the miss, links home, and describes the game |
 | Typo guess | `/regsiter` → "Were you looking for the Guest register?" |
 | Keyboard | arrows move the torch, Enter picks up; "Play with the lights on" is a plain button list |
+| Three languages | the way home in English, हिंदी and Español (picked from the browser language, switchable on the start screen, and in the no-JS 404) |
 | Agents | [`/llms.txt`](https://harshitcv808.github.io/llms.txt) summarises all of this |
+
+### Where each judging criterion lives
+
+| Criterion | What to look at |
+|---|---|
+| Weirdness & originality (30) | A 404 that is a haunted hotel you tune into on a radio dial; a figure that only moves when your light is off it; a porter who is also the thing following you; three places; two endings plus a secret confession; it changes on your second and third visit |
+| Helpfulness while lost (20) | Real 404 status; the missing address explained in plain words (in three languages); Wake up at home, Go back and the EXIT sign on screen from the first frame; a guess at the page you meant (`/regsiter`) |
+| Craft & code quality (20) | Multi-page Vite build with no catch-all; tests (`npm test`); no console errors; works at 360px and on laptops; this README |
+| Delight & interaction (15) | Tuning the dial to 40.4, the torch, the spoken porter on a live radio effect, the hyperspace tunnel, ringing the reception bell, the gate opening onto morning, embers, the 3D corridor home page, the light cord |
+| Accessibility & performance (15) | Keyboard play end to end, lights-on mode, gentle mode, reduced motion, screen-reader status lines, sound off until chosen, offline, heavy parts (three.js, voice, music) loaded only when needed |
+
+### A 60-second demo (to record)
+
+1. 0–8 s: home page, the 3D corridor; move the cursor, press **Music off** to hear the 1922 waltz.
+2. 8–14 s: open DevTools → Network → Doc, type `/deep/lost/page`: status **404**.
+3. 14–22 s: on the start screen show the language switch (हिंदी, Español), then **Start with sound** and tune the dial to 40.4.
+4. 22–38 s: torch the corridor, pick up two letters, let him get close, light him up; show **Tab** reaching Wake up at home.
+5. 38–50 s: skip ahead (type `wake` in chapter 3 or play through): ring the reception bell, the gate opens, he comes apart into embers.
+6. 50–60 s: choose **Walk through the gate**, the tunnel, and the home page epilogue with **Endings found**.
 
 ## The story
 
-You followed a link to a page that isn't here, fell asleep looking for it, and woke up in a dark hotel corridor. A crackling radio comes on: the **night porter** of Room 404, the last voice still on air at 40.4 (the Haunted brief's "last transmission"). Each chapter opens on a title card where he speaks out loud when sound is on: every line is pre-recorded (`scripts/voice.mjs`, the macOS Daniel voice) and played back lower and slower through a live Web Audio radio chain (band filter, overdrive, tape warble, static, echo); his lines type out as you play and tell you who else is on this floor. Look around each place with the screen edges, A/D or the ◀ ▶ buttons, and step with W/S or ▲ ▼. Each place hides one optional story object (a key card, a torn checkout slip, the porter's logbook).
+You followed a link to a page that isn't here, fell asleep looking for it, and woke up in a dark hotel corridor. First you have to find the station: drag a worn radio dial through the static to 40.4. Then a crackling voice comes on: the **night porter** of Room 404, the last voice still on air at 40.4 (the Haunted brief's "last transmission"). Each chapter opens on a title card where he speaks out loud when sound is on: every line is pre-recorded (`scripts/voice.mjs`, the macOS Daniel voice) and played back lower and slower through a live Web Audio radio chain (band filter, overdrive, tape warble, static, echo); his lines type out as you play and tell you who else is on this floor. Look around each place with the screen edges, A/D or the ◀ ▶ buttons, and step with W/S or ▲ ▼. Now and then the carrier drifts off 40.4: static creeps in and his words break up until you nudge the radio back (its ◂ ▸ buttons, or `[` and `]`). Each place hides one optional story object (a key card, a torn checkout slip, the porter's logbook).
 
 1. **Lights out** (the fourth-floor corridor). The letters of the address you typed are hidden in the dark and only exist inside your torch (your cursor, your finger, or the arrow keys). A figure walks toward you down the corridor, but only while your light is off it: far away it walks, closer it lurches in stop-motion jumps whenever you look away, and in the light it freezes and trembles.
 2. **Low battery** (the service stairwell). Your torch drains and flickers. Find three spare batteries; they blink faintly green in the dark. Once, it dies completely, and when it comes back he is much closer.
-3. **Checkout** (the lobby). Keep your light on him and you walk toward the front desk; lose him and he comes to you. When you reach him, the twist: he holds out the key to Room 404. He was the last guest, trying to hand it to everyone who got lost; nobody stayed long enough to take it.
-4. **The choice.** When you reach him, he comes apart into embers (a particle disintegration of the figure's own pixels) and leaves the key turning in the air (a real 3D brass hotel key on a red enamel 404 fob, three.js). If you found all three story objects, the porter confesses: the man at the desk and the voice on the radio are the same guest. Then you choose: **take the key and wake up**, or **stay on the radio** and become the next night porter.
+3. **Checkout** (the lobby). Behind the front desk there is an iron gate with morning on the other side, and it only opens for the reception bell, which someone hid in the dark. Search with your torch while he stalks you (it glints if you take too long). Ring it: he stops, walks back behind the desk and swings the gate open.
+4. **The choice.** In front of the open gate he comes apart into embers (a particle disintegration of the figure's own pixels). If you found all three story objects, the porter confesses: the man at the desk and the voice on the radio are the same guest. Then you choose: **walk through the gate** and wake up, or **stay behind the desk** and become the next night porter.
 5. **Leave something behind.** Write a note on the wall for the next guest (earlier guests' notes are scrawled on the walls, readable only by torchlight; doors 401 to 403 carry other missing addresses). Pull the light cord and you rush back through a hyperspace tunnel to the home page, whose epilogue depends on your ending and how many story objects you found.
 
 Between places you fall through the same tunnel. The home page is the fourth floor in real 3D (three.js): carpet, wallpaper, numbered doors, warm lamps in cold dark, dust in the light, one lamp failing, and Room 404 ajar at the end; "Walk to Room 404" carries you down the hall and through the tunnel into `/ghost`. Without WebGL it falls back to a CSS 3D door.
@@ -38,7 +58,8 @@ The way out never hides: the plain explanation, **Wake up at home**, **Go back**
 ### Things to find
 - **It knows the way back.** Mistype a real page (`/regsiter`, `/abuot`) and the start and end screens tell you the page you meant, with a link.
 - **Guest register,** shared through Supabase. Notes are built from two fixed word lists, so they can only ever be kind; they also drift across the home page.
-- **Sound, by choice.** Start with sound or silently: hum, radio static, footsteps that quicken, a held breath when your light lands on him, a sting, a distant alarm. All synthesised in the browser, with a visible switch.
+- **Sound, by choice.** Start with sound or silently: the porter's recorded voice through a radio, music for each place, hum, static, footsteps that quicken, a held breath when your light lands on him, the bell, a distant alarm. Always behind a visible switch.
+- **Lost in three languages.** The explanation and the way home in English, Hindi and Spanish, chosen from the browser language or the switch on the start screen; the no-JavaScript 404 has all three.
 - **Works offline.** A service worker caches every page; offline, any unknown address still gets the nightmare.
 - **A secret.** Type a certain four-letter word during the game.
 
@@ -90,7 +111,10 @@ Notes are two small numbers, never free text, so the database can't hold anythin
 |---|---|
 | The nightmare | `404.html`, `src/lost/Nightmare.jsx`, `src/lost/nightmare.css` |
 | What the address decides (seed, page guess) | `src/lost.js`, tested in `src/lost.test.mjs` |
-| Sound (Web Audio, no files) | `src/lost/sound.js` |
+| Sound, voice and music | `src/lost/sound.js`, `scripts/voice.mjs`, `public/voice/`, `public/music/` |
+| Tuning dial, radio | `src/lost/Tuner.jsx`, `src/lost/Radio.jsx` |
+| Three languages | `src/lost/lang.jsx`, `404.html` |
+| Tunnel, embers, 3D home | `src/shared/Tunnel.jsx`, `src/lost/Dissolve.jsx`, `src/home/Corridor3D.jsx` |
 | Light cord | `src/shared/PullCord.jsx` |
 | Guest register | `src/shared/Notes.jsx`, `src/shared/registerStore.js` |
 | Day pages | `index.html`, `register/`, `about/`, `src/home`, `src/shared/Day.jsx` |
@@ -105,7 +129,7 @@ Accessibility: WCAG AA contrast; arrow keys move the torch and Enter picks up le
 - Porter voice: recorded with the macOS system voice Daniel via `say`, processed live in the browser.
 - Music: home, ["Three O'Clock in the Morning"](https://commons.wikimedia.org/wiki/File:Three_O%27clock_In_The_Morning.ogg) by Paul Whiteman & His Orchestra (1922, Victor 18940; public domain in the US, recording copyright expired). In the game, all CC0 from OpenGameArt: corridor, [Abandoned Passages](https://opengameart.org/content/abandoned-passages-horror-ambience-loop) by congusbongus; stairwell, [A Lurking Evil](https://opengameart.org/content/a-lurking-evil-horror-ambience) by congusbongus; lobby, [Sadness](https://opengameart.org/content/sadness) by Kistol. Converted to AAC for every browser.
 - Photos (Unsplash License): [the figure](https://unsplash.com/photos/silhouette-of-a-person-against-a-white-background-GcovftkNWi8) by PEAR (matted to a silhouette), [hotel corridor](https://unsplash.com/photos/hallway-of-building-LfqmND-hym8) by runnyrem, [dark bedroom](https://unsplash.com/photos/an-unmade-bed-in-a-dark-quiet-bedroom-Mb1cVr467w4) by Allen Y, [morning bed](https://unsplash.com/photos/rumpled-white-bed-in-sunlit-bedroom--Fe_er8ZTuU) by MChe Lee, [stairwell](https://unsplash.com/photos/a-dark-hallway-with-a-set-of-stairs-vXMiRnO5Hag) by moollyem, [hotel lobby](https://unsplash.com/photos/hotel-lobby-bar-with-chandelier-f1JeYZ4B_XI) by Adrien Olichon.
-- [three.js](https://threejs.org) (MIT): the home page corridor and the 3D key.
+- [three.js](https://threejs.org) (MIT): the home page corridor.
 - [React Bits](https://reactbits.dev) by David Haz (MIT + Commons Clause): Dither Veil (changed to reveal a second photo, to mirror, and to take keyboard torch moves), Particle Text (exposed its burst).
 - [Pull Cord](https://kokonutui.com/docs/buttons/pull-cord) from KokonutUI by Dorian Baffier (MIT), rewritten in plain CSS as a ceiling cord.
 - Fonts: IM Fell English and Atkinson Hyperlegible Next (SIL Open Font License), Special Elite (Apache License 2.0), self-hosted.

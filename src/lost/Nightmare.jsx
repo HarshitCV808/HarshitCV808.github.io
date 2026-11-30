@@ -7,12 +7,13 @@ import { listNotes, sentence } from '../shared/registerStore';
 import SoundToggle from './SoundToggle';
 import Radio from './Radio';
 import ChapterCard from './ChapterCard';
+import Tuner from './Tuner';
+import { LANGS, pickLang } from './lang';
 import Dissolve from './Dissolve';
-import Key3D from './Key3D';
 import Tunnel from '../shared/Tunnel';
 import { guess, seedOf, rng, shown, huntLetters } from '../lost';
 import { LOCATIONS, chapterCard, LETTER_LINES, CH2, CH3, RELICS, relicHint, OTHER_DOORS, CAUGHT, LIGHTS_ON } from './script';
-import { sfx, setOn, hush, playMusic } from './sound';
+import { sfx, setOn, hush, playMusic, setStatic } from './sound';
 import './nightmare.css';
 
 const FIGURE = { w: 700, h: 1050 }; // figure.png
@@ -21,7 +22,7 @@ const REACH_SECONDS = 46; // seconds of darkness for it to walk the whole way in
 const SPEEDUP = 0.94; // each letter found makes it 6% quicker
 const BATTERIES = 3;
 const DRAIN_SECONDS = 28; // a full torch battery
-const WALK_SECONDS = 20; // seconds of light on him to reach the desk in chapter 3
+const BELL_HINT_SECONDS = 35; // after this long in the lobby the bell starts to glint
 const LOOK_ZOOM = 1.35; // rooms are shown larger than the screen, so you look around them
 const LOOK_SPEED = 0.55; // screen widths per second
 
@@ -52,7 +53,7 @@ function lostPath() {
 
 // Addresses this browser got lost at before (newest first), for the other doors on the corridor.
 function readLost() {
-  try { return JSON.parse(localStorage.getItem('room404-lost')) || []; } catch { return []; }
+  try { const a = JSON.parse(localStorage.getItem('room404-lost')); return Array.isArray(a) ? a : []; } catch { return []; }
 }
 
 function readVisits() {
@@ -78,6 +79,15 @@ function useTuned(text) {
 
 const BatteryIcon = ({ size = 38 }) => (
   <svg viewBox="0 0 32 18" width={size} height={(size * 18) / 32} aria-hidden="true"><rect x="1" y="1" width="26" height="16" rx="2" fill="none" stroke="currentColor" strokeWidth="2" /><rect x="28" y="6" width="3" height="6" rx="1" fill="currentColor" /><rect x="4" y="4" width="20" height="10" rx="1" fill="currentColor" /></svg>
+);
+const BellIcon = () => (
+  <svg viewBox="0 0 48 36" width="62" height="46" aria-hidden="true">
+    <path d="M8 28a16 16 0 0 1 32 0z" fill="currentColor" opacity="0.92" />
+    <rect x="4" y="28" width="40" height="4" rx="1.5" fill="currentColor" />
+    <rect x="22" y="7" width="4" height="5" rx="1" fill="currentColor" />
+    <circle cx="24" cy="6" r="3" fill="currentColor" />
+    <path d="M15 22a10 10 0 0 1 7-8" stroke="#fff8e6" strokeWidth="1.6" fill="none" opacity="0.7" strokeLinecap="round" />
+  </svg>
 );
 const RelicIcon = ({ n }) => (
   <svg viewBox="0 0 40 30" width="46" height="34" aria-hidden="true">
@@ -105,6 +115,7 @@ export default function Nightmare() {
     2: scatter(1, seed + 17, portrait, batterySpots)[0],
     3: scatter(1, seed + 19, portrait)[0],
   }), [seed, portrait, letterSpots, batterySpots]);
+  const bellSpot = useMemo(() => scatter(1, seed + 23, portrait, [relicSpots[3]])[0], [seed, portrait, relicSpots]);
   const radius = Math.round(Math.min(150, Math.max(84, Math.min(view.w, view.h) * 0.16)));
 
   const [stage, setStage] = useState('intro'); // intro | card | play | twist | end | waking
@@ -118,15 +129,19 @@ export default function Nightmare() {
   const [goalOpen, setGoalOpen] = useState(true);
   const [ending, setEnding] = useState(null); // take | stay
   const [dissolve, setDissolve] = useState(null);
-  const [keyShown, setKeyShown] = useState(false);
+  const [choiceShown, setChoiceShown] = useState(false);
+  const [gateOpen, setGateOpen] = useState(false);
+  const [gone, setGone] = useState(false); // he has come apart
+  const [bellGlint, setBellGlint] = useState(false);
+  const [lang, setLang] = useState(pickLang);
+  const T = LANGS[lang];
+  const [freq, setFreq] = useState(404); // the radio, in tenths: 404 is the porter's station
   const [travelTo, setTravelTo] = useState(null);
   const [radioOpen, setRadioOpen] = useState(true);
-  const [walked, setWalked] = useState(0);
   const [zoomShown, setZoomShown] = useState(LOOK_ZOOM);
   const [batch, setBatch] = useState({ lines: [] });
   const [notesOpen, setNotesOpen] = useState(false);
   const [wall, setWall] = useState([]);
-  const [keyAt, setKeyAt] = useState(null);
   const [flash, setFlash] = useState(false);
   const [status, setStatus] = useState('');
   const headline = useTuned('You’re dreaming.');
@@ -143,7 +158,6 @@ export default function Nightmare() {
   const torch = useRef({ x: window.innerWidth / 2, y: window.innerHeight * 0.55, on: false });
   const fig = useRef({ d: 0, shown: 0, lit: false, step: 0, lurch: 0, lock: false, side: 0, sideAt: 0, x: 0 });
   const power = useRef({ level: 1, dead: false, fakeout: false });
-  const walk = useRef({ p: 0, half: false, near: false, shownP: 0 });
   const cam = useRef({ tx: 0, ty: 0, z: LOOK_ZOOM, step: 0, left: false, right: false, fwd: false, back: false });
   const caughtN = useRef(0);
   const live = useRef({});
@@ -200,7 +214,7 @@ export default function Nightmare() {
   useEffect(() => {
     const move = (e) => setTorch(e.clientX, e.clientY, e.pointerType === 'mouse' || e.buttons > 0);
     const down = (e) => setTorch(e.clientX, e.clientY, true);
-    const up = (e) => { if (e.pointerType !== 'mouse') setTorch(e.clientX, e.clientY, false); };
+    const up = (e) => { if (e.pointerType !== 'mouse') { setTorch(e.clientX, e.clientY, false); torch.current.offAt = performance.now(); } };
     const out = (e) => { if (!e.relatedTarget) setTorch(torch.current.x, torch.current.y, false); };
     window.addEventListener('pointermove', move, { passive: true });
     window.addEventListener('pointerdown', down, { passive: true });
@@ -224,6 +238,7 @@ export default function Nightmare() {
     setBatch({ lines: [] });
     const c = cam.current;
     c.tx = 0; c.ty = 0; c.step = 0;
+    c.left = c.right = c.fwd = c.back = false; // a held button may have unmounted mid-press
     setStatus(`Chapter ${n} of 3: ${LOCATIONS[n].title}. ${LOCATIONS[n].place}.`);
   }, []);
 
@@ -233,7 +248,7 @@ export default function Nightmare() {
     live.current.stage = 'travel';
     setStage('travel');
     setTravelTo(n);
-    setTimeout(() => openCard(n), 1900);
+    setTimeout(() => { if (live.current.stage === 'travel') openCard(n); }, 1900);
   }, [openCard]);
 
   const playChapter = useCallback(() => {
@@ -245,8 +260,9 @@ export default function Nightmare() {
       power.current = { level: 1, dead: false, fakeout: false };
       g.d = 0.1;
     } else {
-      walk.current = { p: 0, half: false, near: false, shownP: 0 };
-      g.d = 0;
+      g.d = 0.08;
+      // Still looking after a while: the bell starts to glint, and the porter says so.
+      setTimeout(() => { if (live.current.stage === 'play' && live.current.chapter === 3) { setBellGlint(true); say(CH3.hint); } }, BELL_HINT_SECONDS * 1000);
     }
     g.shown = g.d;
     live.current.stage = 'play';
@@ -257,35 +273,39 @@ export default function Nightmare() {
     setTimeout(() => goalEl.current?.focus({ preventScroll: true }), 50);
   }, [visits]);
 
+  // The bell rings: he stops, walks back behind the desk, opens the gate to the morning,
+  // comes apart into embers in front of it, and you choose.
   const twist = useCallback(() => {
     if (live.current.stage !== 'play') return;
     live.current.stage = 'twist';
     setStage('twist');
-    sfx.key();
-    // He holds out the key, comes apart into light, and the key stays in the air.
-    say([...CH3.twist, ...(live.current.relics.size === 3 ? CH3.secret : []), CH3.choice]);
-    const el = figureEl.current;
-    const { w, h } = live.current.view;
-    if (el) {
-      const r = el.getBoundingClientRect();
-      setKeyAt({ x: w / 2, y: Math.max(140, h * 0.3) });
-      if (!reduced() && r.width > 0) setDissolve({ left: r.left, top: r.top, width: r.width, height: r.height });
-    } else setKeyAt({ x: w / 2, y: Math.max(140, h * 0.3) });
-    setTimeout(() => setKeyShown(true), reduced() ? 0 : 1400);
-    setStatus('He comes apart into light and leaves the key in the air. Take the key and wake up, or stay on the radio.');
+    Object.assign(cam.current, { left: false, right: false, fwd: false, back: false });
+    sfx.bell();
+    say([...CH3.twist, ...(live.current.relics.size === 3 ? CH3.secret : []), CH3.choice], true);
+    setStatus('You rang the bell. He goes back to the desk and opens the gate.');
+    const quick = reduced();
+    setTimeout(() => { setGateOpen(true); sfx.door(); }, quick ? 0 : 2600);
+    setTimeout(() => {
+      const r = figureEl.current?.getBoundingClientRect();
+      if (!quick && r && r.width > 0) setDissolve({ left: r.left, top: r.top, width: r.width, height: r.height });
+      setGone(true);
+    }, quick ? 0 : 4000);
+    setTimeout(() => {
+      setChoiceShown(true);
+      setStatus('The gate is open. Walk through the gate and wake up, or stay behind the desk.');
+    }, quick ? 0 : 6900); // after he has fully come apart
   }, []);
 
   const endWith = (how) => {
     if (live.current.stage !== 'twist') return;
     sfx.pickup();
-    try { if (how === 'take') localStorage.setItem('room404-key', '404'); } catch { /* fine */ }
     live.current.ending = how;
     setEnding(how);
     live.current.stage = 'end';
     setStage('end');
     say(how === 'take' ? CH3.end : CH3.stay, true);
   };
-  const takeKey = () => endWith('take');
+  const walkThrough = () => endWith('take');
   const stay = () => endWith('stay');
 
   // You can only take what your light shows (or anything, with the lights on).
@@ -293,7 +313,8 @@ export default function Nightmare() {
     const { lights: l, radius: r, chapter: ch } = live.current;
     if (l) return true;
     const t = torch.current;
-    if (!t.on || !el) return false;
+    if (!el || (!t.on && performance.now() - (t.offAt || 0) > 400)) return false; // a tap lifts the finger just before its click
+    if (ch === 2 && (power.current.dead || power.current.level <= 0)) return false;
     const b = el.getBoundingClientRect();
     return Math.hypot(t.x - (b.left + b.width / 2), t.y - (b.top + b.height / 2)) <= r * (ch === 2 ? 0.45 + 0.55 * power.current.level : 1) + 10;
   };
@@ -309,7 +330,7 @@ export default function Nightmare() {
     setStatus(`Found ${letters[i].toUpperCase()}. ${next.size} of ${letters.length}.`);
     if (next.size === letters.length) {
       say(LETTER_LINES[LETTER_LINES.length - 1]);
-      setTimeout(() => travel(2), 2400);
+      setTimeout(() => { if (live.current.stage === 'play' && live.current.chapter === 1) travel(2); }, 2400);
     } else say(LETTER_LINES[(next.size - 1) % (LETTER_LINES.length - 1)]);
   }, [letters, travel]);
 
@@ -325,7 +346,7 @@ export default function Nightmare() {
     setStatus(`Battery ${next.size} of ${BATTERIES}.`);
     if (next.size === BATTERIES) {
       say(CH2.done);
-      setTimeout(() => travel(3), 2600);
+      setTimeout(() => { if (live.current.stage === 'play' && live.current.chapter === 2) travel(3); }, 2600);
       return;
     }
     say(CH2.battery[next.size - 1]);
@@ -346,6 +367,12 @@ export default function Nightmare() {
       }, 2600);
     }
   }, [travel]);
+
+  const ringBell = useCallback((el) => {
+    const { stage: st, chapter: ch } = live.current;
+    if (st !== 'play' || ch !== 3 || !inLight(el)) return;
+    twist();
+  }, [twist]);
 
   const pickRelic = useCallback((n, el) => {
     const { stage: st, chapter: ch, relics: rs } = live.current;
@@ -378,9 +405,8 @@ export default function Nightmare() {
     setTimeout(() => {
       setFlash(false);
       if (el) el.style.transition = '';
-      g.d = live.current.chapter === 3 ? 0 : 0.12;
+      g.d = 0.12;
       g.shown = g.d;
-      walk.current.p = Math.max(0, walk.current.p - 0.15);
       // Never strand anyone in the dark: waking with a jolt refills the torch.
       if (live.current.chapter === 2) { power.current.level = Math.max(power.current.level, 0.7); power.current.dead = false; }
       g.lock = false;
@@ -389,7 +415,7 @@ export default function Nightmare() {
     }, scare ? 520 : 200);
   }, []);
 
-  // One loop for the camera, the torch, the figure, the battery and the walk.
+  // One loop for the camera, the torch, the figure and the battery.
   useEffect(() => {
     let raf;
     let last = performance.now();
@@ -401,7 +427,6 @@ export default function Nightmare() {
       const L = LOCATIONS[ch];
       const g = fig.current;
       const pw = power.current;
-      const w = walk.current;
       const c = cam.current;
       const playing = st === 'play' && !g.lock;
       const tr = torch.current;
@@ -411,9 +436,9 @@ export default function Nightmare() {
         const edge = !coarse && tr.on ? (tr.x < v.w * 0.08 ? 1 : tr.x > v.w * 0.92 ? -1 : 0) : 0;
         const dir = (c.left ? 1 : 0) - (c.right ? 1 : 0) + edge;
         c.tx += dir * LOOK_SPEED * v.w * dt;
-        if (ch !== 3) c.step = Math.max(0, Math.min(1, c.step + ((c.fwd ? 1 : 0) - (c.back ? 1 : 0)) * dt * 0.9));
+        c.step = Math.max(0, Math.min(1, c.step + ((c.fwd ? 1 : 0) - (c.back ? 1 : 0)) * dt * 0.9));
       }
-      c.z = LOOK_ZOOM * (1 + c.step * 0.5) * (ch === 3 ? 1 + w.p * 0.9 : 1);
+      c.z = LOOK_ZOOM * (1 + c.step * 0.5);
       const ox = L.vanish.x * v.w;
       const oy = L.vanish.y * v.h;
       // Never show past the photo's edges.
@@ -451,34 +476,32 @@ export default function Nightmare() {
       const feet = L.floor * v.h + (v.h * 1.25 - L.floor * v.h) * t;
       const cx = ox + g.x;
       const chest = toScreen(cx, feet - H * 0.62);
-      const visible = !(l && ch !== 3) && st !== 'intro' && st !== 'card';
+      const visible = !l && st !== 'intro' && st !== 'card';
       const lit = playing && visible && lightOn && Math.hypot(tr.x - chest.x, tr.y - chest.y) < reach + W * 0.22 * c.z;
       if (lit && !g.lit) sfx.breath();
       g.lit = lit;
 
       if (playing && visible) {
-        if (ch === 3) {
-          // Light on him walks you to the desk; lose him and he comes to you.
-          if (lit || l) w.p = Math.min(1, w.p + (dt / WALK_SECONDS) * (l ? 1.6 : 1));
-          else g.d = Math.min(1, g.d + dt / 9);
-          if (w.p > 0.5 && !w.half) { w.half = true; say(CH3.halfway); }
-          if (w.p > 0.85 && !w.near) { w.near = true; say(CH3.near); }
-          if (Math.round(w.p * 20) !== Math.round(w.shownP * 20)) { w.shownP = w.p; setWalked(w.p); }
-          if (w.p >= 1) twist();
-        } else if (!lit && !l) {
-          g.d = Math.min(1, g.d + dt / (REACH_SECONDS * Math.pow(SPEEDUP, f.size)));
+        if (!lit && !l) {
+          // In the lobby he is a little quicker: he knows you are after the bell.
+          g.d = Math.min(1, g.d + dt / (REACH_SECONDS * (ch === 3 ? 0.85 : Math.pow(SPEEDUP, f.size))));
         }
         if (!lit && !l) {
           g.step += dt;
           if (g.step > 1.1 - 0.75 * g.d) { g.step = 0; sfx.step(g.d); }
         }
-        if (g.d >= (ch === 3 ? 0.75 : 1)) caught();
+        if (g.d >= 1) caught();
       }
+      // After the bell: he turns and walks back to the desk to open the gate.
+      const goingBack = st === 'twist' && !g.lock;
+      if (goingBack) g.d = Math.max(0.04, g.d - dt * 0.3);
 
       // Motion: far away it walks (smooth, with a step bob and sway); unseen and nearer it
       // lurches in stop-motion jumps; in the light it freezes and trembles.
       if (lit) {
         // frozen in the light
+      } else if (goingBack) {
+        g.shown += (g.d - g.shown) * Math.min(1, dt * 3);
       } else if (reduced()) {
         if (now > g.lurch) { g.lurch = now + 900; g.shown = g.d; }
       } else if (g.d < 0.4) {
@@ -490,14 +513,14 @@ export default function Nightmare() {
       }
       const el = figureEl.current;
       if (el && !g.lock) {
-        const moving = !lit && playing;
-        const bob = moving && g.d < 0.4 ? Math.abs(Math.sin(now / 260)) * H * 0.012 : 0;
+        const moving = (!lit && playing) || goingBack;
+        const bob = moving && (g.d < 0.4 || goingBack) ? Math.abs(Math.sin(now / 260)) * H * 0.012 : 0;
         const sway = moving && !reduced() ? Math.sin(now / 520) * 1.2 : 0;
         const tremble = lit ? (Math.random() - 0.5) * 1.6 : 0;
         el.style.transform = `translate(${cx - W / 2 + tremble}px, ${feet - H - bob}px) rotate(${sway}deg) scale(${H / BASE_H})`;
         el.classList.toggle('is-lit', lit);
       }
-      if (nearEl.current) nearEl.current.style.opacity = playing && !l ? Math.max(0, (g.d - (ch === 3 ? 0.25 : 0.35)) * 1.5).toFixed(3) : '0';
+      if (nearEl.current) nearEl.current.style.opacity = playing && !l ? Math.max(0, (g.d - 0.35) * 1.5).toFixed(3) : '0';
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -511,8 +534,9 @@ export default function Nightmare() {
       localStorage.setItem('room404-visits', String(visits + 1));
       localStorage.setItem('room404-lost', JSON.stringify([address, ...readLost().filter((a) => a !== address)].slice(0, 6)));
     } catch { /* fine */ }
-    openCard(1);
-    if (lightsOn) say(LIGHTS_ON);
+    if (lightsOn) { openCard(1); say(LIGHTS_ON); return; }
+    live.current.stage = 'tune';
+    setStage('tune');
   };
 
   // Keyboard: arrows move the torch, Enter picks up; A/D look, W/S step. Typing "wake" is a secret.
@@ -527,18 +551,21 @@ export default function Nightmare() {
         if (typed.current === 'wake' && st === 'play') { twist(); return; }
       }
       if (st !== 'play') return;
+      if (k === '[' || k === ']') { setFreq((f) => Math.max(380, Math.min(420, f + (k === ']' ? 1 : -1)))); return; }
       if (moveKeys[k]) { cam.current[moveKeys[k]] = true; return; }
       if (l) return;
       const stepPx = Math.min(v.w, v.h) * 0.05;
       const dirs = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
       const t = torch.current;
-      const inReach = (b) => { const bb = b.getBoundingClientRect(); return Math.hypot(bb.left + bb.width / 2 - t.x, bb.top + bb.height / 2 - t.y) < r; };
+      const inReach = inLight; // the same rule as a click
       if (dirs[e.key]) {
         e.preventDefault();
+        // Moving the torch takes focus back from any button, so Enter picks up again.
+        if (e.target.closest?.('a, button, input, select, textarea, summary')) goalEl.current?.focus({ preventScroll: true });
         const [dx, dy] = dirs[e.key];
         setTorch(Math.max(0, Math.min(v.w, t.x + dx * stepPx)), Math.max(0, Math.min(v.h, t.y + dy * stepPx)), true);
         if ([...document.querySelectorAll('.items button:not(:disabled)')].some(inReach)) setStatus('Something is in your light. Press Enter to pick it up.');
-      } else if ((e.key === 'Enter' || e.key === ' ') && (e.target === document.body || e.target === goalEl.current)) {
+      } else if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest?.('a, button, input, select, textarea, summary')) {
         const b = [...document.querySelectorAll('.items button:not(:disabled)')].find(inReach);
         if (b && t.on) { e.preventDefault(); b.click(); }
       }
@@ -550,6 +577,24 @@ export default function Nightmare() {
   }, [twist, setTorch]);
 
   useEffect(() => { if (stage === 'end') setTimeout(() => wakeBtn.current?.focus(), 400); }, [stage]);
+  // Carrier drift: now and then the station slides off 40.4 and static creeps in until
+  // you nudge the radio back (the buttons on the radio, or [ and ]).
+  useEffect(() => {
+    if (stage !== 'play' || lights) return undefined;
+    let drift = null;
+    const wander = setInterval(() => {
+      if (drift || Math.random() < 0.5) return;
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      let steps = 2 + Math.floor(Math.random() * 3);
+      drift = setInterval(() => {
+        setFreq((f) => f + dir);
+        if (--steps <= 0) { clearInterval(drift); drift = null; }
+      }, 1400);
+    }, 22000);
+    return () => { clearInterval(wander); if (drift) clearInterval(drift); };
+  }, [stage, lights]);
+  useEffect(() => { setStatic(stage === 'play' || stage === 'twist' ? Math.min(1, Math.abs(freq - 404) / 4) : 0); }, [freq, stage]);
+
   // Each place has its own music; it fades away as you wake.
   useEffect(() => {
     if (stage === 'intro') return;
@@ -567,7 +612,8 @@ export default function Nightmare() {
       sessionStorage.setItem('room404-woke', address);
       localStorage.setItem('room404-ending', live.current.ending || 'take');
       localStorage.setItem('room404-relics', String(live.current.relics.size));
-      const got = new Set(JSON.parse(localStorage.getItem('room404-endings') || '[]'));
+      const prev = JSON.parse(localStorage.getItem('room404-endings') || '[]');
+      const got = new Set(Array.isArray(prev) ? prev : []);
       got.add(live.current.ending === 'stay' ? 'stayed' : 'woke');
       if (live.current.relics.size === 3) got.add('confession');
       localStorage.setItem('room404-endings', JSON.stringify([...got]));
@@ -596,7 +642,7 @@ export default function Nightmare() {
   const cardLines = useMemo(() => chapterCard(chapter, visits + 1, address), [chapter, visits, address]);
 
   return (
-    <div className={`dream is-${stage} is-ch${chapter} ${lights ? 'is-lights' : ''}`}>
+    <div className={`dream is-${stage} is-ch${chapter} ${lights ? 'is-lights' : ''} ${gone ? 'is-gone' : ''}`}>
       <a className="skip" href="#way-out">Skip to the way out</a>
 
       {/* The camera: everything in the room moves together when you look or step. */}
@@ -621,7 +667,15 @@ export default function Nightmare() {
             clickBurst={false}
             className="dream__veil"
           />
-          {chapter === 3 && (stage === 'play' || stage === 'twist') && <div className="door-light" style={{ left: loc.vanish.x * view.w, top: loc.vanish.y * view.h }} />}
+          {chapter === 3 && stage !== 'card' && stage !== 'travel' && (
+            // The gate behind the front desk. Morning shows through the bars; the bell opens it.
+            <div className={`gate ${gateOpen ? 'is-open' : ''}`} style={{ left: loc.vanish.x * view.w, top: loc.floor * view.h, height: view.h * 0.22, width: view.h * 0.19 }}>
+              <span className="gate__light" />
+              <span className="gate__leaf gate__leaf--l" />
+              <span className="gate__leaf gate__leaf--r" />
+            </div>
+          )}
+          {chapter === 3 && playing && bellGlint && !lights && <span className="glint glint--bell" style={{ left: `${bellSpot.x * 100}%`, top: `${bellSpot.y * 100}%` }} />}
           <img ref={figureEl} className="figure" src="/img/figure.png" alt="" draggable="false" style={{ height: BASE_H }} />
           {playing && !lights && relicSpots[chapter] && !relics.has(chapter) && (
             <span className="glint" style={{ left: `${relicSpots[chapter].x * 100}%`, top: `${relicSpots[chapter].y * 100}%` }} />
@@ -662,6 +716,12 @@ export default function Nightmare() {
               <BatteryIcon size={52} />
             </button>
           ))}
+          {chapter === 3 && (
+            <button type="button" className="bell" style={{ left: `${bellSpot.x * 100}%`, top: `${bellSpot.y * 100}%` }}
+              tabIndex={lights && playing ? 0 : -1} aria-label="Reception bell: ring it" onClick={(e) => ringBell(e.currentTarget)} disabled={!playing}>
+              <BellIcon />
+            </button>
+          )}
           {relicSpots[chapter] && (
             <button type="button" className={`relic ${relics.has(chapter) ? 'is-found' : ''}`}
               style={{ left: `${relicSpots[chapter].x * 100}%`, top: `${relicSpots[chapter].y * 100}%`, '--tilt': `${relicSpots[chapter].tilt}deg` }}
@@ -677,34 +737,27 @@ export default function Nightmare() {
       <div className={`dream__flash ${flash ? 'is-on' : ''}`} aria-hidden="true" />
 
       {dissolve && figureEl.current && <Dissolve img={figureEl.current} rect={dissolve} onDone={() => setDissolve(null)} />}
-      {stage === 'twist' && keyAt && keyShown && (
-        <button type="button" className="key" style={{ left: keyAt.x, top: keyAt.y }} onClick={takeKey} aria-label="Take the key to Room 404">
-          <Key3D size={coarse ? 170 : 230} />
-        </button>
-      )}
-      {stage === 'twist' && keyShown && (
+      {stage === 'twist' && choiceShown && (
         <section className="choice" aria-labelledby="choice-title">
           <h2 id="choice-title" className="sr-only">Choose an ending</h2>
-          <button type="button" className="choice__go" onClick={takeKey}>
-            <strong>Take the key</strong><span>Wake up at home. He can rest.</span>
+          <button type="button" className="choice__go" onClick={walkThrough} autoFocus>
+            <strong>Walk through the gate</strong><span>Wake up at home. He can rest.</span>
           </button>
           <button type="button" className="choice__go choice__go--stay" onClick={stay}>
-            <strong>Stay on the radio</strong><span>Become the next night porter on 40.4.</span>
+            <strong>Stay behind the desk</strong><span>Become the next night porter on 40.4.</span>
           </button>
         </section>
       )}
       {travelTo && <Tunnel key={travelTo} tint={travelTo === 3 ? 'red' : 'green'} duration={2600} onDone={() => setTravelTo(null)} />}
       {stage === 'waking' && !reduced() && <Tunnel tint="bone" duration={2500} delay={350} />}
 
-      <a className="exit" href="/" aria-label="Exit sign: wake up at the home page">Exit</a>
+      <a className="exit" href="/" aria-label={T.exitLabel} lang={lang}>{T.exit}</a>
 
       {playing && (
         <div className="moves" role="group" aria-label="Move">
           <button type="button" className="move move--left" aria-label="Look left" {...holdProps('left')}>◀</button>
-          {chapter !== 3 && <>
-            <button type="button" className="move move--fwd" aria-label="Step forward" {...holdProps('fwd')}>▲</button>
-            <button type="button" className="move move--back" aria-label="Step back" {...holdProps('back')}>▼</button>
-          </>}
+          <button type="button" className="move move--fwd" aria-label="Step forward" {...holdProps('fwd')}>▲</button>
+          <button type="button" className="move move--back" aria-label="Step back" {...holdProps('back')}>▼</button>
           <button type="button" className="move move--right" aria-label="Look right" {...holdProps('right')}>▶</button>
         </div>
       )}
@@ -724,19 +777,27 @@ export default function Nightmare() {
         </div>
       )}
 
+      {stage === 'tune' && <Tuner onDone={() => openCard(1)} />}
       {stage === 'card' && (
         <ChapterCard key={chapter} n={chapter} title={loc.title} place={loc.place} lines={cardLines} onDone={playChapter} />
       )}
 
-      {(stage === 'play' || stage === 'twist' || stage === 'end') && <Radio batch={batch} open={radioOpen} onToggle={() => setRadioOpen((o) => !o)} />}
+      {(stage === 'play' || stage === 'twist' || stage === 'end') && <Radio batch={batch} open={radioOpen} onToggle={() => setRadioOpen((o) => !o)} freq={freq} onTune={(d) => setFreq((f) => Math.max(380, Math.min(420, f + d)))} />}
 
       <main id="way-out" className="hud" tabIndex={-1}>
         {stage === 'intro' && (
           <section className="panel card" aria-labelledby="dream-title">
             <h1 id="dream-title" aria-label="You’re dreaming."><span aria-hidden="true">{headline}</span></h1>
+            <div className="card__langs" role="group" aria-label="Language for the way home">
+              {Object.entries(LANGS).map(([id, l]) => (
+                <button key={id} type="button" lang={id} className="card__lang" aria-pressed={lang === id}
+                  onClick={() => { setLang(id); try { localStorage.setItem('room404-lang', id); } catch { /* fine */ } }}>{l.name}</button>
+              ))}
+            </div>
             <p className="card__why">
-              <span className="card__address">{address}</span> isn’t a page on this site (error 404). You fell asleep looking for it, and woke up in a dark hotel.
+              <span lang={lang}>{T.why(address)}</span>
             </p>
+            {T.note && <p className="card__note" lang={lang}>{T.note}</p>}
             {hint && <p className="card__hint">Were you looking for the <a href={hint.path}>{hint.title}</a>?</p>}
             <p className="card__goal">
               {visits > 0 ? 'Welcome back. ' : ''}Three places, about four minutes: a corridor, a stairwell, the lobby. A night porter on the radio talks you out. Your {coarse ? 'finger' : 'cursor'} is a torch. Look around with {coarse ? 'the ◀ ▶ buttons' : 'the screen edges or A and D, and step with W and S'}.
@@ -752,8 +813,8 @@ export default function Nightmare() {
             </label>
             <div className="card__actions card__actions--quiet">
               <button type="button" className="btn" onClick={() => start(false, true)}>Play with the lights on</button>
-              <a className="btn" href="/">Wake up at home</a>
-              <button type="button" className="btn" onClick={goBack}>Go back</button>
+              <a className="btn" href="/" lang={lang}>{T.home}</a>
+              <button type="button" className="btn" onClick={goBack} lang={lang}>{T.back}</button>
             </div>
           </section>
         )}
@@ -766,7 +827,7 @@ export default function Nightmare() {
                 {goalOpen ? 'Hide' : 'Show'}<span className="sr-only"> the goal panel</span>
               </button>
             </div>
-            <p className="goal__why"><span className="card__address">{address}</span> doesn’t exist (404).</p>
+            <p className="goal__why" lang={lang}><span className="card__address">{address}</span> {T.missing}</p>
             <p className="goal__place">{loc.place}</p>
             {chapter === 1 && (
               <p className="goal__slots" aria-label={`${found.size} of ${letters.length} letters found`}>
@@ -778,23 +839,15 @@ export default function Nightmare() {
                 {Array.from({ length: BATTERIES }, (_, i) => <span key={i} className={i < charged.size ? 'is-found' : ''}><BatteryIcon /></span>)}
               </p>
             )}
-            {chapter === 3 && stage === 'play' && (
-              <div className="goal__walk" role="progressbar" aria-label="Distance to the desk" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(walked * 100)}>
-                <span style={{ transform: `scaleX(${walked})` }} />
-              </div>
-            )}
             {stage === 'play' && <p className="goal__relics">Story objects: {relics.size} of 3{relics.size === 3 ? '. He will tell you the truth at the desk.' : ''}</p>}
             {!lights && stage === 'play' && (
               <p className="goal__rule">
-                {chapter === 3 ? 'Keep your light on him to walk.' : chapter === 2 ? 'Batteries blink green in the dark. Look around.' : 'It only moves while your light is off it.'}
+                {chapter === 3 ? 'Find the reception bell and ring it. He only moves while your light is off him.' : chapter === 2 ? 'Batteries blink green in the dark. Look around.' : 'It only moves while your light is off it.'}
               </p>
             )}
-            {lights && chapter === 3 && stage === 'play' && (
-              <button type="button" className="btn" onClick={() => { walk.current.p = Math.min(1, walk.current.p + 0.25); setWalked(walk.current.p); if (walk.current.p >= 1) twist(); }}>Step forward</button>
-            )}
             <div className="card__actions">
-              <a className="btn" href="/">Wake up at home</a>
-              <button type="button" className="btn" onClick={goBack}>Go back</button>
+              <a className="btn" href="/" lang={lang}>{T.home}</a>
+              <button type="button" className="btn" onClick={goBack} lang={lang}>{T.back}</button>
             </div>
           </section>
         )}
@@ -811,11 +864,11 @@ export default function Nightmare() {
             </div>
             {ending === 'stay' ? (
               <p className="card__why">
-                You found <strong className="card__word">{letters.join('')}</strong>, made it down to the lobby, and stayed. You are the night porter now, on 40.4. Somewhere, someone just typed an address that does not exist, and your radio crackles.
+                You found <strong className="card__word">{letters.join('')}</strong>, made it down to the lobby, rang the bell, and stayed behind the desk. You are the night porter now, on 40.4. Somewhere, someone just typed an address that does not exist, and your radio crackles.
               </p>
             ) : (
               <p className="card__why">
-                You found <strong className="card__word">{letters.join('')}</strong>, made it down to the lobby, and took the key he kept trying to give away. {address} was never a page, only a dream.
+                You found <strong className="card__word">{letters.join('')}</strong>, made it down to the lobby and rang the bell, and he opened the gate for you. {address} was never a page, only a dream.
               </p>
             )}
             {hint && <p className="card__hint">You were looking for the <a href={hint.path}>{hint.title}</a>.</p>}

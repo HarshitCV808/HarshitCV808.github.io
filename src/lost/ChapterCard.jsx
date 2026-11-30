@@ -7,7 +7,7 @@ const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matc
 // A full-screen card between chapters: where you are, and the porter's monologue typed
 // large, line by line (spoken too, if sound is on). Continue, Enter or Space moves on.
 export default function ChapterCard({ n, title, place, lines, onDone }) {
-  const [shown, setShown] = useState(reduced() ? lines.length : 0); // lines fully typed
+  const [shown, setShown] = useState(0); // lines fully typed
   const [ready, setReady] = useState(false); // waits for the radio's last line to finish
   useEffect(() => { let alive = true; idle().then(() => alive && setReady(true)); return () => { alive = false; }; }, []);
   const [typed, setTyped] = useState('');
@@ -20,7 +20,8 @@ export default function ChapterCard({ n, title, place, lines, onDone }) {
     const line = lineText(lines[shown]);
     let alive = true;
     sfx.radio();
-    const timers = [...line].map((_, i) => setTimeout(() => setTyped(line.slice(0, i + 1)), 20 + i * 24));
+    const timers = reduced() ? [] : [...line].map((_, i) => setTimeout(() => setTyped(line.slice(0, i + 1)), 20 + i * 24));
+    if (reduced()) setTyped(line);
     const read = new Promise((r) => timers.push(setTimeout(r, 900 + line.length * 58)));
     Promise.all([speak(lineSay(lines[shown])), read]).then(() => { if (alive) { setShown((k) => k + 1); setTyped(''); } });
     return () => { alive = false; timers.forEach(clearTimeout); };
@@ -28,7 +29,10 @@ export default function ChapterCard({ n, title, place, lines, onDone }) {
 
   const finish = () => { hush(); onDone(); };
   useEffect(() => {
-    const key = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); finish(); } };
+    const key = (e) => {
+      if (e.repeat || (e.target.closest?.('a, button, input, select, textarea, summary') && e.target !== go.current)) return; // Exit, Sound: let them work
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); finish(); }
+    };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   });

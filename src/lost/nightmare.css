@@ -5,7 +5,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .dream { position: fixed; inset: 0; overflow: hidden; overflow: clip; background: var(--ink); touch-action: pinch-zoom; } /* clip: the zoomed camera must never make the dream scrollable */
 /* The torch is the light, but a small ring always shows where it points, even when the battery dies. */
 .is-play, .is-twist { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='7' fill='none' stroke='%2312090c' stroke-width='4'/%3E%3Ccircle cx='12' cy='12' r='7' fill='none' stroke='%23f1e6d6' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='12' r='1.5' fill='%23f1e6d6'/%3E%3C/svg%3E") 12 12, crosshair; }
-.is-play .btn, .is-play a, .is-play .letter, .is-play .battery, .is-play .relic, .is-play .move, .is-play summary { cursor: pointer; }
+.is-play .btn, .is-play a, .is-play .letter, .is-play .battery, .is-play .relic, .is-play .bell, .is-play .move, .is-play summary { cursor: pointer; }
 
 /* ---------- the scene ---------- */
 .camera { position: absolute; inset: 0; will-change: transform; }
@@ -22,9 +22,10 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   opacity: 0.92; transition: opacity 600ms var(--ease-out), filter 600ms var(--ease-out);
 }
 .figure.is-lit { opacity: 1; }
-.is-lights:not(.is-ch3) .figure { display: none; }
+.is-lights .figure { display: none; }
 .is-end .figure, .is-waking .figure { opacity: 0; filter: blur(12px); }
-.is-twist .figure, .is-end .figure { opacity: 0; transition: none; } /* he came apart (the embers are drawn by Dissolve) */
+.is-gone .figure, .is-end .figure { opacity: 0; transition: none; } /* he came apart (the embers are drawn by Dissolve) */
+.is-twist .figure { opacity: 0.95; }
 .is-card .figure { opacity: 0; }
 
 /* The nearer it gets, the redder the edges of your vision. */
@@ -123,23 +124,31 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   font: 700 clamp(0.95rem, 1.4vw, 1.2rem) / 1.2 var(--sans); text-align: center; letter-spacing: 0.02em;
 }
 
-/* Chapter 3: the exit door's light at the end of the hall, and the key he holds out. */
-.door-light {
-  position: absolute; width: 3.2vmin; height: 7vmin; transform: translate(-50%, -62%);
-  background: var(--green); opacity: 0.85; pointer-events: none;
-  box-shadow: 0 2vmin 6vmin rgb(157 255 122 / 0.45);
+/* The gate behind the front desk: iron bars with morning behind them. The bell opens it. */
+.gate { position: absolute; transform: translate(-50%, -100%); perspective: 600px; pointer-events: none; }
+.gate__light {
+  position: absolute; inset: 0; border-radius: 3px 3px 0 0;
+  background: radial-gradient(ellipse at 50% 70%, #fff8e6, #f1e6d6 35%, #e9c27a 70%, #6b4a20);
+  opacity: 0.35; transition: opacity 1400ms var(--ease-out), box-shadow 1400ms var(--ease-out);
 }
-.key {
-  position: fixed; z-index: 6; transform: translate(-50%, -50%);
-  display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%;
-  background: radial-gradient(circle, rgb(255 210 154 / 0.18), transparent 65%); color: var(--bone);
-  cursor: pointer; animation: key-in 900ms var(--ease-out) both;
-  transition: transform 160ms var(--ease-out);
+.gate__leaf {
+  position: absolute; top: 0; bottom: 0; width: 50%;
+  background: repeating-linear-gradient(90deg, #1b0d10 0 3px, transparent 3px 11px), linear-gradient(#1b0d10 0 6%, transparent 6% 94%, #1b0d10 94%);
+  border: 2px solid #1b0d10; transition: transform 1600ms var(--ease-in-out);
 }
-.key:active { transform: translate(-50%, -50%) scale(0.96); }
-.key3d { display: block; pointer-events: none; }
-.key3d canvas { display: block; }
-@keyframes key-in { from { opacity: 0; transform: translate(-50%, -40%) scale(0.9); filter: blur(6px); } }
+.gate__leaf--l { left: 0; transform-origin: 0 50%; }
+.gate__leaf--r { right: 0; transform-origin: 100% 50%; }
+.gate.is-open .gate__light { opacity: 1; box-shadow: 0 0 60px 20px rgb(255 240 210 / 0.45); }
+.gate.is-open .gate__leaf--l { transform: rotateY(-100deg); }
+.gate.is-open .gate__leaf--r { transform: rotateY(100deg); }
+/* The reception bell, found only by torchlight (or glinting, after a while). */
+.bell {
+  position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; min-width: 72px; min-height: 60px;
+  background: none; border: 0; color: #d4a85c; pointer-events: auto; -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 0 10px rgb(255 212 138 / 0.5)); transition: transform 160ms var(--ease-out);
+}
+.bell:active { transform: translate(-50%, -50%) scale(0.92); }
+.glint--bell { background: #ffe2a8; }
 .dream__flash { position: fixed; inset: 0; z-index: 8; background: var(--bone); opacity: 0; pointer-events: none; transition: opacity 260ms ease; }
 .dream__flash.is-on { opacity: 0.9; transition-duration: 40ms; }
 
@@ -151,6 +160,33 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   pointer-events: none;
 }
 .radio__who { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.35rem; color: var(--bone-2); font-size: 0.95rem; font-weight: 700; }
+.radio__tune { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; pointer-events: auto; font: 400 1rem var(--type); color: var(--green); }
+.radio__tune.is-off { color: var(--red); }
+.radio__freq { min-width: 3.2ch; text-align: center; }
+.radio__nudge { width: 36px; height: 36px; border: 1px solid var(--control-line); border-radius: 50%; background: transparent; color: var(--bone); cursor: pointer; font-size: 12px; }
+.radio__nudge:active { transform: scale(0.92); }
+.radio__drift { margin: 0 0 0.3rem; color: var(--red); font-size: 0.95rem; font-weight: 700; }
+/* The tuning dial: the first thing you touch. A worn scale, a red needle, a phosphor signal meter. */
+.tuner { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; padding: 80px 24px 24px; background: rgb(18 9 12 / 0.88); animation: fade-in 500ms var(--ease-out); }
+.tuner__inner { width: min(40rem, 100%); display: grid; gap: 1.1rem; }
+.tuner__title { font-size: clamp(2.4rem, 5vw, 4rem); }
+.tuner__how { color: var(--bone-2); max-width: 46ch; }
+.tuner__face { position: relative; display: grid; gap: 14px; padding: 22px 22px 18px; border: 1px solid var(--line); border-radius: 6px; background: linear-gradient(#1d0f12, #12090c); box-shadow: inset 0 2px 20px rgb(0 0 0 / 0.6); }
+.tuner__freq { margin: 0; font: 400 clamp(2.6rem, 6vw, 3.6rem) / 1 var(--type); color: var(--green); text-shadow: 0 0 14px rgb(157 255 122 / 0.45); }
+.tuner__scale { position: relative; height: 54px; border-top: 1px solid var(--control-line); }
+.tuner__scale span { position: absolute; top: 0; width: 1px; height: 12px; background: var(--bone-2); font: 400 0.85rem var(--type); color: var(--bone-2); }
+.tuner__scale span.is-major { height: 22px; background: var(--bone); color: var(--bone); }
+.tuner__scale span.is-major { text-indent: -0.9em; line-height: 70px; }
+.tuner__worn { position: absolute; top: -8px; width: 26px !important; height: 30px !important; margin-left: -13px; border-radius: 50%; background: radial-gradient(rgb(241 230 214 / 0.35), transparent 70%) !important; }
+.tuner__needle { position: absolute; top: -14px; width: 3px !important; height: 70px !important; margin-left: -1.5px; background: var(--red) !important; box-shadow: 0 0 10px rgb(255 92 97 / 0.6); }
+.tuner__dial { width: 100%; height: 44px; margin: -64px 0 0; opacity: 0; cursor: ew-resize; position: relative; z-index: 1; }
+.tuner__dial:focus-visible { opacity: 1; accent-color: var(--red); }
+.tuner__signal { display: flex; gap: 4px; margin: 0; }
+.tuner__signal span { width: 14px; height: 8px; border-radius: 1px; background: rgb(241 230 214 / 0.15); }
+.tuner__signal span.is-on { background: var(--green); box-shadow: 0 0 8px rgb(157 255 122 / 0.5); }
+.tuner__status { min-height: 1.5em; color: var(--green); font-weight: 700; }
+.tuner .btn { justify-self: start; }
+.tuner.is-locked .tuner__freq { color: var(--bone); }
 .radio__rec { width: 9px; height: 9px; border-radius: 50%; background: var(--red); animation: rec 1.6s ease-in-out infinite; }
 @keyframes rec { 50% { opacity: 0.25; } }
 .radio__line { margin: 0; font: 400 clamp(1.1rem, 1.5vw, 1.35rem) / 1.45 var(--type); color: var(--bone); min-height: 2.7em; }
@@ -158,7 +194,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 
 /* The exit sign: the always-there way home, in the same corner in every place. */
 .exit {
-  position: absolute; z-index: 5; top: 12px; left: 12px;
+  position: absolute; z-index: 10; top: 12px; left: 12px; /* above the tuner and chapter cards: the way out never hides */
   display: grid; place-items: center; min-width: 52px; min-height: 46px; padding: 4px 14px;
   background: var(--green); color: var(--ink);
   font: 800 17px / 1 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none;
@@ -235,6 +271,10 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .card__particles { position: absolute !important; inset: -16px -24px; min-height: 0 !important; width: auto !important; height: auto !important; font-size: clamp(2.4rem, 4.4vw, 4.2rem); }
 .card__address { color: var(--red); font-weight: 700; overflow-wrap: anywhere; }
 .card__hint { color: var(--bone-2); }
+.card__langs { display: flex; gap: 6px; flex-wrap: wrap; }
+.card__lang { min-height: 36px; padding: 0 12px; border: 1px solid var(--control-line); border-radius: 18px; background: transparent; color: var(--bone-2); font: 700 0.95rem var(--sans); cursor: pointer; }
+.card__lang[aria-pressed='true'] { background: var(--bone); color: var(--ink); border-color: var(--bone); }
+.card__note { color: var(--green); font-weight: 700; }
 .card__hint a { color: var(--green); font-weight: 700; }
 .card__goal strong { color: var(--bone); overflow-wrap: anywhere; }
 .card__rule { color: var(--bone); font-weight: 700; }
@@ -254,8 +294,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .goal__toggle, .radio__toggle { min-height: 36px; padding: 0 12px; font-size: 0.95rem; flex: none; pointer-events: auto; }
 .btn.goal__toggle[aria-expanded], .btn.radio__toggle[aria-expanded] { background: transparent; color: var(--bone-2); border-color: var(--control-line); }
 .goal.is-mini { width: auto; gap: 0.5rem; padding: 12px 14px; }
-.goal.is-mini > :not(.goal__head, .goal__slots, .goal__cells, .goal__walk) { display: none; }
-.goal.is-mini .goal__walk { width: 12rem; }
+.goal.is-mini > :not(.goal__head, .goal__slots, .goal__cells) { display: none; }
 .radio.is-mini { width: auto; padding: 8px 10px 8px 16px; }
 .radio.is-mini .radio__who { margin: 0; }
 .goal__place { margin: -0.4rem 0 0; color: var(--bone-2); }
@@ -264,8 +303,6 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .goal__ch { font: 700 0.95rem var(--sans); color: var(--bone-2); }
 .goal__cells { display: flex; gap: 8px; color: var(--control-line); margin: 0; }
 .goal__cells span.is-found { color: var(--green); }
-.goal__walk { height: 6px; background: rgb(241 230 214 / 0.18); border-radius: 3px; overflow: hidden; }
-.goal__walk span { display: block; height: 100%; background: var(--green); transform-origin: left; transition: transform 300ms var(--ease-out); }
 .card__leave summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; color: var(--green); }
 .card__leave[open] summary { margin-bottom: 0.6rem; }
 .goal__slots { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -290,15 +327,15 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .jolt .jolt__sub { font: 400 1.0625rem / 1.5 var(--sans); color: var(--bone-2); }
 
 /* ---------- found: the lights come up and a cord drops ---------- */
-.dream__cord { position: absolute; z-index: 3; top: 64px; left: 50%; transform: translateX(-50%); }
+.dream__cord { position: absolute; z-index: 5; top: 64px; left: 50%; transform: translateX(-50%); }
 
 /* ---------- tools ---------- */
-.dream__tools { position: absolute; z-index: 5; top: 12px; right: 12px; display: flex; gap: 8px; }
+.dream__tools { position: absolute; z-index: 10; top: 12px; right: 12px; display: flex; gap: 8px; }
 .tool { background: rgb(18 9 12 / 0.9); font-size: 0.95rem; }
 .tool[aria-pressed='true'] { border-color: var(--green); color: var(--green); }
 .tool[aria-expanded='true'] { background: var(--bone); color: var(--ink); border-color: var(--bone); }
 .dream__notes {
-  position: absolute; z-index: 6; top: 68px; right: 12px;
+  position: absolute; z-index: 10; top: 68px; right: 12px;
   width: min(25rem, calc(100% - 24px)); max-height: calc(100% - 92px); overflow-y: auto; touch-action: pan-y;
   padding: 22px; background: rgb(18 9 12 / 0.97); border: 1px solid var(--line); border-radius: 4px;
 }
@@ -350,6 +387,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   .radio__rec, .radio__caret { animation: none; }
   .dream__flash { display: none; }
   .beacons span, .glint { animation: none; opacity: 0.6; }
+  .gate__leaf { transition: none; }
   .memo { animation-name: fade-in; }
 }
 @keyframes fade-in { from { opacity: 0; } }
