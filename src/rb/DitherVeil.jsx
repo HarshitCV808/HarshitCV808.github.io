@@ -385,6 +385,7 @@ const DitherVeil = ({
   contrast = 1.15,
   brightness = 0,
   revealRadius = 200,
+  maxDpr, // cap on device pixels (the game lowers it on a struggling device)
   follow = 0.035, // seconds the light takes to catch up with the pointer; 0 = exactly under it
   softness = 0.6,
   linger = 1,
@@ -433,7 +434,7 @@ const DitherVeil = ({
     if (!container) return undefined;
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const renderer = new Renderer({ dpr: Math.min(window.devicePixelRatio || 1, window.matchMedia('(pointer: coarse)').matches ? 1.5 : 2), alpha: false, antialias: false }); // phones: same dither, fewer pixels
+    const renderer = new Renderer({ dpr: Math.min(window.devicePixelRatio || 1, maxDpr ?? (window.matchMedia('(pointer: coarse)').matches ? 1.5 : 2)), alpha: false, antialias: false }); // phones: same dither, fewer pixels
     const gl = renderer.gl;
     const canvas = gl.canvas;
     canvas.style.display = 'block';
@@ -866,7 +867,7 @@ const DitherVeil = ({
       gl.getExtension('WEBGL_lose_context')?.loseContext();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     };
-  }, [src, revealSrc, apiRef]);
+  }, [src, revealSrc, apiRef, maxDpr]);
 
   return <div ref={containerRef} className={`dither-veil ${className}`.trim()} style={style} />;
 };

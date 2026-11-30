@@ -414,6 +414,46 @@ export function idle(cap = 9000) {
 }
 
 // Resolves when the line has finished (at once while sound is off).
+async function loadVoice(text) {
+  let buf = voiceCache.get(text);
+  if (!buf) {
+    const res = await fetch(`/voice/${voiceKey(text)}.m4a`);
+    if (!res.ok) throw new Error('no recording');
+    buf = await ctx.decodeAudioData(await res.arrayBuffer());
+    voiceCache.set(text, buf);
+  }
+  return buf;
+}
+
+// While tuning: his whisper, looped very quietly under the static, louder the closer you are
+// to his frequency (level 0..1). nearVoice(null) stops it.
+let near = null;
+export function nearVoice(text, level = 0) {
+  if (!on || !ctx || !text) {
+    if (near && ctx) { const n = near; n.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.1); setTimeout(() => n.stop(), 400); }
+    near = null;
+    return;
+  }
+  if (!near || near.text !== text) {
+    nearVoice(null);
+    const me = { text, gain: ctx.createGain(), stop: () => {} };
+    me.gain.gain.value = 0;
+    me.gain.connect(whisperChain());
+    near = me;
+    loadVoice(text).then((buf) => {
+      if (near !== me) return;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      src.playbackRate.value = 0.72;
+      src.connect(me.gain);
+      src.start();
+      me.stop = () => { try { src.stop(); } catch { /* stopped */ } me.gain.disconnect(); };
+    }).catch(() => {});
+  }
+  near.gain.gain.setTargetAtTime(Math.max(0, Math.min(1, level)) * 0.55, ctx.currentTime, 0.12);
+}
+
 export function speak(text, { whisper = false } = {}) {
   hush();
   if (!on || !text || !ctx) return Promise.resolve();
@@ -421,13 +461,7 @@ export function speak(text, { whisper = false } = {}) {
     const me = { resolve, stop: null };
     current = me;
     (async () => {
-      let buf = voiceCache.get(text);
-      if (!buf) {
-        const res = await fetch(`/voice/${voiceKey(text)}.m4a`);
-        if (!res.ok) throw new Error('no recording');
-        buf = await ctx.decodeAudioData(await res.arrayBuffer());
-        voiceCache.set(text, buf);
-      }
+      const buf = await loadVoice(text);
       if (current !== me) return resolve();
       const src = ctx.createBufferSource();
       src.buffer = buf;

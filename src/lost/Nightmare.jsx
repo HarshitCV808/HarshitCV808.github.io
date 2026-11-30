@@ -148,6 +148,8 @@ export default function Nightmare() {
   const [gone, setGone] = useState(false); // he has come apart
   const [bellGlint, setBellGlint] = useState(false);
   const [gestureHint, setGestureHint] = useState(false);
+  const [lite, setLite] = useState(false);
+  const liteRef = useRef(false);
   const [posters, setPosters] = useState(() => new Set()); // missing posters seen by torchlight
   const [posterOpen, setPosterOpen] = useState(null);
   const [lang, setLang] = useState(pickLang);
@@ -510,9 +512,16 @@ export default function Nightmare() {
     let raf;
     let last = performance.now();
     let zoomSeen = LOOK_ZOOM;
+    // Lite mode: if frames run slow for about two seconds of play, render the room at one device pixel.
+    let slow = 0;
     const tick = (now) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const raw = now - last;
+      const dt = Math.min(0.05, raw / 1000);
       last = now;
+      if (!liteRef.current && live.current.stage === 'play' && !document.hidden) {
+        slow = raw > 34 && raw < 500 ? slow + 1 : Math.max(0, slow - 1);
+        if (slow > 60) { liteRef.current = true; setLite(true); }
+      }
       const { stage: st, chapter: ch, found: f, lights: l, view: v, radius: r } = live.current;
       const L = LOCATIONS[ch];
       const g = fig.current;
@@ -731,7 +740,8 @@ export default function Nightmare() {
       <div className="camera" ref={cameraEl}>
         <div className="dream__scene" aria-hidden="true">
           <DitherVeil
-            key={loc.src}
+            key={`${loc.src}${lite ? '-lite' : ''}`}
+            maxDpr={lite ? 1 : undefined}
             src={loc.src}
             apiRef={veil}
             fit="cover"

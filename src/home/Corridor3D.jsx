@@ -285,8 +285,18 @@ export default function Corridor3D({ href = '/ghost', woke = false }) {
       let raf = 0;
       const start = performance.now();
       let flick = 1;
+      // Lite mode: after about two seconds of slow frames, drop to one device pixel and no dust.
+      let prev = start;
+      let slow = 0;
+      let lite = false;
       const frame = (now) => {
         raf = 0;
+        const gap = now - prev;
+        prev = now;
+        if (!lite) {
+          slow = gap > 34 && gap < 500 ? slow + 1 : Math.max(0, slow - 1);
+          if (slow > 60) { lite = true; renderer.setPixelRatio(1); resize(); dust.visible = false; }
+        }
         const t = (now - start) / 1000;
         const ease = reduced ? 1 : 0.05;
         look.x += (look.tx - look.x) * ease;
