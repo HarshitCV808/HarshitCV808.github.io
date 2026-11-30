@@ -50,6 +50,7 @@ A green arrow at the edge of the screen means something you still need is that w
 | Phones | a layout of their own: one finger is the torch, two fingers drag to look around and pinch to step, a small direction pad as a fallback, the goal folds into a bar |
 | Three languages | the way home in English, हिंदी and Español (picked from the browser language, switchable on the start screen, and in the no-JS 404) |
 | Agents | [`/llms.txt`](https://harshitcv808.github.io/llms.txt) summarises all of this |
+| Lighthouse (mobile / desktop) | Home 99 / 100 performance, 100 accessibility, 100 best practices, 100 SEO. Register and About 98–100 across the board. The 404 page: 95 / 100 performance, 100 accessibility, zero layout shift (audit it at `/404.html?lost=/ghost`, because Lighthouse refuses to audit a page that returns 404; its SEO reads 60 only because a 404 page is marked noindex on purpose) |
 
 ### Where each judging criterion lives
 
