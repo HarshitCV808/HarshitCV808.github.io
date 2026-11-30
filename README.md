@@ -62,6 +62,7 @@ The way out never hides: the plain explanation, **Wake up at home**, **Go back**
 - **Sound, by choice.** Start with sound or silently: the porter's recorded voice through a radio, music for each place, hum, static, footsteps that quicken, a held breath when your light lands on him, the bell, a distant alarm. Always behind a visible switch.
 - **Lost in three languages.** The explanation and the way home in English, Hindi and Spanish, chosen from the browser language or the switch on the start screen; the no-JavaScript 404 has all three.
 - **Works offline.** A service worker caches every page; offline, any unknown address still gets the nightmare.
+- **Missing posters.** Each place has a faded sepia poster of a missing guest pinned to a wall, seen only by torchlight; the end screen counts how many you found.
 - **A secret.** Type a certain four-letter word during the game.
 
 ## A real HTTP 404
@@ -127,6 +128,7 @@ Accessibility: WCAG AA contrast; arrow keys move the torch and Enter picks up le
 
 ## Credits
 
+- Missing posters: photos of the team (Mufaddal, Anant and Harshit), used with their consent, cropped and given a faded sepia treatment.
 - Porter voice: recorded with the macOS system voice Daniel via `say`, processed live in the browser.
 - Music: home, ["Three O'Clock in the Morning"](https://commons.wikimedia.org/wiki/File:Three_O%27clock_In_The_Morning.ogg) by Paul Whiteman & His Orchestra (1922, Victor 18940; public domain in the US, recording copyright expired). In the game, all CC0 from OpenGameArt: corridor, [Abandoned Passages](https://opengameart.org/content/abandoned-passages-horror-ambience-loop) by congusbongus; stairwell, [A Lurking Evil](https://opengameart.org/content/a-lurking-evil-horror-ambience) by congusbongus; lobby, [Sadness](https://opengameart.org/content/sadness) by Kistol. Converted to AAC for every browser.
 - Photos (Unsplash License): [the figure](https://unsplash.com/photos/silhouette-of-a-person-against-a-white-background-GcovftkNWi8) by PEAR (matted to a silhouette), [hotel corridor](https://unsplash.com/photos/hallway-of-building-LfqmND-hym8) by runnyrem, [dark bedroom](https://unsplash.com/photos/an-unmade-bed-in-a-dark-quiet-bedroom-Mb1cVr467w4) by Allen Y, [morning bed](https://unsplash.com/photos/rumpled-white-bed-in-sunlit-bedroom--Fe_er8ZTuU) by MChe Lee, [stairwell](https://unsplash.com/photos/a-dark-hallway-with-a-set-of-stairs-vXMiRnO5Hag) by moollyem, [hotel lobby](https://unsplash.com/photos/hotel-lobby-bar-with-chandelier-f1JeYZ4B_XI) by Adrien Olichon.

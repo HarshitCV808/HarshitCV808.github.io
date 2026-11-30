@@ -5,7 +5,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .dream { position: fixed; inset: 0; overflow: hidden; overflow: clip; background: var(--ink); touch-action: pinch-zoom; } /* clip: the zoomed camera must never make the dream scrollable */
 /* The torch is the light, but a small ring always shows where it points, even when the battery dies. */
 .is-play, .is-twist { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='7' fill='none' stroke='%2312090c' stroke-width='4'/%3E%3Ccircle cx='12' cy='12' r='7' fill='none' stroke='%23f1e6d6' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='12' r='1.5' fill='%23f1e6d6'/%3E%3C/svg%3E") 12 12, crosshair; }
-.is-play .btn, .is-play a, .is-play .letter, .is-play .battery, .is-play .relic, .is-play .bell, .is-play .move, .is-play summary { cursor: pointer; }
+.is-play .btn, .is-play a, .is-play .letter, .is-play .battery, .is-play .relic, .is-play .bell, .is-play summary { cursor: pointer; }
 
 /* ---------- the scene ---------- */
 .camera { position: absolute; inset: 0; will-change: transform; }
@@ -117,6 +117,19 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 /* The tunnel between places, and the ember canvas he comes apart on. */
 .tunnel { position: fixed; inset: 0; z-index: 11; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 .dissolve { position: fixed; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; }
+/* Missing posters of the team, pinned up in each place: faded sepia notices. */
+.poster {
+  position: absolute; transform: translate(-50%, -50%) rotate(var(--tilt)); margin: 0; pointer-events: none;
+  width: clamp(92px, 9vw, 128px); padding: 7px 7px 9px; display: grid; gap: 4px; justify-items: center;
+  background: linear-gradient(160deg, #eadbb8, #d6c094 70%, #c4a978); color: #3a2412;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.55); text-align: center;
+}
+.poster::before { content: ''; position: absolute; top: -5px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #7a2a20; box-shadow: 0 1px 2px rgb(0 0 0 / 0.6); }
+.poster__head { margin: 0; font: 400 clamp(1.05rem, 1.4vw, 1.35rem) / 1 var(--serif); letter-spacing: 0.12em; text-transform: uppercase; }
+.poster img { width: 100%; height: auto; filter: contrast(0.95); }
+.poster figcaption { display: grid; gap: 1px; }
+.poster__name { font: 400 clamp(0.95rem, 1.2vw, 1.15rem) / 1.1 var(--serif); }
+.poster__seen { font: 400 0.62rem / 1.25 var(--type); }
 /* Notes other guests left in the register, scratched onto the wall. */
 .scrawl {
   position: absolute; transform: translate(-50%, -50%) rotate(var(--tilt)); margin: 0;
@@ -170,6 +183,8 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .bell:active { transform: translate(-50%, -100%) scale(0.92); }
 .bell svg { width: var(--size, 52px); height: auto; }
 .glint--bell { background: #ffe2a8; }
+.glint--letter { width: 22px; height: 22px; margin: -11px 0 0 -11px; background: #c4ffad; box-shadow: 0 0 24px 10px rgb(157 255 122 / 0.45); opacity: 0; animation: letter-glow 10s ease-in-out var(--d) infinite; }
+@keyframes letter-glow { 0%, 9%, 100% { opacity: 0; transform: scale(0.6); } 4% { opacity: 0.95; transform: scale(1.1); } }
 .dream__flash { position: fixed; inset: 0; z-index: 8; background: var(--bone); opacity: 0; pointer-events: none; transition: opacity 260ms ease; }
 .dream__flash.is-on { opacity: 0.9; transition-duration: 40ms; }
 
@@ -226,21 +241,6 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 }
 .exit:active { transform: scale(0.96); }
 .exit:focus-visible { outline-color: var(--bone); }
-
-/* Look and step: hold to move. Look sits at the screen edges, step on the right. */
-.moves { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
-.move {
-  position: absolute; top: 40%; width: 48px; height: 48px; margin-top: -24px; /* above the goal panel */
-  display: grid; place-items: center; pointer-events: auto; cursor: pointer;
-  background: rgb(18 9 12 / 0.7); color: var(--bone); border: 1px solid var(--control-line); border-radius: 50%;
-  font-size: 15px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
-  transition: transform 120ms var(--ease-out), background-color 160ms ease;
-}
-.move:active { transform: scale(0.92); background: var(--bone); color: var(--ink); }
-.move--left { left: 12px; }
-.move--right { right: 12px; }
-.move--fwd { right: 12px; margin-top: -84px; }
-.move--back { right: 12px; margin-top: 36px; }
 
 /* A story object, read in the torchlight. */
 .memo {
@@ -379,7 +379,6 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   .is-play .hud { pointer-events: none; }
   .radio { top: 64px; bottom: auto; right: 10px; left: 10px; width: auto; padding: 10px 14px; } /* below the EXIT sign */
   .exit { top: 10px; left: 10px; }
-  .move--left, .move--right, .move--fwd, .move--back { top: 56%; }
   .goal__place { display: none; }
   .choice { grid-template-columns: 1fr; top: 44%; }
   .is-twist .goal { display: none; } /* the choice needs the room; the exit sign stays */
@@ -409,6 +408,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   .radio__rec, .radio__caret { animation: none; }
   .dream__flash { display: none; }
   .beacons span, .glint { animation: none; opacity: 0.6; }
+  .glint--letter { animation: letter-glow 10s steps(1) var(--d) infinite; }
   .gate__lattice, .gate__light, .gate-spill { transition: none; }
   .memo { animation-name: fade-in; }
 }
@@ -419,13 +419,6 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   /* The room takes the fingers: one is the torch, two look around. Panels still scroll. */
   .dream.is-play, .dream.is-twist { touch-action: none; }
   .hud .panel, .dream__notes { touch-action: pan-y; }
-  /* A small direction pad above the goal bar, as a fallback for the gestures. */
-  .moves { inset: auto 10px calc(96px + env(safe-area-inset-bottom)) auto; width: 124px; height: 124px; }
-  .move, .move--left, .move--right, .move--fwd, .move--back { top: auto; margin: 0; width: 40px; height: 40px; opacity: 0.75; font-size: 12px; }
-  .move--fwd { left: 42px; top: 0; right: auto; }
-  .move--back { left: 42px; top: 84px; right: auto; }
-  .move--left { left: 0; top: 42px; }
-  .move--right { left: 84px; top: 42px; right: auto; }
   /* The goal is a slim bar at the bottom; Show opens the rest. */
   .hud { bottom: max(10px, env(safe-area-inset-bottom)); }
   .goal.is-mini { padding: 10px 12px; gap: 6px; }
@@ -434,6 +427,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   /* A tighter radio under the top row. */
   .radio { top: 62px; padding: 8px 12px; }
   .radio__who { font-size: 0.85rem; }
+  .radio__name { display: none; } /* the dot and the frequency say it; the row needs the room */
   .radio__line { font-size: 0.98rem; line-height: 1.35; }
   .radio__nudge { width: 40px; height: 40px; }
   .tuner { padding: 72px 18px 24px; place-items: start; }

@@ -12,7 +12,7 @@ import { LANGS, pickLang } from './lang';
 import Dissolve from './Dissolve';
 import Tunnel from '../shared/Tunnel';
 import { guess, seedOf, rng, shown, huntLetters } from '../lost';
-import { LOCATIONS, LOBBY, STATIONS, WHISPERS, chapterCard, LETTER_LINES, CH2, CH3, RELICS, relicHint, OTHER_DOORS, CAUGHT, LIGHTS_ON } from './script';
+import { LOCATIONS, LOBBY, STATIONS, WHISPERS, MISSING, chapterCard, LETTER_LINES, CH2, CH3, RELICS, relicHint, OTHER_DOORS, CAUGHT, LIGHTS_ON } from './script';
 import { sfx, setOn, hush, playMusic, setStatic } from './sound';
 import './nightmare.css';
 
@@ -148,6 +148,8 @@ export default function Nightmare() {
   const [gone, setGone] = useState(false); // he has come apart
   const [bellGlint, setBellGlint] = useState(false);
   const [gestureHint, setGestureHint] = useState(false);
+  const [posters, setPosters] = useState(() => new Set()); // missing posters seen by torchlight
+  const posterEl = useRef(null);
   const [lang, setLang] = useState(pickLang);
   const T = LANGS[lang];
   const [freq, setFreq] = useState(404); // the radio, in tenths: 404 is the porter's station
@@ -177,7 +179,7 @@ export default function Nightmare() {
   const cam = useRef({ tx: 0, ty: 0, z: LOOK_ZOOM, step: 0, left: false, right: false, fwd: false, back: false });
   const caughtN = useRef(0);
   const live = useRef({});
-  live.current = { ...live.current, stage, chapter, found, charged, relics, lights, gentle, view, radius, ending, relicSpots };
+  live.current = { ...live.current, stage, chapter, found, charged, relics, lights, gentle, view, radius, ending, relicSpots, posters };
   const typed = useRef('');
 
   // cut: drop lines still waiting (the current one still finishes), for moments that change the story.
@@ -198,7 +200,11 @@ export default function Nightmare() {
     return [...new Set([...seen, ...OTHER_DOORS])].slice(0, 3).map((a, i) => ({ n: 401 + i, a }));
   }, [address]);
   const wallSpots = useMemo(() => scatter(wall.length, seed + 31, portrait, [...letterSpots, ...batterySpots]), [wall.length, seed, portrait, letterSpots, batterySpots]);
-  const doorSpots = useMemo(() => scatter(3, seed + 41, portrait, [...letterSpots, ...wallSpots, relicSpots[1]]), [seed, portrait, letterSpots, wallSpots, relicSpots]);
+  // The missing poster: on a wall away from everything else (in the lobby, beside the desk).
+  const posterSpot = useMemo(() => (chapter === 3
+    ? { x: 0.14, y: 0.42, tilt: -4 }
+    : scatter(1, seed + 53 + chapter, portrait, [...letterSpots, ...batterySpots, ...wallSpots, relicSpots[chapter]])[0]), [chapter, seed, portrait, letterSpots, batterySpots, wallSpots, relicSpots]);
+  const doorSpots = useMemo(() => scatter(3, seed + 41, portrait, [...letterSpots, ...wallSpots, relicSpots[1], posterSpot]), [seed, portrait, letterSpots, wallSpots, relicSpots, posterSpot]);
 
   // Room space <-> screen space through the camera (look, step, walk).
   const origin = () => {
@@ -531,6 +537,15 @@ export default function Nightmare() {
         itemsEl.current.style.setProperty('--r', `${lightOn ? reach / c.z : 0}px`);
       }
       if (!l) veil.current?.point(room.x, room.y, lightOn); // the start screen too: the torch is the first thing you try
+      const pe = posterEl.current;
+      if (pe && (l || (lightOn && st === 'play')) && !live.current.posters?.has(ch)) {
+        const b = pe.getBoundingClientRect();
+        if (l || Math.hypot(tr.x - (b.left + b.width / 2), tr.y - (b.top + b.height / 2)) < reach) {
+          const next = new Set(live.current.posters); next.add(ch);
+          live.current.posters = next;
+          setPosters(next);
+        }
+      }
 
       // The figure, in room space.
       if (ch === 3 && now > g.sideAt) { g.sideAt = now + 2200 + Math.random() * 1800; g.side = (Math.random() - 0.5) * 0.22; }
@@ -691,12 +706,6 @@ export default function Nightmare() {
     setTimeout(() => window.location.assign(home), 2800);
   }, [address]);
 
-  // Hold-to-move buttons for touch (and keyboard: Enter/Space held).
-  const holdProps = (dir) => {
-    const set = (on) => () => { cam.current[dir] = on; };
-    const key = (on) => (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cam.current[dir] = on; } };
-    return { onPointerDown: set(true), onPointerUp: set(false), onPointerLeave: set(false), onPointerCancel: set(false), onKeyDown: key(true), onKeyUp: key(false) };
-  };
 
   const goBack = () => (window.history.length > 1 ? window.history.back() : window.location.assign('/'));
   const playing = stage === 'play';
@@ -752,6 +761,10 @@ export default function Nightmare() {
           {playing && !lights && relicSpots[chapter] && !relics.has(chapter) && (
             <span className="glint" style={{ left: `${relicSpots[chapter].x * 100}%`, top: `${relicSpots[chapter].y * 100}%` }} />
           )}
+          {chapter === 1 && playing && !lights && letterSpots.map((sp, i) => !found.has(i) && (
+            // Every 10 seconds each hidden letter gives itself away with a brief glow.
+            <span key={`g${i}`} className="glint glint--letter" style={{ left: `${sp.x * 100}%`, top: `${sp.y * 100}%`, '--d': `${(i * 10) / letterSpots.length}s` }} />
+          ))}
           {chapter === 2 && playing && !lights && (
             <div className="beacons">
               {batterySpots.map((s, i) => !charged.has(i) && <span key={i} style={{ left: `${s.x * 100}%`, top: `${s.y * 100}%`, '--d': `${i * 0.8}s` }} />)}
@@ -766,6 +779,13 @@ export default function Nightmare() {
               {sentence(n)}
             </p>
           ))}
+          {MISSING[chapter] && posterSpot && (
+            <figure ref={posterEl} className="poster" style={{ left: `${posterSpot.x * 100}%`, top: `${posterSpot.y * 100}%`, '--tilt': `${posterSpot.tilt / 3}deg` }}>
+              <p className="poster__head">Missing</p>
+              <img src={MISSING[chapter].src} alt="" width="360" height="480" />
+              <figcaption><span className="poster__name">{MISSING[chapter].name}</span><span className="poster__seen">Last seen looking for /404 at 23:47.</span></figcaption>
+            </figure>
+          )}
           {chapter === 1 && doors.map((d, i) => doorSpots[i] && (
             <p key={`d${d.n}`} className="plaque" style={{ left: `${doorSpots[i].x * 100}%`, top: `${doorSpots[i].y * 100}%` }}>
               <span className="plaque__n">{d.n}</span><span className="plaque__a">{d.a}</span>
@@ -830,14 +850,6 @@ export default function Nightmare() {
           <span>One finger is your torch.</span><span>Two fingers drag to look around, pinch to step.</span>
         </p>
       )}
-      {playing && (
-        <div className="moves" role="group" aria-label="Move">
-          <button type="button" className="move move--left" aria-label="Look left" {...holdProps('left')}>◀</button>
-          <button type="button" className="move move--fwd" aria-label="Step forward" {...holdProps('fwd')}>▲</button>
-          <button type="button" className="move move--back" aria-label="Step back" {...holdProps('back')}>▼</button>
-          <button type="button" className="move move--right" aria-label="Look right" {...holdProps('right')}>▶</button>
-        </div>
-      )}
 
       {memo && (
         <section className="memo" role="dialog" aria-labelledby="memo-title">
@@ -877,7 +889,7 @@ export default function Nightmare() {
             {T.note && <p className="card__note" lang={lang}>{T.note}</p>}
             {hint && <p className="card__hint">Were you looking for the <a href={hint.path}>{hint.title}</a>?</p>}
             <p className="card__goal">
-              {visits > 0 ? 'Welcome back. ' : ''}Three places, about four minutes: a corridor, a stairwell, the lobby. A night porter on the radio talks you out. Your {coarse ? 'finger' : 'cursor'} is a torch. Look around with {coarse ? 'the ◀ ▶ buttons' : 'the screen edges or A and D, and step with W and S'}.
+              {visits > 0 ? 'Welcome back. ' : ''}Three places, about four minutes: a corridor, a stairwell, the lobby. A night porter on the radio talks you out. Your {coarse ? 'finger' : 'cursor'} is a torch. Look around with {coarse ? 'two fingers, and pinch to step' : 'the screen edges or A and D, and step with W and S'}.
             </p>
             <p className="card__rule">Something is in the hotel with you. It only moves while your light is off it.</p>
             <div className="card__actions">
@@ -949,7 +961,7 @@ export default function Nightmare() {
               </p>
             )}
             {hint && <p className="card__hint">You were looking for the <a href={hint.path}>{hint.title}</a>.</p>}
-            <p className="card__relics">You found {relics.size} of 3 things the hotel left behind.</p>
+            <p className="card__relics">You found {relics.size} of 3 things the hotel left behind, and {posters.size} of 3 missing posters.</p>
             <details className="card__leave">
               <summary>Leave a note on the wall for the next guest</summary>
               <Notes compact room={400 + (seed % 100)} limit={2} />

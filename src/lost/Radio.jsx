@@ -56,7 +56,7 @@ export default function Radio({ batch, open = true, onToggle, freq = 404, onTune
   return (
     <section className={`radio ${open ? '' : 'is-mini'}`} aria-label="Radio">
       <div className="radio__head">
-        <p className="radio__who"><span className="radio__rec" aria-hidden="true" />{PORTER}</p>
+        <p className="radio__who"><span className="radio__rec" aria-hidden="true" /><span className="radio__name">{PORTER}</span></p>
         {onTune && (
           <span className={`radio__tune ${off ? 'is-off' : ''}`}>
             <button type="button" className="radio__nudge" onClick={() => onTune(-1)} aria-label="Tune down">◂</button>

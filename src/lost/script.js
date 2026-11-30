@@ -110,6 +110,13 @@ const RELIC_HINT = {
 };
 export const relicHint = (n, x, y) => `${RELIC_HINT[n]} ${WHERE[`${x < 0.5 ? 'left' : 'right'}-${y < 0.5 ? 'high' : 'low'}`]}. It glints.`;
 
+// Missing posters of the team, one in each place, only ever seen by torchlight.
+export const MISSING = {
+  1: { name: 'Mufaddal', src: '/img/missing-mufaddal.webp' },
+  2: { name: 'Anant', src: '/img/missing-anant.webp' },
+  3: { name: 'Harshit', src: '/img/missing-harshit.webp' },
+};
+
 // Other doors on the corridor: the addresses this browser got lost at before, then
 // addresses every website really gets asked for and does not have.
 export const OTHER_DOORS = ['/wp-login.php', '/.env', '/old-site/index.html', '/admin', '/blog/2019/hello-world'];
