@@ -948,7 +948,7 @@ export default function Nightmare() {
       <main id="way-out" className="hud" tabIndex={-1}>
         {stage === 'intro' && (
           <section className="panel card" aria-labelledby="dream-title">
-            <h1 id="dream-title" aria-label="You’re dreaming."><span aria-hidden="true">{headline}</span></h1>
+            <h1 id="dream-title" aria-label="You’re dreaming."><span className="tuned" aria-hidden="true"><span className="tuned__space">You’re dreaming.</span><span className="tuned__live">{headline}</span></span></h1>
             <div className="card__langs" role="group" aria-label="Language for the way home">
               {Object.entries(LANGS).map(([id, l]) => (
                 <button key={id} type="button" lang={id} className="card__lang" aria-pressed={lang === id}

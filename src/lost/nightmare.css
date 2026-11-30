@@ -342,6 +342,10 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .card__particles { position: absolute !important; inset: -16px -24px; min-height: 0 !important; width: auto !important; height: auto !important; font-size: clamp(2.4rem, 4.4vw, 4.2rem); }
 .card__address { color: var(--red); font-weight: 700; overflow-wrap: anywhere; }
 .card__hint { color: var(--bone-2); }
+/* The headline tunes in over the space of its final text, so nothing around it jumps. */
+.tuned { position: relative; display: inline-block; }
+.tuned__space { visibility: hidden; }
+.tuned__live { position: absolute; inset: 0; }
 .card__langs { display: flex; gap: 6px; flex-wrap: wrap; }
 .card__lang { min-height: 36px; padding: 0 12px; border: 1px solid var(--control-line); border-radius: 18px; background: transparent; color: var(--bone-2); font: 700 0.95rem var(--sans); cursor: pointer; }
 .card__lang[aria-pressed='true'] { background: var(--bone); color: var(--ink); border-color: var(--bone); }
